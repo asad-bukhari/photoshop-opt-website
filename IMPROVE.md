@@ -44,7 +44,7 @@ Prioritized backlog for Zaibi Tools. Based on `main` at `da3222a` (2026-10-29). 
 
 Move completed items here with the date and commit.
 
-- [x] **I-27 (2026-12-15)** Closed as obsolete: all advertising was removed, including Adsterra banners, Popunder, and Social Bar. Branch `chore/remove-ads`.
+- [x] **I-27 (2026-12-15)** Closed as obsolete: all advertising was removed, including Adsterra banners, Popunder, and Social Bar. Commit `74c4f9e`, PR #35.
 
 - [x] **I-29 (2026-10-31)** Added Vitest 5.0.5 as a dev dependency, `vitest.config.mts`, the `npm run test` script and 8 pure-function tests for `format`, `estimateDataUrlSize`, `clamp255` and `computeOtsuThreshold`. Canvas/browser flows stay manual; Playwright remains unapproved. Commit `f2543b0`, PR #18.
 

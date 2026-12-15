@@ -54,7 +54,8 @@ Docs updated:
 - `WORKLOG.md`, `IMPROVE.md`, `README.md`, `CLAUDE.md`, `AGENTS.md`.
 
 Commit/PR:
-- Pending.
+- Commit `74c4f9e` — `chore: remove all ads`.
+- PR: https://github.com/asad-bukhari/photoshop-opt-website/pull/35.
 
 Follow-ups:
 - Owner to deploy and verify the live site has no ad scripts or ad network requests.
