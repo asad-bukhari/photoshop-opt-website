@@ -35,7 +35,6 @@ Prioritized backlog for Zaibi Tools. Based on `main` at `da3222a` (2026-10-29). 
 - [ ] **I-36 — Optional edge detection for document scans.** `lib/utils/scanPdf.ts` relies on manual crop and rotate. Automatic edge/perspective detection was excluded from v1; revisit only with a proven on-device approach that keeps files local.
 - [ ] **I-37 — Add free-angle straightening to crop/rotate.** The tool rotates in 90-degree steps only. A small-angle rotate/slider would help straighten scanned photos, but adds a second transform and more edge cases.
 - [ ] **I-38 — Audit the header at eleven tools.** Desktop uses short labels now; check 1024 px and 1280 px for crowding and wrap, and consider a Tools menu if needed.
-- [ ] **I-27 — Lazy-load below-fold ads.** `components/AdBanner.tsx:50` defaults to `loading="eager"` and `ResponsiveAd` is usually rendered without `lazy`. Pass `lazy` for lower units and measure CLS.
 
 ---
 
@@ -44,6 +43,8 @@ Prioritized backlog for Zaibi Tools. Based on `main` at `da3222a` (2026-10-29). 
 ## Done
 
 Move completed items here with the date and commit.
+
+- [x] **I-27 (2026-12-15)** Closed as obsolete: all advertising was removed, including Adsterra banners, Popunder, and Social Bar. Branch `chore/remove-ads`.
 
 - [x] **I-29 (2026-10-31)** Added Vitest 5.0.5 as a dev dependency, `vitest.config.mts`, the `npm run test` script and 8 pure-function tests for `format`, `estimateDataUrlSize`, `clamp255` and `computeOtsuThreshold`. Canvas/browser flows stay manual; Playwright remains unapproved. Commit `f2543b0`, PR #18.
 

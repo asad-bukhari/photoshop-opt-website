@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Use" updated="October 29, 2026">
+    <LegalPage title="Terms of Use" updated="December 15, 2026">
       <p>
         By accessing or using zaibitools.com (the &quot;Service&quot;), you agree to these terms. If you do not agree,
         do not use the Service.
@@ -58,8 +58,8 @@ export default function TermsPage() {
 
       <h2>Third-party services</h2>
       <p>
-        The Service may load third-party libraries and display third-party advertising. We are not responsible for the
-        content or practices of those providers.
+        The Service may load third-party analytics and libraries, such as jsPDF. We are not responsible for the content
+        or practices of those providers.
       </p>
 
       <h2>Changes</h2>

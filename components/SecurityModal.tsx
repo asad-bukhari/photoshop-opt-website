@@ -116,11 +116,11 @@ export function SecurityModal({ isOpen, onClose }: SecurityModalProps) {
           <div className="rounded-xl border border-line bg-paper-3 p-4">
             <h3 className="flex items-center gap-2 font-semibold text-ink">
               <BarChart3 className="h-4 w-4 text-ink-soft" />
-              Analytics and ads
+              Analytics
             </h3>
             <p className="mt-1 leading-relaxed">
-              The site loads Google Analytics and third-party advertisements. They are separate from the files you
-              choose in the tools.
+              The site loads Google Analytics and Ahrefs Analytics. They are separate from the files you choose in the
+              tools.
             </p>
           </div>
         </div>

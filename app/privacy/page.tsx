@@ -4,14 +4,14 @@ import { LegalPage } from '@/components/LegalPage';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'How Zaibi Tools handles data: your chosen files are processed in the browser and are not uploaded. The site uses analytics and third-party ads.',
+    'How Zaibi Tools handles data: your chosen files are processed in the browser and are not uploaded. The site uses analytics.',
   alternates: { canonical: '/privacy' },
   robots: { index: true, follow: true }
 };
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="October 29, 2026">
+    <LegalPage title="Privacy Policy" updated="December 15, 2026">
       <p>
         Zaibi Tools (&quot;we&quot;, &quot;us&quot;) operates zaibitools.com. This policy explains what information is
         processed when you use our browser-based image and CNIC tools.
@@ -28,23 +28,17 @@ export default function PrivacyPage() {
       <p>We do not require accounts and do not collect names, addresses, or uploaded content. We may process:</p>
       <ul>
         <li>
-          Aggregated usage analytics (pages viewed, approximate region, device type) through Google Analytics 4.
+          Aggregated usage analytics (pages viewed, approximate region, device type) through Google Analytics 4 and
+          Ahrefs Analytics.
         </li>
         <li>Standard server logs from our hosting provider, which may include IP address and user agent.</li>
-        <li>Aggregated ad delivery data from third-party advertising networks.</li>
       </ul>
-
-      <h2>Advertising</h2>
-      <p>
-        This site displays advertising served by third-party networks. These networks may use cookies or similar
-        technologies to show relevant ads. You can control cookies through your browser settings and opt out of
-        personalized advertising through the network&apos;s own controls.
-      </p>
 
       <h2>Third-party services</h2>
       <p>
-        We use Google Analytics for measurement and may load third-party libraries, such as jsPDF, from content
-        delivery networks to power specific export features. These providers have their own privacy policies.
+        We use Google Analytics and Ahrefs Analytics for measurement and may load third-party libraries, such as jsPDF,
+        from content delivery networks to power specific export features. These providers have their own privacy
+        policies.
       </p>
 
       <h2>Children&apos;s privacy</h2>

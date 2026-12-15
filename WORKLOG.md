@@ -4,6 +4,63 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-15 — Remove all ads
+
+Status: TESTED
+Branch: `chore/remove-ads`
+
+Goal:
+- Remove every ad format from the site: Adsterra banner units, Popunder, and Social Bar.
+- Keep Google Analytics 4 and Ahrefs Analytics and make the privacy/terms text and tool copy state that the site loads analytics only.
+
+Plan:
+- Remove the Popunder (`abscloud.org`) and Social Bar (`bauval.org`) script tags from `app/layout.tsx`.
+- Delete `components/AdBanner.tsx`, `components/ResponsiveAd.tsx`, and `lib/data/ads.ts`.
+- Remove ad imports and render slots from `components/tool/ToolPage.tsx`, `components/HomeHub.tsx`, `components/ImageOptTool.tsx`, and `components/CnicOptTool.tsx`.
+- Update analytics/ads copy in `components/tool/ToolHero.tsx`, `components/SecurityModal.tsx`, `components/HomeHub.tsx`, `components/ImageOptContent.tsx`, `components/CnicOptContent.tsx`, `lib/data/tools.ts`, and `lib/data/initialData.ts`.
+- Update `app/privacy/page.tsx` and `app/terms/page.tsx` to remove advertising data and network references, with owner approval.
+- Update `README.md`, `CLAUDE.md`, `AGENTS.md`, and `IMPROVE.md`; record the changes in `WORKLOG.md`.
+- Checks: `npm run typecheck`, `npm run test`, `npm run build`, `npm run dev` on all routes, raw-HTML absence checks, `git diff --check`.
+
+Risks:
+- Legal/privacy copy changes were explicitly approved by the owner.
+- Existing `.open-next/` and `.wrangler/` worktree changes are unrelated and must not be staged.
+- The shared layout and tool page components change, so every route's rendered HTML changes.
+
+What changed:
+- `app/layout.tsx`: removed the Adsterra Popunder and Social Bar scripts. Google Analytics 4 and Ahrefs Analytics remain unchanged.
+- Deleted `components/AdBanner.tsx`, `components/ResponsiveAd.tsx`, and `lib/data/ads.ts`.
+- Removed ad imports and render slots from `ToolPage.tsx`, `HomeHub.tsx`, `ImageOptTool.tsx`, and `CnicOptTool.tsx`.
+- Replaced analytics-and-ads copy in `ToolHero.tsx`, `SecurityModal.tsx`, `HomeHub.tsx`, `ImageOptContent.tsx`, `CnicOptContent.tsx`, `lib/data/tools.ts`, and `lib/data/initialData.ts` with analytics-only copy.
+- `app/privacy/page.tsx`: removed the ad delivery list item and Advertising section, updated the description/date, and listed Google Analytics 4 and Ahrefs Analytics.
+- `app/terms/page.tsx`: removed third-party advertising, updated the third-party services wording, and updated the date.
+- Updated `README.md`, `CLAUDE.md`, `AGENTS.md`, and `IMPROVE.md` (closed I-27 as obsolete). Existing WORKLOG history was not rewritten.
+
+Tests run:
+- `npm run typecheck` — PASS.
+- `npm run test` — PASS. 11 files, 69 tests.
+- `npm run build` — PASS. Next.js 16.4.3 (Turbopack); 21 pages generated.
+- `npm run dev` — PASS. All checked routes returned 200: `/`, all eleven tool routes, `/compress-image-to-20kb`, `/compress-image-to-50kb`, `/compress-image-to-100kb`, `/privacy`, `/terms`, and `/api/health`. Raw HTML for all 17 page routes contained no ad patterns (`abscloud`, `bauval`, `highrevenueformat`, `atOptions`, `Advertisement`, or ads copy) and no ad iframes. Both analytics scripts were present on every page, no page had `class="dark"`, the updated privacy/terms copy was present with no advertising text, and `/api/health` returned healthy JSON. The dev log had no server errors.
+- `git diff --check` on intended paths — PASS. Full-tree `git diff --check` still reports pre-existing trailing whitespace in `.open-next/server-functions/default/handler.mjs` from unrelated worktree changes.
+- Manual checklist — NOT RUN. No browser is installed; HTTP and raw-HTML checks were run instead.
+- Browser visual checks at 375 px and 1280 px — NOT RUN. No browser.
+- Browser DevTools network/console and no-upload checks — NOT RUN. No browser.
+- `npm run preview` — NOT RUN. No config, routing, header, asset, or dependency changes.
+
+Not tested:
+- Real browser rendering, mobile/desktop layout after removing ad slots, DevTools network/console checks, and live Adsterra absence after deployment.
+
+Docs updated:
+- `WORKLOG.md`, `IMPROVE.md`, `README.md`, `CLAUDE.md`, `AGENTS.md`.
+
+Commit/PR:
+- Pending.
+
+Follow-ups:
+- Owner to deploy and verify the live site has no ad scripts or ad network requests.
+
+---
+
 ## 2026-11-20 — Add global Popunder and Social Bar ad scripts
 
 Status: DEPLOYED

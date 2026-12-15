@@ -126,8 +126,6 @@ components/
   PdfToJpgContent.tsx   PDF-to-JPG content and limits
   SecurityModal.tsx     Privacy/security modal
   CornerMarks.tsx       Decorative print marks + scale ruler
-  AdBanner.tsx          Isolated iframe Adsterra banner unit
-  ResponsiveAd.tsx      Picks desktop (728x90) or mobile (300x250) size
 lib/
   types.ts              Shared domain types
   data/tools.ts         Tool registry: nav, footer, home, sitemap, related tools
@@ -135,7 +133,6 @@ lib/
   data/photoResizer.ts  Resizer presets, defaults and unit labels
   data/sizeLandingPages.ts  Unique 20/50/100 KB page sections
   data/passportSheet.ts     Passport papers, photo presets and defaults
-  data/ads.ts           Adsterra ad keys and dimensions
   hooks/useObjectUrl.ts Object URL lifecycle for File/Blob previews
   utils/objectUrls.ts   Create/revoke object URL helpers
   utils/loadImage.ts    File/URL image decoding with a friendly error
@@ -218,13 +215,11 @@ Deployment is **manual** — there is no CI. Pushing to GitHub does not update t
 
 ---
 
-## Analytics & ads
+## Analytics
 
 - **Google Analytics 4** (`G-3QKCPR8SR3`) is embedded in `app/layout.tsx` as a literal `<script>` (async loader + inline config) so it is present in the initial server HTML on every route and does not depend on the Next.js client runtime.
 - **Ahrefs Analytics** (`nYIfq1Sq01WsE2PF+Z6tzw`) is a literal async `<script>` inside the `<head>` in `app/layout.tsx`. It is server-rendered on every route so the Ahrefs installation check can find it in raw HTML. Keep it in `<head>`; do not move it behind `next/script` or a client-only injection.
-- **Adsterra** banner units are configured in `lib/data/ads.ts` and rendered by `AdBanner.tsx`. Each unit lives in its own `srcDoc` iframe, which isolates Adsterra's global `atOptions` so multiple banners can coexist. The iframe is intentionally **not** sandboxed — Adsterra's `invoke.js` needs cookies/localStorage.
-- **Adsterra Popunder and Social Bar** are literal `<script data-cfasync="false">` tags at the end of the `<body>` in `app/layout.tsx`, so both global formats load on every route without a client component.
-- Sizes in use: 300x250 (medium rectangle, mobile) and 728x90 (leaderboard, desktop). The sticky 320x50 bar was removed; ads sit after the tool content and reserve their height.
+- The site displays no advertising; all ad scripts and banner components were removed on 2026-12-15.
 
 ---
 

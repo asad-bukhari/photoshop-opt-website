@@ -22,7 +22,7 @@ export const FAQ_ITEMS = [
   {
     question: 'Do my files get uploaded?',
     answer:
-      'No. The tools process files in your browser and do not upload them. The site loads Google Analytics and third-party ads; see the privacy policy.'
+      'No. The tools process files in your browser and do not upload them. The site loads analytics; see the privacy policy.'
   },
   {
     question: 'Can I use the CNIC tool for any ID card?',
@@ -70,7 +70,7 @@ export const IMAGE_FAQ_ITEMS = [
   {
     question: 'Are my images uploaded?',
     answer:
-      'No. The tool decodes and re-encodes each image in your browser and does not send the file to a server. The site itself loads Google Analytics and third-party ads; see the privacy policy.'
+      'No. The tool decodes and re-encodes each image in your browser and does not send the file to a server. The site itself loads analytics; see the privacy policy.'
   },
   {
     question: 'Can I resize an image for Instagram or a passport photo?',
@@ -138,7 +138,7 @@ export const CNIC_FAQ_ITEMS = [
   {
     question: 'Are my CNIC photos uploaded?',
     answer:
-      'No. The images are read and drawn into a canvas in your browser and are not sent to a server by the tool. The site loads Google Analytics and third-party ads; see the privacy policy.'
+      'No. The images are read and drawn into a canvas in your browser and are not sent to a server by the tool. The site loads analytics; see the privacy policy.'
   },
   {
     question: 'Can I merge CNIC front and back into one image?',

@@ -18,7 +18,6 @@ import { ImageFormat, ImageOptimizationOptions, ProcessedImageItem, SocialPreset
 import { SOCIAL_PRESETS } from '@/lib/data/initialData';
 import { processImageFile } from '@/lib/utils/imageOptimizer';
 import { revokeObjectUrls } from '@/lib/utils/objectUrls';
-import { ResponsiveAd } from './ResponsiveAd';
 
 const FORMAT_LABELS: Record<ImageFormat, string> = {
   jpeg: 'JPG',
@@ -516,8 +515,6 @@ export function ImageOptTool({ initialTargetKB, embedded = false }: ImageOptTool
           )}
         </div>
       </div>
-
-      {!embedded && <ResponsiveAd />}
     </div>
   );
 }
