@@ -6,8 +6,8 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ## 2026-12-15 — Remove all ads
 
-Status: TESTED
-Branch: `chore/remove-ads`
+Status: DEPLOYED
+Branch: `chore/remove-ads` / `docs/record-remove-ads-deploy`
 
 Goal:
 - Remove every ad format from the site: Adsterra banner units, Popunder, and Social Bar.
@@ -46,19 +46,25 @@ Tests run:
 - Browser visual checks at 375 px and 1280 px — NOT RUN. No browser.
 - Browser DevTools network/console and no-upload checks — NOT RUN. No browser.
 - `npm run preview` — NOT RUN. No config, routing, header, asset, or dependency changes.
+- Production deploy — PASS after merge. `npm run deploy` uploaded Worker version `40090d5d-8870-4bd8-a1a9-c36f0273ef98` at 2026-12-15T05:59:16Z after explicit owner authorization.
+- Live check — PASS. `https://zaibitools.com` and `https://optipack-portal.asadbukhari65813.workers.dev` returned 200 for all 18 checked routes, with healthy `/api/health` JSON, no ad patterns or ad iframes, both analytics scripts present, no dark class, and updated analytics-only copy including the December 15, 2026 privacy/terms dates.
 
 Not tested:
-- Real browser rendering, mobile/desktop layout after removing ad slots, DevTools network/console checks, and live Adsterra absence after deployment.
+- Real browser rendering, mobile/desktop layout after removing ad slots, and DevTools network/console checks. No browser is installed.
 
 Docs updated:
 - `WORKLOG.md`, `IMPROVE.md`, `README.md`, `CLAUDE.md`, `AGENTS.md`.
 
 Commit/PR:
 - Commit `74c4f9e` — `chore: remove all ads`.
+- Docs commit `2b117a1` — `docs: record ad removal commit and PR`.
+- Merge commit `784abf1` — merge of PR #35.
+- Deployed version: `40090d5d-8870-4bd8-a1a9-c36f0273ef98`.
 - PR: https://github.com/asad-bukhari/photoshop-opt-website/pull/35.
 
 Follow-ups:
-- Owner to deploy and verify the live site has no ad scripts or ad network requests.
+- Workers Builds did not publish the merge automatically; this deploy used the manual `npm run deploy` fallback (I-08 remains open).
+- Real browser checks at 375 px and 1280 px remain manual because no browser is installed.
 
 ---
 
