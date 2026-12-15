@@ -76,12 +76,12 @@ Run `npm run dev` and check every changed route before committing:
 
 ### Manual checklist
 
-Run this for tool, UI, ad, metadata, or config changes:
+Run this for tool, UI, metadata, or config changes:
 
 - [ ] `npm run dev` checked the changed routes; the exact result is in `WORKLOG.md`.
 - [ ] Light mode looks correct and the OS dark-mode setting does not change the site.
 - [ ] Mobile (about 375 px wide) and desktop both work.
-- [ ] Ads render in their isolated iframes, labeled, without breaking layout.
+- [ ] No ad scripts, ad iframes, or ad network requests appear.
 - [ ] Image tool: drag/drop and file picker, demo sample, JPG/PNG/WebP output, AVIF input when supported, target size, preset, compare slider, download, reset.
 - [ ] Converter tool: JPG/PNG/WebP output, quality, transparency, preview, download, reset.
 - [ ] Crop/rotate tool: crop sliders, rotate, JPG/PNG/WebP, transparency, preview, download, reset.
@@ -131,8 +131,7 @@ After **every** task, in the same commit:
 
 - **Build script:** `package.json` `build` must run `next build` (currently prefixed with the DNS flags). `opennextjs-cloudflare build` internally runs the package `build` script; pointing `build` at OpenNext causes infinite recursion.
 - **DNS/IPv6 flags:** keep `NODE_OPTIONS="--dns-result-order=ipv4first --no-network-family-autoselection"` on `build`, `preview`, and `deploy`. The environment resolves IPv6 first without a route and hangs on font fetches.
-- **Adsterra iframes:** every banner renders in its own `srcDoc` iframe. This isolates the global `atOptions`. Do **not** add `sandbox`; Adsterra's `invoke.js` needs cookies/localStorage and silently fails when sandboxed.
-- **Adsterra global formats:** the Popunder (`abscloud.org`) and Social Bar (`bauval.org`) scripts are literal `data-cfasync="false"` tags at the end of `<body>` in `app/layout.tsx`. They load site-wide; do not move them into a tool page or an iframe.
+- **No ads:** all advertising was removed on 2026-12-15, including the Adsterra banner units, Popunder, and Social Bar scripts. The site displays no advertising; do not re-add ad scripts, ad components, or ad network requests without owner approval.
 - **AVIF fallback:** `imageOptimizer.ts` maps `avif` to `image/webp`. Browser AVIF encoding is unreliable. Do not remove the fallback without a proven encoder.
 - **EXIF:** Canvas re-encoding drops EXIF automatically. There is no separate strip-EXIF or lossless control.
 - **jsPDF:** loaded at runtime from cdnjs in `CnicOptTool.tsx`. PDF export needs network access. Do not bundle it without approval.
@@ -155,7 +154,7 @@ Before a new tool is merged:
 - [ ] Object URLs are released on reset, source change and unmount; file size and decode errors are handled.
 - [ ] Shared parts from `components/tool/` are reused instead of copied.
 - [ ] Mobile works from 320 px, light mode only, tap targets are 44 px.
-- [ ] Ads use the existing components only and respect the one-unit-per-page rule.
+- [ ] No ad units or ad scripts are added.
 - [ ] Sitemap, header, footer, home hub and related links read from the registry.
 - [ ] Honest limits and "what this tool cannot do" are written on the page.
 - [ ] `WORKLOG.md`, `IMPROVE.md` and `README.md` are updated in the same PR.

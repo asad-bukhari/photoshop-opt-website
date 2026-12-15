@@ -108,7 +108,7 @@ export const TOOLS: ToolEntry[] = [
       {
         question: 'Is my image uploaded?',
         answer:
-          'No. The image is read, cropped, rotated and encoded in your browser. The site loads analytics and ads, but your image is not sent to a server.'
+          'No. The image is read, cropped, rotated and encoded in your browser. The site loads analytics, but your image is not sent to a server.'
       }
     ],
     relatedIds: ['image-converter', 'photo-signature-resizer'],
@@ -181,7 +181,7 @@ export const TOOLS: ToolEntry[] = [
       {
         question: 'Is my photo uploaded?',
         answer:
-          'No. The image is read, cropped and encoded in your browser. The site loads analytics and ads, but your image is not sent to a server.'
+          'No. The image is read, cropped and encoded in your browser. The site loads analytics, but your image is not sent to a server.'
       }
     ],
     relatedIds: ['image-compressor', 'jpg-to-pdf', 'cnic-photocopy', 'passport-photo-maker'],
@@ -248,7 +248,7 @@ export const TOOLS: ToolEntry[] = [
       {
         question: 'Is my image uploaded?',
         answer:
-          'No. The image is decoded and encoded in your browser. The site loads analytics and ads, but your image is not sent to a server.'
+          'No. The image is decoded and encoded in your browser. The site loads analytics, but your image is not sent to a server.'
       }
     ],
     relatedIds: ['image-compressor', 'photo-signature-resizer', 'crop-rotate-image'],
@@ -310,7 +310,7 @@ export const TOOLS: ToolEntry[] = [
       {
         question: 'Are my images uploaded to a server?',
         answer:
-          'No. The PDF is assembled in your browser with a bundled PDF library. The site loads analytics and ads, but your images are not sent to a server.'
+          'No. The PDF is assembled in your browser with a bundled PDF library. The site loads analytics, but your images are not sent to a server.'
       },
       {
         question: 'Can I convert a HEIC photo to PDF?',
@@ -382,7 +382,7 @@ export const TOOLS: ToolEntry[] = [
       {
         question: 'Are my PDFs uploaded?',
         answer:
-          'No. The PDFs are read and merged in your browser with a bundled PDF library. The site loads analytics and ads, but your files are not sent to a server.'
+          'No. The PDFs are read and merged in your browser with a bundled PDF library. The site loads analytics, but your files are not sent to a server.'
       },
       {
         question: 'Is there a page or file size limit?',
@@ -459,7 +459,7 @@ export const TOOLS: ToolEntry[] = [
       {
         question: 'Is my PDF uploaded?',
         answer:
-          'No. The file is read and split in your browser. The site loads analytics and ads, but your PDF is not sent to a server.'
+          'No. The file is read and split in your browser. The site loads analytics, but your PDF is not sent to a server.'
       }
     ],
     relatedIds: ['merge-pdf', 'jpg-to-pdf', 'pdf-to-jpg'],
@@ -531,7 +531,7 @@ export const TOOLS: ToolEntry[] = [
       {
         question: 'Are my document photos uploaded?',
         answer:
-          'No. The photos are read, filtered and written into the PDF in your browser. The site loads analytics and ads, but your photos are not sent to a server.'
+          'No. The photos are read, filtered and written into the PDF in your browser. The site loads analytics, but your photos are not sent to a server.'
       }
     ],
     relatedIds: ['jpg-to-pdf', 'image-compressor'],
@@ -645,7 +645,7 @@ export const TOOLS: ToolEntry[] = [
       {
         question: 'Is my PDF uploaded?',
         answer:
-          'No. The PDF is loaded and rendered in your browser. The site loads analytics and ads, but your file is not sent to a server.'
+          'No. The PDF is loaded and rendered in your browser. The site loads analytics, but your file is not sent to a server.'
       }
     ],
     relatedIds: ['jpg-to-pdf', 'split-pdf'],
@@ -717,7 +717,7 @@ export const TOOLS: ToolEntry[] = [
       {
         question: 'Is my photo uploaded?',
         answer:
-          'No. The photo is read, cropped and drawn onto the sheet in your browser. The site loads analytics and ads, but your photo is not sent to a server.'
+          'No. The photo is read, cropped and drawn onto the sheet in your browser. The site loads analytics, but your photo is not sent to a server.'
       }
     ],
     relatedIds: ['photo-signature-resizer', 'cnic-photocopy'],

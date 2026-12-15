@@ -12,7 +12,7 @@ export function ToolHero({ tool }: { tool: ToolEntry }) {
       <p className="max-w-2xl text-base leading-relaxed text-ink-soft">{tool.intro}</p>
       <p className="flex max-w-2xl items-start gap-2 rounded-xl border border-doc/20 bg-doc-soft px-4 py-3 text-sm leading-relaxed text-ink-soft">
         <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-doc" />
-        <span>Your files stay on your device. The site uses analytics and ads.</span>
+        <span>Your files stay on your device. The site uses analytics.</span>
       </p>
     </header>
   );

@@ -168,8 +168,7 @@ export function ImageOptContent() {
         <h2 id="where-files-go-title">Where your files go</h2>
         <p>
           The tool reads and re-encodes your images in this browser. It does not upload the selected files to a server.
-          The site itself loads Google Analytics and third-party ads, which may set cookies; read the{' '}
-          <Link href="/privacy">privacy policy</Link> for details.
+          The site itself loads analytics; read the <Link href="/privacy">privacy policy</Link> for details.
         </p>
         <p>
           Need to print an ID card instead?{' '}

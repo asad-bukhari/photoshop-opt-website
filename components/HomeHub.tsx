@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { ResponsiveAd } from './ResponsiveAd';
 import { FaqList } from './FaqList';
 import { ToolIcon } from './tool/ToolIcon';
 import { FAQ_ITEMS } from '@/lib/data/initialData';
@@ -138,8 +137,6 @@ export function HomeHub() {
         </ul>
       </section>
 
-      <ResponsiveAd />
-
       <section aria-labelledby="how-title" className="space-y-4">
         <h2 id="how-title" className="font-display text-2xl font-bold tracking-tight text-ink">
           How it works
@@ -162,7 +159,7 @@ export function HomeHub() {
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
           The tools read and process your files with the HTML5 Canvas API in this browser. They do not upload your
-          selected files to a server. The site loads Google Analytics and third-party ads.
+          selected files to a server. The site loads Google Analytics and Ahrefs Analytics.
         </p>
       </section>
 

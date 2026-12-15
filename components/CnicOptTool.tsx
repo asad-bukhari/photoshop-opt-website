@@ -22,7 +22,6 @@ import { CNIC_WATERMARK_PRESETS } from '@/lib/data/initialData';
 import { generateCnicPrintCanvas } from '@/lib/utils/cnicOptimizer';
 import { PAPER_SIZE_MM, canvasToJpegDataUrl, loadJsPdfLibrary } from '@/lib/utils/pdfExport';
 import { printSheet } from '@/lib/utils/printSheet';
-import { ResponsiveAd } from './ResponsiveAd';
 
 const DEFAULT_OPTIONS: CnicPrintOptions = {
   paperSize: 'a4',
@@ -602,8 +601,6 @@ export function CnicOptTool() {
           </section>
         </div>
       </div>
-
-      <ResponsiveAd />
     </div>
   );
 }
