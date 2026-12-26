@@ -51,6 +51,7 @@ Tests run:
 - Manual checklist — NOT RUN in full. Automated checks do not cover all editing, download, physical device and print scenarios. Real Google consent, callback and account creation — NOT RUN because owner OAuth configuration was unavailable.
 
 Commit/PR and follow-ups:
+- `31ae95e` Add optional Google authentication and server-side Pro access with local D1. [Draft PR #45](https://github.com/asad-bukhari/photoshop-opt-website/pull/45).
 - No merge or deployment. Production unverified. Before release resolve the privacy disclosure, configure real OAuth and test Google sign-in. No billing or bulk tools started.
 
 ## 2026-12-26 — Static delivery for public pages
