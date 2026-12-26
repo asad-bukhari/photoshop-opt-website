@@ -4,7 +4,7 @@ import { getLiveTools, toolHref } from '@/lib/data/tools';
 const BASE_URL = 'https://zaibitools.com';
 const LAST_MODIFIED = new Date('2026-10-30');
 const NEW_TOOLS_MODIFIED = new Date('2026-12-26');
-const NEW_TOOLS = new Set(['fpsc-photo-maker', 'increase-image-size', 'signature-background-remover']);
+const NEW_TOOLS = new Set(['gps-photo-stamp', 'fpsc-photo-maker', 'increase-image-size', 'signature-background-remover']);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

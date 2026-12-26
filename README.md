@@ -1,6 +1,6 @@
 # Zaibi Tools — Browser Image, Photo and CNIC Tools
 
-A browser-only, zero-server web portal hosting fourteen document utilities plus focused KB-target pages:
+A browser-only, zero-server web portal hosting fifteen document utilities plus focused KB-target pages:
 
 - **Photo & Signature Resizer** (`/photo-signature-resizer`) — resize a photo or signature to exact pixels or mm at a chosen DPI, set a maximum and minimum KB, crop, add an optional name/date strip, and download JPG, PNG or WebP.
 - **Crop & Rotate Image** (`/crop-rotate-image`) — trim edges with sliders, rotate in 90-degree steps and download JPG, PNG or WebP.
@@ -12,6 +12,7 @@ A browser-only, zero-server web portal hosting fourteen document utilities plus 
 - **Split PDF** (`/split-pdf`) — extract page ranges into one PDF or split every N pages into separate files, without ZIP.
 - **FPSC Photo Maker** (`/fpsc-photo-maker`) — prepare a passport-style JPG strictly below 30 KB, verify the actual file size, and consult the official FPSC guide.
 - **Increase Image Size in KB** (`/increase-image-size`) — enlarge a JPG to an exact decimal KB target with valid JPEG comment segments, retaining its dimensions and existing metadata. PNG/WebP can first be converted to JPG; adding bytes does not improve image quality.
+- **GPS Photo Stamp** (`/gps-photo-stamp`) — add a manual location, coordinates, date, time or logo to one photo and save a JPG. No geolocation lookup or EXIF GPS writing.
 - **Signature Background Remover** (`/signature-background-remover`) — clean up a supplied, authorized handwritten signature with adjustable strength, optional trim, and transparent PNG or white JPG.
 - **Passport Photo Sheet** (`/passport-photo-maker`) — crop one photo to 35x45 mm, 2x2 inch or custom, repeat it on 4x6, A4, Letter or 3R, and print or download.
 - **Document Scan Cleanup** (`/photo-to-scanned-pdf`) — crop, rotate and filter phone photos of documents, then export one multi-page A4 PDF.
@@ -91,6 +92,7 @@ app/
   passport-photo-maker/page.tsx Passport photo sheet page
   fpsc-photo-maker/page.tsx FPSC photo tool page
   increase-image-size/page.tsx Exact-KB JPEG grow tool page
+  gps-photo-stamp/page.tsx              Manual photo stamp editor
   signature-background-remover/page.tsx Signature cleanup tool page
   photo-to-scanned-pdf/page.tsx Document scan cleanup page
   pdf-to-jpg/page.tsx   PDF-to-JPG page

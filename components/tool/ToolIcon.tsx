@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  MapPin,
   ContactRound,
   Crop,
   FileImage,
@@ -15,6 +16,7 @@ import {
 import type { ToolIconName } from '@/lib/types';
 
 const ICONS: Record<ToolIconName, LucideIcon> = {
+  pin: MapPin,
   image: Image,
   printer: Printer,
   'file-text': FileText,

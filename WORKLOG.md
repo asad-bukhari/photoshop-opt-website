@@ -4,6 +4,18 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-26 — GPS Photo Stamp
+
+Status: TESTED on feature/gps-photo-stamp. Owner approved the proposed tool.
+
+Plan: add the registry entry, route, metadata, sitemap, component, types, Canvas utility and tests for single-photo capture, manual coordinates only (owner decision, no permissions change) and address, date, styles, custom logo and local JPEG export. Watch permission races, invalid coordinates, memory limits and privacy. Check TypeScript, tests, build, dev and preview, responsive layouts and synthetic downloads. Update project docs. Batch and maps deferred.
+
+Implemented manual location, date/time, three layouts, logo, color, size and opacity controls, live Canvas preview and JPEG output capped at 4096 px per side. No new dependencies or permission changes.
+- PASS in Ubuntu-22.04 with a clean source copy and offline npm ci. npm run typecheck, npm run test (94 tests across 15 files), npm run build and npm run preview completed.
+- npm run dev (3155) and preview (8795) PASS. Home, About, all 15 tools, three KB pages, privacy, terms, health, sitemap and PDF worker returned 200. Health healthy, JS MIME correct, both legacy 301 redirects correct. No dev server errors observed.
+- Automated Chrome PASS at 320, 375 and 1280 px with dark OS preference. Light UI, no horizontal overflow, invalid coordinates blocked, manual values, layout changes, size, color, opacity, logo removal, reset and real JPG downloads (29,231 bytes). No photo upload observed. Preview also rejected a corrupt JPG and showed the canonical URL and directory links. Reviewed screenshots.
+- Full human checklist and physical camera capture NOT RUN, desktop browser only. Deployment NOT RUN pending merge approval. Updated README, CLAUDE, AGENTS and IMPROVE.
+
 ## 2026-12-26 — Clean up creator portrait
 
 Status: TESTED — private preview updated
