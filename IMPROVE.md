@@ -1,5 +1,10 @@
 # IMPROVE.md
 
+## Release follow-ups (2026-12-26)
+
+- [ ] **P1 — Strict 20 KB compression.** Test the existing compressor against portals requiring strictly less than 20,000 bytes. The current 20 × 1024 budget allows 20,480 bytes. Address separately from the new increase-size tool.
+- [ ] **P1 — Dependency review.** Triage the 14 npm audit findings recorded in WORKLOG.md, especially cross-spawn and Vite. Keep development servers on loopback.
+
 Prioritized backlog for Zaibi Tools. Based on `main` at `da3222a` (2026-10-29). Uncommitted work is out of scope.
 
 - **P1** — trust, legal, privacy, or correctness risk. Fix before promoting the claim.

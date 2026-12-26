@@ -4,6 +4,20 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-26 — Production release verification
+
+Status: MERGED as f61523d0f9861dcc45b99a9624417ac1094cf1fb. Production verification failed. Evidence branch docs/zaibi-release-verification.
+
+Plan: verify the supplied branch against origin/main, review client processing, SEO and portrait, run clean install, audit, TypeScript, tests, dev, build and OpenNext preview. Check all tools at 375 and 1280 px and downloads. Preserve unrelated artifacts in the original checkout. Gate PR merge on checks, then verify Workers Builds and production. Track the strict 20 KB edge separately. Record release evidence in WORKLOG.md and the separate backlog in IMPROVE.md.
+
+- Verified bundle prerequisite and fetched main 784abf10cc9c46b06039db6e411f1d2063452f92. Imported and pushed 75f627114896c578e913edc8d50e09a017a77c27 unchanged for [PR #37](https://github.com/asad-bukhari/photoshop-opt-website/pull/37). No package, redirect or hosting changes. No new upload, HEIC or ad code found.
+- Ubuntu-22.04 npm ci PASS (391 installed), npm run typecheck PASS, npm run test PASS (89 in 14 files), npm run build PASS, git diff --check PASS. npm audit flagged 2 critical (cross-spawn, vite), 7 high (@node-minify/core, @opennextjs/aws, @opennextjs/cloudflare, glob, miniflare, wrangler, ws), 5 moderate (@node-minify/terser, minimatch, next, semver, terser). No dependency edits.
+- npm run dev PASS on port 3142. Home, About, all 14 tools, 20/50/100 KB pages, privacy, terms, health, sitemap and JS PDF worker returned 200. Health healthy. Legacy image-opt and cnic-opt returned 301 to their original targets. No dev server errors. GA4 and Ahrefs present. Google collection traffic included stats.g.doubleclick.net/g/collect. No ad unit observed.
+- Automated Chrome with dark OS preference at 375 and 1280 px showed light pages and no horizontal overflow on Home, About and 14 tools. Reviewed screenshots. Both creator images decoded, no visible Gemini mark, served blob a0426e89f718a4dcb2897a20cc260767eb27e7e4. Synthetic mobile downloads verified by file signatures and length for FPSC JPEG (6568), increase JPEG (20000) and signature PNG (3337). Full human manual checklist NOT RUN, automated coverage only.
+- npm run preview PASS on 8791. OpenNext and local Wrangler returned the same route statuses, JS worker MIME and portrait hash. Chrome repeated both widths and all three downloads, plus resizer JPEG and CNIC PNG.
+- Deployment check FAIL on Dec 26. Merge tree identical to 75f6271. GitHub showed no check runs or commit statuses. Wrangler reported unauthenticated. Workers Builds dashboard NOT RUN because no authenticated session was available. No manual deployment or settings changes.
+- Production health healthy. Chrome at both widths showed the previous homepage. Live resizer JPEG (6144 bytes) and CNIC PNG (118304 bytes) downloaded. About, all three new tools and portrait returned 404 on zaibitools.com and the optipack-portal workers.dev fallback, including cache-busting checks. Live new downloads NOT RUN because routes were absent. Follow up on I-08 and repeat after deployment.
+
 ## 2026-12-26 — Clean up creator portrait
 
 Status: TESTED — private preview updated
