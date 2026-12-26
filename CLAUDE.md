@@ -2,6 +2,8 @@
 
 ## Public page delivery
 
+Phase 2 uses the sandbox API only. See README for setup. Billing POST actions require the configured origin and a verified Better Auth identity. The webhook verifies Paddle-Signature on unmodified bytes before parsing. D1 batch writes reconcile the latest payment and subscription separately by occurred_at. The server-created customer and original transaction must match. Never grant from query parameters, client metadata or a portal redirect. Keep webhook bodies, portal URLs and keys out of logs. No billing scripts belong in the static layout.
+
 Keep Google authentication in the dynamic account routes and /api/auth/[...all]. Never read sessions in the public layout. Use getProAccess() from lib/auth/server.ts on the server and permit Pro operations only on status 200. Access dates in migrations/0002_access.sql are Unix milliseconds. No public route may write entitlements. Use local D1 only and follow the README setup. The placeholder binding is unsuitable for release.
 
 Preview and deploy package prerendered pages using scripts/static-pages.mjs. Keep document navigation on native anchors. Monitor HTTP status and static asset delivery across public pages after each release. Health alone missed intermittent Worker CPU failures on PR #41.

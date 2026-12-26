@@ -19,6 +19,8 @@ The compressor now checks strict decimal KB limits. Test on Android Chrome and i
 
 ## P1 — fix before promoting claims
 
+- [ ] **Validate Paddle sandbox end to end before release.** Confirm hosted checkout and customer portal URL formats, both USD intervals, renewals, failed payments and cancellations with a real sandbox account and signed deliveries. Review billing disclosures, customer email sharing, retention, refunds, disputes, price changes, abandoned checkouts and customer recovery with the owner before any live integration. The sandbox implementation has no production payment mode.
+
 - [ ] **Approve account disclosures before enabling Google sign-in.** The privacy page currently says the site does not collect names. Optional Google authentication stores profile and session data in D1. Review retention, account deletion, Google data use, analytics on account pages and callback logging with the owner. Keep production auth disabled until the disclosures and production configuration are approved.
 
 - [ ] **I-08 — Replace stale deployment docs and verify Workers Builds.** `README.md:118` still says deployment is manual; this branch corrects the old `CLAUDE.md` line. The project rule is Workers Builds auto-deploy on merge to `main` with no GitHub Actions. The repo has no proof of the dashboard setting. Manual `npm run deploy` succeeded on 2026-10-31 and the live routes were verified, but Workers Builds still did not publish the merges. Confirm the setting in Cloudflare, record it in `WORKLOG.md`, and update `README.md`. No Pages references were found.

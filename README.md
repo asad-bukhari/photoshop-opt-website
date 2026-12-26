@@ -44,7 +44,7 @@ All processing happens **entirely in the browser** using the HTML5 Canvas API. F
 
 ## Optional accounts (local development)
 
-Public documents remain static. The Worker handles health and Google authentication. Account records and sessions use local Cloudflare D1. No tool sends files to D1. There is no billing or public way to grant Pro access.
+Public documents remain static. The Worker handles health, Google authentication and optional Paddle sandbox billing. Account records, sessions and billing state use local Cloudflare D1. No tool sends files to D1. No live payment integration is enabled.
 
 1. Use Node 22.23 or later in the same Linux environment as the dependencies. Run `npm ci` and `npx wrangler d1 migrations apply DB --local` from the repository root. A repeat run should find no pending migrations. Keep the all-zero database ID local.
 2. Configure a Google OAuth Web application, consent screen and test users. Register `http://localhost:3000/api/auth/callback/google` for development and `http://localhost:8787/api/auth/callback/google` for preview. Match the exact port, host and scheme in the browser, Google configuration and BETTER_AUTH_URL.
@@ -59,6 +59,30 @@ GOOGLE_CLIENT_SECRET=<web-client-secret>
 
 4. Run `npm run dev`. Open `/account`, sign in with a Google test user, confirm Free, then use `/sign-out`. Revisit `/account` to confirm the redirect. For `npm run preview`, change the origin to `http://localhost:8787` and restart. Without configuration, sign-in is unavailable and all free tools remain accessible.
 5. Before any production release, obtain owner approval for privacy and retention disclosures, a real D1 binding and migrations, and separate Worker secrets. Register `https://zaibitools.com/api/auth/callback/google` and use `https://zaibitools.com` as the production origin. Never use local credentials in production.
+
+## Pro billing in Paddle sandbox
+
+Use the [Paddle sandbox](https://developer.paddle.com/build/tools/sandbox/) only. Run all local migrations above, including 0003 and 0004. The free tools require neither billing nor login. The account page shows a disabled sandbox message until configuration is complete.
+
+1. In the sandbox catalog create one Pro product with two recurring USD prices, quantity one, no trial. Set monthly to $7.99 and annual to $59.00. The Worker checks price amount, USD currency and interval before starting checkout.
+2. Configure the sandbox [default payment link](https://developer.paddle.com/build/transactions/default-payment-link/) required to create transactions. Create a [hosted checkout](https://developer.paddle.com/paddle-js/about/hosted-checkout/) with a sandbox launch URL on a Paddle sandbox subdomain such as `<name>.sandbox.paddle.io`. Use a bare `/checkout/hsc_...` link with no query or fragment. Set the return destination to the account page. This app passes a server-created transaction ID to Paddle. It never reads card details or accepts a return URL as proof of payment.
+3. Create a sandbox API key with permissions to read prices and create customers, transactions and customer portal sessions. Configure a sandbox webhook notification destination for `POST /api/billing/webhook`. Delivery from Paddle requires an owner-approved reachable HTTPS endpoint. Localhost alone cannot receive external notifications. Do not expose the whole development server. No tunnel or deployment is configured here.
+4. Subscribe to `transaction.completed`, `transaction.payment_failed`, `transaction.past_due` and subscription events for created, activated, updated, resumed, paused, past_due, canceled and trialing. Store the destination signing secret separately from the API key. Keep the server clock synchronized.
+5. Add these placeholders with real **sandbox** values to the ignored local `.dev.vars` alongside the Google settings. Restart the local server. Price amounts default to the values shown. Update the catalog IDs and cents together when changing prices.
+
+```text
+PADDLE_SANDBOX_API_KEY=<sandbox-api-key>
+PADDLE_SANDBOX_WEBHOOK_SECRET=<destination-signing-secret>
+PADDLE_SANDBOX_CHECKOUT_URL=https://<name>.sandbox.paddle.io/checkout/<hosted-checkout-id>
+PADDLE_MONTHLY_PRICE_ID=<monthly-price-id>
+PADDLE_ANNUAL_PRICE_ID=<annual-price-id>
+PADDLE_MONTHLY_CENTS=799
+PADDLE_ANNUAL_CENTS=5900
+```
+
+Use a verified Google test account with a fresh email in the sandbox. The Worker creates a customer for that user and never adopts an existing customer by email. A pending checkout reuses the same transaction for 30 minutes and blocks switching intervals during that window. Recheck the account after webhook delivery. The portal button creates a new short-lived link for the signed-in customer's billing account. Never share or log the portal URL.
+
+Test both intervals with sandbox payment methods only. Verify that an abandoned checkout stays Free, payment plus active subscription shows Pro, paid renewal extends access, failed payment removes access, and scheduled cancellation keeps access until period end. Confirm immediate cancellation, expiry, bad signatures, duplicate and stale deliveries, and portal isolation. Use local synthetic fixtures for tests without credentials. There is no test bypass in the app.
 
 ---
 

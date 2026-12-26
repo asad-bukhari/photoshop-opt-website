@@ -4,6 +4,36 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-26 — Phase 2 Paddle sandbox
+
+Status: TESTED locally with synthetic sessions and signed events. Real Paddle sandbox and Google checks pending credentials.
+Branch: `feature/pro-paddle-billing` from Phase 1 `82dd603`. Target the authentication branch for review.
+
+Goal:
+- Offer a single Pro plan in Paddle sandbox at USD 7.99 monthly or 59 annually. Preserve anonymous tools. No live billing, production changes, deployment or merge.
+
+Plan:
+- Add migrations/0003_billing.sql and lib/billing helpers for server-created customer and transaction links, deduplicated signed events, subscription state and paid access periods. Keep the Phase 1 guard authoritative.
+- Add origin-checked account POST actions for hosted checkout and portal, and a raw-body verified webhook under app/api/billing. Restrict Paddle endpoints to sandbox. Add account controls, no shared scripts or new dependencies.
+- Guard against replay, stale renewals, customer or price mismatches, overlapping checkout and access from redirects. Test paid activation, renewal, failed payments, scheduled and immediate cancellation and expiry with synthetic data.
+- Run local migrations twice, typecheck, Vitest, build, dev and Worker preview, route and Edge checks at 375/1280, secret and diff checks. Document credential gaps, setup and risks in README, CLAUDE, IMPROVE and WORKLOG. Exclude prior generated files, stash and release bundle.
+
+What changed:
+- Added sandbox-only price validation, customer creation, pending checkout reuse, checkout locking (migration 0004), portal sessions and account controls. No new packages or shared scripts. A verified user and matching origin are required for billing actions.
+- Added raw-byte signature verification and a D1 event ledger. D1 batches reconcile subscription and payment separately using event timestamps. Access requires a linked completed checkout and the intersection of paid and active periods. Return destinations do not grant access.
+- README and CLAUDE cover setup and boundaries. IMPROVE records external validation and disclosure work.
+
+Tests run:
+- Local D1 — PASS. Applied 0003 and 0004 and confirmed repeat runs found no pending migrations. npm run typecheck — PASS. npm run test -- --maxWorkers=2 — PASS, 112 tests across 17 files including 8 billing tests with mocked Paddle and in-memory SQLite. npm run build — PASS.
+- npm run dev on 3179 and npm run preview on 8819 — PASS in Ubuntu-22.04. Both served all 22 public documents, healthy API, sitemap, PDF worker with JavaScript MIME, both 301 redirects, sign-in and sign-out. Anonymous account redirected to sign-in. Preview packaged 22 static documents and sitemap.
+- Both servers with synthetic Better Auth and D1 — PASS. Account rendered both prices with no-store. Monthly, annual and portal rejected anonymous requests (401) and foreign origins (403). Altered webhook returned 401. Signed sequence returned 200, seven unique records after duplicate delivery. Observed Free before subscription, Pro on matched payment, Free after failure despite older payment, Pro after recovery and Free after cancellation despite stale active event.
+- Automated Edge — PASS on dev and preview at 375 and 1280 with OS dark preference. All 25 routes fit. Two synthetic PNGs produced two free download actions. External requests stubbed, no observed uploads, ad requests or browser errors. Checked a sanitized account fragment from preview at both widths and reviewed its mobile screenshot. No server errors or tested synthetic secret patterns in logs, no tested key names or markers in public JS. Removed temporary synthetic vars.
+- Full working-tree git diff --check — FAIL only in generated .open-next/server-functions/default/handler.mjs. Excluded generated output. Original stash and bundle preserved.
+
+Not tested:
+- Real Google login deferred by owner. Paddle-hosted checkout, portal, real notification deliveries and sandbox payments — NOT RUN. No owner sandbox credentials, catalog, hosted checkout or reachable notification destination. Full manual editing, printing and physical-device checklist — NOT RUN. Automated coverage above is limited to changed flows and public regressions.
+- No merge, deployment, live billing, or production verification. Keep the billing PR in draft.
+
 ## 2026-12-26 — Pro Phase 1 authentication and access control
 
 Status: TESTED locally with synthetic sessions. Google consent and callback pending owner credentials.
