@@ -34,6 +34,9 @@ Not tested:
 - Real Google login deferred by owner. Paddle-hosted checkout, portal, real notification deliveries and sandbox payments — NOT RUN. No owner sandbox credentials, catalog, hosted checkout or reachable notification destination. Full manual editing, printing and physical-device checklist — NOT RUN. Automated coverage above is limited to changed flows and public regressions.
 - No merge, deployment, live billing, or production verification. Keep the billing PR in draft.
 
+Commit/PR:
+- `e9c6647` Add Paddle sandbox checkout, customer portal and verified D1 entitlements. [Draft PR #46](https://github.com/asad-bukhari/photoshop-opt-website/pull/46) targets Phase 1. Staged git diff --check passed for all 13 files.
+
 ## 2026-12-26 — Pro Phase 1 authentication and access control
 
 Status: TESTED locally with synthetic sessions. Google consent and callback pending owner credentials.
