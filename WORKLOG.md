@@ -4,6 +4,16 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-26 — Owner-authorized manual deploy
+
+Plan: deploy an isolated archive of merged f61523d to the existing optipack-portal Worker via npm run deploy. Preserve settings and working files. Check version, traffic, routes, portrait and downloads for stale output or runtime errors.
+
+Status: DEPLOYED manually from f61523d0f9861dcc45b99a9624417ac1094cf1fb (PR #37). Evidence on docs/zaibi-release-verification (PR #38).
+
+- WSL npm ci and npm run deploy PASS. Wrangler confirmed optipack-portal version 3b470370-31c7-476a-bb77-1602aef5c28d at 100% on 2026-12-26 10:14:35 UTC. Automatic builds remain unverified.
+- Production PASS. Home, About, all 14 tools, three compression landing pages, privacy, terms, health, sitemap, PDF worker and portrait returned 200. Health healthy. Legacy redirects 301. GA4 and Ahrefs present. Portrait blob a0426e89f718a4dcb2897a20cc260767eb27e7e4 matched.
+- Chrome PASS at 375 and 1280 px for Home, About and 14 tools. New blue design and unmarked portrait visible. Mobile downloads verified by signature and bytes for FPSC JPEG 6568, enlarged JPEG 20000, signature PNG 3337, CNIC PNG 118472 and resized JPEG 6144. Full human checklist NOT RUN. Dev, typecheck, test and preview NOT RUN again because the release tree was unchanged and already verified below.
+
 ## 2026-12-26 — Production release verification
 
 Status: MERGED as f61523d0f9861dcc45b99a9624417ac1094cf1fb. Production verification failed. Evidence branch docs/zaibi-release-verification.
