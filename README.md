@@ -4,7 +4,7 @@
 
 Choose a photo to process it automatically where defaults are sufficient. Tap Download to save. Editors keep required choices visible, and multi-page workflows allow ordering or range selection before generation. Expand help or optional settings as needed. The compressor uses decimal KB and checks the actual encoded bytes. A photo under 20 KB must be at most 19,999 bytes. Oversized results carry a warning.
 
-A browser-only, zero-server web portal hosting fifteen document utilities plus focused KB-target pages:
+The fifteen free browser tools and focused KB pages work without an account:
 
 - **Photo & Signature Resizer** (`/photo-signature-resizer`) — resize a photo or signature to exact pixels or mm at a chosen DPI, set a maximum and minimum KB, crop, add an optional name/date strip, and download JPG, PNG or WebP.
 - **Crop & Rotate Image** (`/crop-rotate-image`) — trim edges with sliders, rotate in 90-degree steps and download JPG, PNG or WebP.
@@ -42,7 +42,23 @@ All processing happens **entirely in the browser** using the HTML5 Canvas API. F
 | PDF rendering | `pdfjs-dist` 6.4.299 (Apache-2.0), dynamic import on `/pdf-to-jpg`; worker served from `public/` |
 | Tests | Vitest (pure functions only) |
 
-No database, no backend API beyond a health check. Vitest covers pure functions; Canvas and print flows are checked by hand.
+## Optional accounts (local development)
+
+Public documents remain static. The Worker handles health and Google authentication. Account records and sessions use local Cloudflare D1. No tool sends files to D1. There is no billing or public way to grant Pro access.
+
+1. Use Node 22.23 or later in the same Linux environment as the dependencies. Run `npm ci` and `npx wrangler d1 migrations apply DB --local` from the repository root. A repeat run should find no pending migrations. Keep the all-zero database ID local.
+2. Configure a Google OAuth Web application, consent screen and test users. Register `http://localhost:3000/api/auth/callback/google` for development and `http://localhost:8787/api/auth/callback/google` for preview. Match the exact port, host and scheme in the browser, Google configuration and BETTER_AUTH_URL.
+3. Check `git check-ignore .dev.vars .dev.vars.local`. Put real values only in an ignored local `.dev.vars` file. Generate a private random secret of at least 32 bytes. These examples are placeholders.
+
+```text
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=<random-secret>
+GOOGLE_CLIENT_ID=<web-client-id>
+GOOGLE_CLIENT_SECRET=<web-client-secret>
+```
+
+4. Run `npm run dev`. Open `/account`, sign in with a Google test user, confirm Free, then use `/sign-out`. Revisit `/account` to confirm the redirect. For `npm run preview`, change the origin to `http://localhost:8787` and restart. Without configuration, sign-in is unavailable and all free tools remain accessible.
+5. Before any production release, obtain owner approval for privacy and retention disclosures, a real D1 binding and migrations, and separate Worker secrets. Register `https://zaibitools.com/api/auth/callback/google` and use `https://zaibitools.com` as the production origin. Never use local credentials in production.
 
 ---
 
@@ -224,7 +240,7 @@ Check Workers Builds after merge. Verify that public pages are served as assets.
 
 ## Privacy & security
 
-- **Zero-server:** all image and document processing runs client-side; nothing is uploaded.
+- All image and document processing runs client-side. Account requests contain no tool files.
 - **Metadata stripping:** re-encoding through Canvas drops EXIF/GPS data.
 - **Preview URLs:** file previews use object URLs that are revoked on reset, source change and unmount.
 - **Security headers** (set in `next.config.ts`): `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.

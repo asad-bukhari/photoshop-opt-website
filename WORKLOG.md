@@ -4,6 +4,55 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-26 — Pro Phase 1 authentication and access control
+
+Status: TESTED locally with synthetic sessions. Google consent and callback pending owner credentials.
+Branch: `feature/pro-auth-foundation` from fetched `origin/main` at `bd11773`
+
+Goal:
+- Add optional Google accounts and server-verified Pro access while keeping every free workflow anonymous, including multi-image compression. All file processing stays in the browser. Defer billing and both bulk tools until authentication passes.
+
+Plan after owner approval:
+1. Update `.gitignore` first for `.dev.vars` and `.dev.vars.*`. Verify both with git check-ignore before local setup. Put placeholders only in README.md. Add better-auth to package.json and package-lock.json using the existing Node environment. Confirm native D1 support and Worker compatibility. No ORM, passwords or extra services.
+2. Configure a local DB binding in wrangler.jsonc and type the environment. Enable local OpenNext bindings in next.config.ts for dev as needed. Keep ASSETS first, standalone output, DNS flags and existing headers. Never target remote D1. Verify dev and preview use the intended local database.
+3. Add numbered SQL under migrations/ matching the installed Better Auth user, account, session and verification schema, including constraints and indexes. Add a separate migration for subscription and entitlement records keyed to user IDs with status, validity bounds and revocation. No default grants or public grant endpoint.
+4. In lib/auth/ create server-only Better Auth instances from request-scoped Worker bindings to avoid cross-request state. Pass DB directly. Use explicit base URL and trusted origins, Google only, HTTP-only SameSite=Lax session cookies with Secure on HTTPS, origin and OAuth state validation and local return destinations. Mount dynamic GET/POST in app/api/auth/[...all]/route.ts. Keep credentials, tokens and callback parameters out of logs.
+5. Add /sign-in, /sign-out and /account under app/ with the existing light design and native links. Require POST for sign-out. Keep account data dynamic, private and uncached. Show only necessary profile and access fields. Keep app/layout.tsx session-free and avoid global middleware. Verify scripts/static-pages.mjs never packages personalized output.
+6. Implement a reusable server guard in lib/auth/ that validates the session against D1 and checks current access by session user ID. Deny missing or expired sessions (401), free, expired or revoked access (403) and fail closed on storage errors. Ignore client roles, local storage, redirects and KV. Test with local synthetic records only. No real Pro grants in this phase.
+7. Update README.md, CLAUDE.md and WORKLOG.md with setup, schema, routes, checks and limitations. Review account data collection, analytics exposure and retention with owner before changing legal or privacy copy or releasing. Stage only intended source and docs for one Phase 1 PR.
+
+Manual configuration:
+- Owner to configure Google OAuth consent, test users and a Web application client. Register http://localhost:3000/api/auth/callback/google and the exact preview equivalent (proposed http://localhost:8787/api/auth/callback/google). Use matching localhost origins and set BETTER_AUTH_URL to the active origin.
+- After ignore checks, set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and a strong random BETTER_AUTH_SECRET privately in local Worker vars. Never send values in chat. Keep production credentials separate.
+- Future release requires separate approval for production D1 provisioning, binding and migrations, Worker secrets, https://zaibitools.com as base origin and https://zaibitools.com/api/auth/callback/google as Google redirect. No production actions in Phase 1.
+
+Checks planned:
+- Apply migrations locally on a fresh database, repeat for no pending migrations and inspect schema. Exercise Google login, rejected callback/origin, logout, expired and revoked sessions, cross-user isolation, forged client claims, free denial, active and expired fixtures and D1 failure. Check cookies and cache headers. Record OAuth gaps if credentials are unavailable.
+- Run npm run typecheck after code changes, npm run test including guard cases, npm run build, npm run dev and npm run preview. Check all 22 existing documents including 15 tools, new routes, health, redirects, headers, sitemap and PDF worker MIME. Repeat preview requests signed in and anonymous to catch Worker errors and static delivery regressions.
+- Check 375 and 1280 px, light-only UI, existing manual tool checklist with synthetic files, no uploads or ads, console and server errors, and no secrets in browser output or logs. Review git diff --check and exclude generated output.
+
+What changed:
+- Original checkout switched from docs/record-remove-ads-deploy. Preserved the named pre-Pro stash and untracked zaibi-redesign-release.bundle.
+- Ignored Worker vars and local D1 state before creating synthetic configuration. Added Better Auth 1.7.32 with request-scoped D1, Google-only POST sign-in, GET callback, POST logout and fixed destinations. Other auth endpoints return 404. Added two SQL migrations and a server guard with Vitest coverage.
+- Added dynamic sign-in, account and sign-out pages and a native footer link. Public layout has no session lookup. README and CLAUDE document setup and boundaries. IMPROVE records the privacy discrepancy. No legal text changed.
+
+Tests run:
+- `git diff --check` — PASS for the plan. HEAD, FETCH_HEAD and origin/main matched bd11773.
+- Local Wrangler D1 — PASS. Applied 0001_auth and 0002_access. Repeat returned "No migrations to apply!".
+- npm run typecheck — PASS after installation and final route changes. Earlier TS2307 occurred while better-auth was still installing. Restored existing peer packages with normal offline npm install after initial registry delays.
+- npm run test — PASS, 104 tests in 16 files, including 3 access tests using synthetic identities and in-memory SQLite.
+- npm run dev — PASS in Ubuntu-22.04 on 3179 (3165 occupied). All 22 public documents returned 200 including all 15 tools. Health healthy, sitemap 200, PDF worker 200 application/javascript, both legacy redirects 301. Sign-in/out 200, anonymous account 307 to sign-in, GET sign-out API and get-session 404. Final dev log had no server errors.
+- Local synthetic Better Auth sessions through D1 — PASS. Account rendered Free, Pro then Free after revocation, no session token in HTML, no-store responses. Logout 200 and expired session both resulted in 307 to sign-in. Foreign origin 403. Google initiation returned accounts.google.com and HttpOnly cookie. Invalid state redirected to sign-in.
+- Automated Edge with external requests stubbed — PASS at 375 and 1280 px with dark OS preference on 22 public and 3 account routes. No horizontal overflow, dark class, console errors, observed uploads or ad requests. Two synthetic PNGs produced two download controls without login. Reviewed sign-in and sign-out screenshots.
+- npm run build — PASS on a separate retry limited to two CPUs. Interrupted the first concurrent build when WSL stopped responding. npm ci --dry-run --offline --ignore-scripts --no-audit --no-fund completed successfully.
+- npm run preview — PASS on localhost:8819. OpenNext packaged 22 documents and sitemap. Repeated the dev route, synthetic auth and Edge checks successfully. PDF worker 200 text/javascript. Signed-in requests to /, /about and /image-compressor had ETags, SAMEORIGIN, no user email and no Set-Cookie. Account replies private and no-store.
+- No matches for tested secret identifiers or synthetic secret marker in client JavaScript. No synthetic secret marker or 96-character hex string in final dev, build or preview logs. Removed temporary local Worker vars.
+- Full git diff --check after preview — FAIL on generated OpenNext whitespace (including .open-next/server-functions/default/handler.mjs). Generated .open-next and .wrangler changes left unstaged. git diff --cached --check — PASS for all 21 intended files.
+- Manual checklist — NOT RUN in full. Automated checks do not cover all editing, download, physical device and print scenarios. Real Google consent, callback and account creation — NOT RUN because owner OAuth configuration was unavailable.
+
+Commit/PR and follow-ups:
+- No merge or deployment. Production unverified. Before release resolve the privacy disclosure, configure real OAuth and test Google sign-in. No billing or bulk tools started.
+
 ## 2026-12-26 — Static delivery for public pages
 
 Status: TESTED on fix/static-tool-pages. Owner approved implementation and deployment.

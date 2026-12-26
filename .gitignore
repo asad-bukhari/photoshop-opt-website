@@ -18,6 +18,9 @@ yarn-debug.log*
 yarn-error.log*
 
 # env files
+.dev.vars
+.dev.vars.*
+.wrangler/state/v3/d1/
 .env
 .env.local
 .env*.local

@@ -2,6 +2,8 @@
 
 ## Public page delivery
 
+Keep Google authentication in the dynamic account routes and /api/auth/[...all]. Never read sessions in the public layout. Use getProAccess() from lib/auth/server.ts on the server and permit Pro operations only on status 200. Access dates in migrations/0002_access.sql are Unix milliseconds. No public route may write entitlements. Use local D1 only and follow the README setup. The placeholder binding is unsuitable for release.
+
 Preview and deploy package prerendered pages using scripts/static-pages.mjs. Keep document navigation on native anchors. Monitor HTTP status and static asset delivery across public pages after each release. Health alone missed intermittent Worker CPU failures on PR #41.
 
 Read `AGENTS.md` first. It is the source of truth for workflow, branching, testing, docs, safety, and intentional decisions. Use this file only as a quick technical reference.
