@@ -1,17 +1,18 @@
 import { ShieldCheck } from 'lucide-react';
 import type { ToolEntry } from '@/lib/types';
+import { ToolIcon } from "./ToolIcon";
 import { TOOL_CATEGORY_LABELS } from '@/lib/data/tools';
 
 export function ToolHero({ tool }: { tool: ToolEntry }) {
   return (
-    <header className="space-y-4">
-      <p className="font-mono text-xs uppercase tracking-widest text-doc">{TOOL_CATEGORY_LABELS[tool.category]}</p>
-      <h1 className="max-w-3xl font-display text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl">
+    <header className="space-y-2.5 border-l-4 border-doc pl-3 sm:space-y-3 sm:pl-5">
+      <p className="inline-flex items-center gap-1.5 rounded-md bg-doc-soft px-2 py-1 text-xs font-bold uppercase tracking-wider text-doc"><ToolIcon name={tool.icon} className="h-3.5 w-3.5" />{TOOL_CATEGORY_LABELS[tool.category]}</p>
+      <h1 className="max-w-3xl font-display text-[1.75rem] font-bold leading-tight tracking-tight text-ink sm:text-4xl">
         {tool.h1}
       </h1>
-      <p className="max-w-2xl text-base leading-relaxed text-ink-soft">{tool.intro}</p>
-      <p className="flex max-w-2xl items-start gap-2 rounded-xl border border-doc/20 bg-doc-soft px-4 py-3 text-sm leading-relaxed text-ink-soft">
-        <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-doc" />
+      <p className="max-w-2xl text-sm leading-relaxed sm:text-base text-ink-soft">{tool.intro}</p>
+      <p className="flex max-w-2xl items-center gap-2 text-xs leading-relaxed text-ink-soft sm:text-sm">
+        <ShieldCheck className="h-4 w-4 flex-shrink-0 text-doc" />
         <span>Your files stay on your device. The site uses analytics.</span>
       </p>
     </header>

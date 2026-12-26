@@ -31,6 +31,7 @@ export const metadata: Metadata = {
   description:
     'Compress images, resize photos and signatures, crop or rotate images, scan document photos, convert PDF pages to JPG, and print CNIC or passport sheets. Free browser tools.',
   robots: { index: true, follow: true },
+  icons: { icon: '/zaibi-mark.svg', apple: '/zaibi-mark.svg' },
   openGraph: {
     type: 'website',
     siteName: 'Zaibi Tools',
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#f7f5ef',
+  themeColor: '#f2f5fc',
   colorScheme: 'light'
 };
 

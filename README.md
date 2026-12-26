@@ -1,6 +1,6 @@
 # Zaibi Tools — Browser Image, Photo and CNIC Tools
 
-A browser-only, zero-server web portal hosting eleven document utilities plus focused KB-target pages:
+A browser-only, zero-server web portal hosting fourteen document utilities plus focused KB-target pages:
 
 - **Photo & Signature Resizer** (`/photo-signature-resizer`) — resize a photo or signature to exact pixels or mm at a chosen DPI, set a maximum and minimum KB, crop, add an optional name/date strip, and download JPG, PNG or WebP.
 - **Crop & Rotate Image** (`/crop-rotate-image`) — trim edges with sliders, rotate in 90-degree steps and download JPG, PNG or WebP.
@@ -10,6 +10,9 @@ A browser-only, zero-server web portal hosting eleven document utilities plus fo
 - **Image to PDF** (`/jpg-to-pdf`) — combine JPG, PNG and WebP images into one PDF with page size, orientation, margin and quality controls.
 - **Merge PDF** (`/merge-pdf`) — join several PDFs in the chosen file order, with page counts and protected-file handling.
 - **Split PDF** (`/split-pdf`) — extract page ranges into one PDF or split every N pages into separate files, without ZIP.
+- **FPSC Photo Maker** (`/fpsc-photo-maker`) — prepare a passport-style JPG strictly below 30 KB, verify the actual file size, and consult the official FPSC guide.
+- **Increase Image Size in KB** (`/increase-image-size`) — enlarge a JPG to an exact decimal KB target with valid JPEG comment segments, retaining its dimensions and existing metadata. PNG/WebP can first be converted to JPG; adding bytes does not improve image quality.
+- **Signature Background Remover** (`/signature-background-remover`) — clean up a supplied, authorized handwritten signature with adjustable strength, optional trim, and transparent PNG or white JPG.
 - **Passport Photo Sheet** (`/passport-photo-maker`) — crop one photo to 35x45 mm, 2x2 inch or custom, repeat it on 4x6, A4, Letter or 3R, and print or download.
 - **Document Scan Cleanup** (`/photo-to-scanned-pdf`) — crop, rotate and filter phone photos of documents, then export one multi-page A4 PDF.
 - **PDF to JPG** (`/pdf-to-jpg`) — render every PDF page to a separate JPG with a chosen scale and quality, all in the browser.
@@ -75,6 +78,7 @@ Open http://localhost:3000.
 app/
   layout.tsx            Root layout: fonts, metadata, light theme, shell
   page.tsx              Landing page (HomeHub)
+  about/page.tsx        Creator profile, photo, public professional links and project information
   image-compressor/page.tsx  Image compressor page
   image-converter/page.tsx   Image format converter page
   crop-rotate-image/page.tsx Crop and rotate page
@@ -85,6 +89,9 @@ app/
   split-pdf/page.tsx    Split PDF page
   cnic-photocopy/page.tsx    CNIC photocopy page
   passport-photo-maker/page.tsx Passport photo sheet page
+  fpsc-photo-maker/page.tsx FPSC photo tool page
+  increase-image-size/page.tsx Exact-KB JPEG grow tool page
+  signature-background-remover/page.tsx Signature cleanup tool page
   photo-to-scanned-pdf/page.tsx Document scan cleanup page
   pdf-to-jpg/page.tsx   PDF-to-JPG page
   privacy/page.tsx      Privacy policy
@@ -96,12 +103,15 @@ app/
   globals.css           Tailwind v4 theme tokens + global styles
 components/
   SiteShell.tsx         Skip link, header, main, footer, file-handling modal
-  Header.tsx            Registry-driven nav, brand, mobile menu, file-handling trigger
+  BrandLogo.tsx         Shared custom Zaibi wordmark and vector icon
+  Header.tsx            Compact registry-driven nav, categorized Tools menu, file-handling trigger
   Footer.tsx            Registry-driven tool links and privacy blurb
-  HomeHub.tsx           Landing page sections (category-grouped tools + FAQ)
+  HomeHub.tsx           Landing page (quick starts, searchable directory, popular tasks, FAQ)
+  MeetCreator.tsx       Compact homepage creator profile link
+  ToolDirectory.tsx     Client-side tool search and category filters
   tool/                 Shared tool parts: ToolPage, ToolHero, FileDropzone,
                         HowToSteps, ToolFaq, RelatedTools, ResultActions, ToolIcon
-  ImageOptTool.tsx      Image optimizer UI (dropzone, controls, compare slider)
+  ImageOptTool.tsx      Image optimizer UI (dropzone, KB shortcuts, advanced controls, compare slider)
   PhotoResizeTool.tsx   Resizer UI (crop preview, presets, KB targets, label strip)
   ImageConvertTool.tsx  JPG/PNG/WebP converter UI
   ImageConvertContent.tsx Converter content and limits

@@ -10,9 +10,9 @@ export function ToolPage({ toolId, children }: { toolId: string; children: React
   if (!tool) return null;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5 sm:space-y-9">
       <ToolHero tool={tool} />
-      <div>{children}</div>
+      <div className="min-w-0">{children}</div>
       <HowToSteps steps={tool.howToSteps} />
       <ToolFaq items={tool.faq} />
       <RelatedTools toolId={tool.id} />

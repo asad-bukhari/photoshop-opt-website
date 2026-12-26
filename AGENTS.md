@@ -6,7 +6,7 @@ This is the rules file for AI agents and humans working on Zaibi Tools. Read it 
 
 - **App:** `optipack-portal`, branded **Zaibi Tools**.
 - **Stack:** Next.js 16 App Router, React 19, Tailwind CSS v4, TypeScript strict.
-- **Tools:** eleven 100% client-side tools at `/image-compressor`, `/image-converter`, `/crop-rotate-image`, `/photo-signature-resizer`, `/jpg-to-pdf`, `/merge-pdf`, `/split-pdf`, `/photo-to-scanned-pdf`, `/pdf-to-jpg`, `/passport-photo-maker` and `/cnic-photocopy`. Files are processed in the browser and must never be uploaded.
+- **Tools:** fourteen 100% client-side tools at `/image-compressor`, `/image-converter`, `/crop-rotate-image`, `/photo-signature-resizer`, `/jpg-to-pdf`, `/merge-pdf`, `/split-pdf`, `/photo-to-scanned-pdf`, `/pdf-to-jpg`, `/passport-photo-maker` `/cnic-photocopy`, `/fpsc-photo-maker`, `/increase-image-size` and `/signature-background-remover`. Files are processed in the browser and must never be uploaded.
 - **Hosting:** Cloudflare Worker via OpenNext (`@opennextjs/cloudflare`) and Wrangler.
 - **Deploy:** production deploys through Cloudflare Workers Builds when changes merge to `main`. There are no GitHub Actions. The Cloudflare dashboard is the source of truth for build settings; verify and log the result.
 - **Live:** https://zaibitools.com (fallback: https://optipack-portal.asadbukhari65813.workers.dev)
@@ -67,7 +67,7 @@ npm run deploy
 
 Run `npm run dev` and check every changed route before committing:
 
-- `/`, `/image-compressor`, `/image-converter`, `/crop-rotate-image`, `/photo-signature-resizer`, `/jpg-to-pdf`, `/merge-pdf`, `/split-pdf`, `/photo-to-scanned-pdf`, `/pdf-to-jpg`, `/passport-photo-maker`, `/cnic-photocopy`, `/compress-image-to-20kb`, `/compress-image-to-50kb`, `/compress-image-to-100kb`, `/privacy`, `/terms`, `/api/health`, and the changed route return the expected status.
+- `/`, `/image-compressor`, `/image-converter`, `/crop-rotate-image`, `/photo-signature-resizer`, `/jpg-to-pdf`, `/merge-pdf`, `/split-pdf`, `/photo-to-scanned-pdf`, `/pdf-to-jpg`, `/passport-photo-maker`, `/cnic-photocopy`, `/fpsc-photo-maker`, `/increase-image-size`, `/signature-background-remover`, `/compress-image-to-20kb`, `/compress-image-to-50kb`, `/compress-image-to-100kb`, `/about`, `/privacy`, `/terms`, `/api/health`, and the changed route return the expected status.
 - The changed UI or copy is present and the removed text is gone.
 - No `class="dark"` or theme toggle appears.
 - The dev log has no server errors.
@@ -93,6 +93,9 @@ Run this for tool, UI, metadata, or config changes:
 - [ ] Scan cleanup tool: multi-page, crop sliders, rotate, every filter, preview, PDF, large photos, reset.
 - [ ] PDF to JPG tool: page count, scale, quality, progress, per-page JPG download, worker loads, reset.
 - [ ] CNIC tool: sample cards, front/back upload, every layout, every filter, every paper size, scale, watermark, preview, print, PDF, PNG.
+- [ ] FPSC photo: JPG byte size strictly below 30,000, optional framing, source guide, preview and download.
+- [ ] Image size increaser: exact decimal target byte count, preserves JPG dimensions/decoded pixels, rejects smaller/impossible targets, discloses metadata and conversion.
+- [ ] Signature cleaner: strength, trim, PNG alpha, white JPG, no visible ink error, reset.
 - [ ] Browser DevTools Network shows **no upload of user files**.
 - [ ] No console errors or unhandled rejections.
 - [ ] `/api/health` returns healthy.

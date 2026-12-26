@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
+  ChevronDown,
   Download,
   Layers,
   Maximize2,
@@ -188,7 +189,7 @@ export function ImageOptTool({ initialTargetKB, embedded = false }: ImageOptTool
   ).toFixed(2);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-7">
       <p role="status" className="sr-only">
         {isProcessing
           ? 'Compressing images'
@@ -198,24 +199,24 @@ export function ImageOptTool({ initialTargetKB, embedded = false }: ImageOptTool
       </p>
 
       {!embedded && (
-        <header className="space-y-3">
+        <header className="space-y-2.5 border-l-4 border-doc pl-3 sm:space-y-3 sm:pl-5">
           <p className="font-mono text-xs uppercase tracking-widest text-doc">Image compressor</p>
-          <h1 className="max-w-3xl font-display text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl">
+          <h1 className="max-w-3xl font-display text-[1.75rem] font-bold leading-tight tracking-tight text-ink sm:text-4xl">
             Compress an image to 20KB, 50KB or 100KB
           </h1>
-          <p className="max-w-2xl text-base leading-relaxed text-ink-soft">
+          <p className="max-w-2xl text-sm leading-relaxed sm:text-base text-ink-soft">
             Choose a target size, add one or more images, and download the compressed files. Processing happens in your
             browser; the tool does not upload your images.
           </p>
         </header>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="order-1 space-y-4 lg:order-none lg:col-span-8">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-12 lg:gap-6">
+        <div className="order-1 min-w-0 space-y-3 lg:order-none lg:col-span-8">
           <label
             onDragOver={(event) => event.preventDefault()}
             onDrop={handleDrop}
-            className="block cursor-pointer rounded-2xl border-2 border-dashed border-doc/30 bg-doc-soft/60 p-6 text-center transition-colors hover:border-doc/60 hover:bg-doc-soft focus-within:ring-2 focus-within:ring-gold focus-within:ring-offset-2 focus-within:ring-offset-paper sm:p-8"
+            className="block cursor-pointer rounded-2xl border-2 border-dashed border-doc/30 bg-doc-soft/60 p-4 text-center transition-colors hover:border-doc/60 hover:bg-doc-soft focus-within:ring-2 focus-within:ring-gold focus-within:ring-offset-2 focus-within:ring-offset-paper sm:p-8"
           >
             <input
               type="file"
@@ -224,21 +225,21 @@ export function ImageOptTool({ initialTargetKB, embedded = false }: ImageOptTool
               accept={ACCEPTED_TYPES.join(',')}
               className="sr-only"
             />
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-paper-2 text-doc">
+            <span className="mx-auto flex h-11 w-11 items-center sm:h-14 sm:w-14 justify-center rounded-xl bg-doc text-white">
               <Upload className="h-7 w-7" />
             </span>
-            <h2 className="mt-3 font-display text-lg font-bold text-ink">Add images</h2>
+            <h2 className="mt-2 font-display text-lg font-bold text-ink">Add images</h2>
             <p className="mt-1 text-sm leading-relaxed text-ink-soft">
               Drag and drop files here, or tap to choose. JPG, PNG, WebP and AVIF input.
             </p>
             <p className="mt-2 text-xs text-ink-soft">No enforced file-size limit. Very large images may be slow on a phone.</p>
           </label>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={handleLoadDemoSample}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-paper-2 px-4 text-sm font-semibold text-doc transition-colors hover:bg-paper-3"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-doc transition-colors hover:bg-paper-3"
             >
               <Sparkles className="h-4 w-4" />
               Load demo image
@@ -272,7 +273,7 @@ export function ImageOptTool({ initialTargetKB, embedded = false }: ImageOptTool
           )}
         </div>
 
-        <aside className="order-2 space-y-5 rounded-2xl border border-line bg-paper-2 p-4 sm:p-5 lg:order-none lg:col-span-4 lg:row-span-2">
+        <aside className="order-2 min-w-0 space-y-4 rounded-2xl border border-line bg-paper-2 p-4 sm:p-5 lg:order-none lg:col-span-4 lg:row-span-2">
           <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
             <div className="flex items-center gap-2">
               <Sliders className="h-4 w-4 text-doc" />
@@ -332,33 +333,52 @@ export function ImageOptTool({ initialTargetKB, embedded = false }: ImageOptTool
               />
               <span className="flex-shrink-0 font-mono text-sm font-bold uppercase text-ink-soft">KB</span>
             </div>
+            <div aria-label="Common target sizes" className="grid grid-cols-3 gap-2">
+              {[20, 50, 100].map((size) => (
+                <button key={size} type="button" onClick={() => setOptions({ ...options, targetSizeKB: size })} aria-pressed={options.targetSizeKB === size}
+                  className={`min-h-11 rounded-lg border px-1 text-sm font-semibold ${options.targetSizeKB === size ? 'border-doc bg-doc-soft text-doc' : 'border-line bg-paper-2 text-ink-soft hover:border-doc/40'}`}>
+                  {size} KB
+                </button>
+              ))}
+            </div>
             <p className="text-xs leading-relaxed text-ink-soft">
               The tool lowers quality and, if needed, resolution until the output fits. PNG ignores the target size.
             </p>
           </div>
 
-          <div className="space-y-2">
-            <label htmlFor="dimension-preset" className="text-sm font-medium text-ink">
-              Dimension preset
-            </label>
-            <select
-              id="dimension-preset"
-              value={options.preset}
-              onChange={(event) => setOptions({ ...options, preset: event.target.value as SocialPreset })}
-              className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
-            >
-              {SOCIAL_PRESETS.map((preset) => (
-                <option key={preset.id} value={preset.id}>
-                  {preset.name} {preset.width ? `(${preset.width} x ${preset.height})` : ''}
-                </option>
-              ))}
-            </select>
-          </div>
+          <details className="group rounded-xl border border-line">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+              <span>Advanced options</span>
+              <span className="flex items-center gap-2 text-xs font-normal text-ink-soft">
+                {options.preset === 'original' ? 'Original size' : 'Preset selected'}
+                <ChevronDown aria-hidden className="h-4 w-4 transition-transform group-open:rotate-180" />
+              </span>
+            </summary>
+            <div className="space-y-3 border-t border-line p-3">
+              <div className="space-y-2">
+                <label htmlFor="dimension-preset" className="text-sm font-medium text-ink">
+                  Dimension preset
+                </label>
+                <select
+                  id="dimension-preset"
+                  value={options.preset}
+                  onChange={(event) => setOptions({ ...options, preset: event.target.value as SocialPreset })}
+                  className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
+                >
+                  {SOCIAL_PRESETS.map((preset) => (
+                    <option key={preset.id} value={preset.id}>
+                      {preset.name} {preset.width ? `(${preset.width} x ${preset.height})` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          <div className="flex items-start gap-2 rounded-xl border border-line bg-paper-3 p-3 text-xs leading-relaxed text-ink-soft">
-            <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-doc" />
-            <span>EXIF metadata, including GPS data, is removed automatically when the image is re-encoded.</span>
-          </div>
+              <div className="flex items-start gap-2 rounded-xl border border-line bg-paper-3 p-3 text-xs leading-relaxed text-ink-soft">
+                <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-doc" />
+                <span>EXIF metadata, including GPS data, is removed automatically when the image is re-encoded.</span>
+              </div>
+            </div>
+          </details>
 
           <button
             type="button"

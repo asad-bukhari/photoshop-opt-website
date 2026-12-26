@@ -34,7 +34,10 @@ Prioritized backlog for Zaibi Tools. Based on `main` at `da3222a` (2026-10-29). 
 - [ ] **I-35 — Add drag/touch positioning to the passport sheet.** The sheet centre-crops with a zoom slider; a drag crop like the photo resizer would let users correct head placement without editing the source. Add after the print-measurement check.
 - [ ] **I-36 — Optional edge detection for document scans.** `lib/utils/scanPdf.ts` relies on manual crop and rotate. Automatic edge/perspective detection was excluded from v1; revisit only with a proven on-device approach that keeps files local.
 - [ ] **I-37 — Add free-angle straightening to crop/rotate.** The tool rotates in 90-degree steps only. A small-angle rotate/slider would help straighten scanned photos, but adds a second transform and more edge cases.
-- [ ] **I-38 — Audit the header at eleven tools.** Desktop uses short labels now; check 1024 px and 1280 px for crowding and wrap, and consider a Tools menu if needed.
+- [x] **I-38 — Audit the header at eleven tools.** Mobile-first redesign uses a categorized, scrollable Tools menu and three desktop quick links. Chromium verified 320, 1024 and 1280 px without viewport overflow.
+- [ ] **I-39 — Review dependency security advisories.** The installed Next.js 16.4.3 release triggered a security warning; `npm audit --omit=dev` reported three moderate package-level findings, no high or critical findings, and no automatic Next.js fix. Confirm applicable advisories and available compatible patched versions, then test a separate upgrade branch before deployment. **DECISION:** dependency change requires owner approval.
+- [x] **I-40 — Initial growth tools batch.** Implemented FPSC JPEG under 30 KB (official source linked), exact-KB JPEG growth, and signature background removal. All three passed browser smoke tests. HEIC skipped at owner request; no decoder dependency added.
+- [ ] **I-41 — Evaluate target-size PDF compression.** Preserve selectable text where feasible and disclose any rasterization. Validate actual file sizes and mobile memory limits before proposing implementation.
 
 ---
 
