@@ -1,5 +1,7 @@
 'use client';
 
+import { PrimaryAction } from '@/components/tool/ToolWorkspace';
+
 import { useEffect, useState } from 'react';
 import { CheckCircle2, FileImage, FileText, ShieldCheck, Trash2 } from 'lucide-react';
 import type { PdfImageScale, PdfJpegQuality } from '@/lib/utils/pdfToJpg';
@@ -90,6 +92,7 @@ export function PdfToJpgTool() {
         setProgress({ done: page, total: pageCount });
       }
       setResults(nextResults);
+      if (nextResults.length > 1) document.getElementById('page-images')?.scrollIntoView({ block: 'start' });
     } catch (convertError) {
       setError(convertError instanceof Error ? convertError.message : 'The pages could not be rendered.');
     } finally {
@@ -141,7 +144,7 @@ export function PdfToJpgTool() {
               </p>
             </section>
 
-            <section className="rounded-2xl border border-line bg-paper-2 p-4 sm:p-5">
+            <section id="page-images" className="scroll-mt-24 rounded-2xl border border-line bg-paper-2 p-4 sm:p-5">
               <div className="flex items-center gap-2">
                 <FileImage className="h-4 w-4 text-doc" />
                 <h2 className="font-display text-base font-bold text-ink">Page images</h2>
@@ -161,13 +164,14 @@ export function PdfToJpgTool() {
                             Page {result.pageNumber} · {result.width} x {result.height} px · {formatBytes(result.bytes)}
                           </p>
                         </div>
-                        <button
+                        <PrimaryAction
                           type="button"
+                          dock={results.length === 1}
                           onClick={() => downloadBlob(result.blob, result.name)}
                           className="inline-flex min-h-11 items-center justify-center rounded-lg bg-doc px-4 text-sm font-semibold text-white transition-colors hover:bg-doc-bright"
                         >
                           Download JPG
-                        </button>
+                        </PrimaryAction>
                       </li>
                     ))}
                   </ul>
@@ -184,53 +188,59 @@ export function PdfToJpgTool() {
             <section className="space-y-4 rounded-2xl border border-line bg-paper-2 p-4 sm:p-5">
               <h2 className="font-display text-base font-bold text-ink">Image settings</h2>
 
-              <div className="space-y-1">
-                <label htmlFor="jpg-scale" className="text-sm font-medium text-ink">
-                  Scale
-                </label>
-                <select
-                  id="jpg-scale"
-                  value={scale}
-                  onChange={(event) => {
-                    setScale(Number(event.target.value) as PdfImageScale);
-                    markDirty();
-                  }}
-                  className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
-                >
-                  {PDF_IMAGE_SCALES.map((value) => (
-                    <option key={value} value={value}>
-                      {value}x ({Math.round(72 * value)} DPI equivalent)
-                    </option>
-                  ))}
-                </select>
-                <p className="text-xs leading-relaxed text-ink-soft">
-                  A larger scale gives a sharper image and a larger file. 2x is a good default for reading text.
-                </p>
-              </div>
+              <details className="tool-options">
+                <summary>Scale and quality</summary>
+                <div className="space-y-1">
+                  <label htmlFor="jpg-scale" className="text-sm font-medium text-ink">
+                    Scale
+                  </label>
+                  <select
+                    disabled={isConverting}
+                    id="jpg-scale"
+                    value={scale}
+                    onChange={(event) => {
+                      setScale(Number(event.target.value) as PdfImageScale);
+                      markDirty();
+                    }}
+                    className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
+                  >
+                    {PDF_IMAGE_SCALES.map((value) => (
+                      <option key={value} value={value}>
+                        {value}x ({Math.round(72 * value)} DPI equivalent)
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs leading-relaxed text-ink-soft">
+                    A larger scale gives a sharper image and a larger file. 2x is a good default for reading text.
+                  </p>
+                </div>
 
-              <div className="space-y-1">
-                <label htmlFor="jpg-quality" className="text-sm font-medium text-ink">
-                  JPEG quality
-                </label>
-                <select
-                  id="jpg-quality"
-                  value={quality}
-                  onChange={(event) => {
-                    setQuality(event.target.value as PdfJpegQuality);
-                    markDirty();
-                  }}
-                  className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
-                >
-                  {(Object.keys(QUALITY_LABELS) as PdfJpegQuality[]).map((value) => (
-                    <option key={value} value={value}>
-                      {QUALITY_LABELS[value]} ({getJpegQuality(value).toFixed(2)})
-                    </option>
-                  ))}
-                </select>
-              </div>
+                <div className="space-y-1">
+                  <label htmlFor="jpg-quality" className="text-sm font-medium text-ink">
+                    JPEG quality
+                  </label>
+                  <select
+                    disabled={isConverting}
+                    id="jpg-quality"
+                    value={quality}
+                    onChange={(event) => {
+                      setQuality(event.target.value as PdfJpegQuality);
+                      markDirty();
+                    }}
+                    className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
+                  >
+                    {(Object.keys(QUALITY_LABELS) as PdfJpegQuality[]).map((value) => (
+                      <option key={value} value={value}>
+                        {QUALITY_LABELS[value]} ({getJpegQuality(value).toFixed(2)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </details>
 
-              <button
+              <PrimaryAction
                 type="button"
+                hidden={results.length > 0}
                 onClick={handleConvert}
                 disabled={isConverting || pageCount === 0}
                 className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-doc px-4 text-base font-semibold text-white transition-colors hover:bg-doc-bright disabled:cursor-not-allowed disabled:opacity-50"
@@ -246,7 +256,7 @@ export function PdfToJpgTool() {
                     Convert {pageCount} {pageCount === 1 ? 'page' : 'pages'}
                   </>
                 )}
-              </button>
+              </PrimaryAction>
 
               <p role="status" className="sr-only">
                 {isConverting && progress ? `Rendering page ${progress.done} of ${progress.total}` : ''}

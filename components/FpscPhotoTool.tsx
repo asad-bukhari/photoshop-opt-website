@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, FileImage, ShieldCheck, Trash2 } from 'lucide-react';
 import { useObjectUrl } from '@/lib/hooks/useObjectUrl';
 import { downloadBlob } from '@/lib/utils/download';
@@ -65,28 +65,31 @@ export function FpscPhotoTool() {
     }
   };
 
-  const invalidateResult = () => {
+  useEffect(() => {
+    if (!image) return;
+    let cancelled = false;
+    setIsPreparing(true);
     setResult(null);
     setError(null);
-  };
-
-  const prepare = async () => {
-    if (!image || isPreparing) return;
-    setIsPreparing(true);
-    invalidateResult();
-    try {
-      const nextResult = await prepareFpscPhoto(image, framing, offsetX, offsetY);
-      setResult(nextResult);
-    } catch (conversionError) {
-      setError(conversionError instanceof Error ? conversionError.message : 'The photo could not be prepared.');
-    } finally {
-      setIsPreparing(false);
-    }
-  };
+    const timer = window.setTimeout(async () => {
+      try {
+        const prepared = await prepareFpscPhoto(image, framing, offsetX, offsetY);
+        if (!cancelled) setResult(prepared);
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'The photo could not be prepared.');
+      } finally {
+        if (!cancelled) setIsPreparing(false);
+      }
+    }, 180);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [image, framing, offsetX, offsetY]);
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-2 rounded-2xl border border-doc/25 bg-doc-soft p-4 sm:grid-cols-3">
+      <div className="hidden gap-2 rounded-2xl sm:grid border border-doc/25 bg-doc-soft p-4 sm:grid-cols-3">
         <div>
           <p className="text-xs font-semibold text-ink-soft">File format</p>
           <p className="font-display text-lg font-bold text-ink">JPG / JPEG</p>
@@ -134,12 +137,12 @@ export function FpscPhotoTool() {
                 <Trash2 className="h-4 w-4" /> Remove photo
               </button>
             </div>
-            <div className={`grid gap-3 ${result ? 'sm:grid-cols-2' : ''}`}>
+            <div className={`grid gap-3 ${result ? 'grid-cols-2' : ''}`}>
               <div className="min-w-0">
                 <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-ink-soft">Original</p>
-                <div className="flex min-h-40 items-center justify-center rounded-xl border border-line bg-paper-3 p-2">
+                <div className="flex min-h-24 sm:min-h-40 items-center justify-center rounded-xl border border-line bg-paper-3 p-2">
                   {sourceUrl && (
-                    <img src={sourceUrl} alt="Original passport-style photo" className="max-h-[48vh] w-auto max-w-full object-contain" />
+                    <img src={sourceUrl} alt="Original passport-style photo" className="max-h-36 sm:max-h-[48vh] w-auto max-w-full object-contain" />
                   )}
                 </div>
                 <p className="mt-2 break-all font-mono text-xs text-ink-soft">{file.name}</p>
@@ -149,9 +152,9 @@ export function FpscPhotoTool() {
               {result && (
                 <div className="min-w-0">
                   <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-doc">Prepared JPG</p>
-                  <div className="flex min-h-40 items-center justify-center rounded-xl border border-doc/30 bg-paper-3 p-2">
+                  <div className="flex min-h-24 sm:min-h-40 items-center justify-center rounded-xl border border-doc/30 bg-paper-3 p-2">
                     {resultUrl && (
-                      <img src={resultUrl} alt="Prepared FPSC JPG preview" className="max-h-[48vh] w-auto max-w-full object-contain" />
+                      <img src={resultUrl} alt="Prepared FPSC JPG preview" className="max-h-36 sm:max-h-[48vh] w-auto max-w-full object-contain" />
                     )}
                   </div>
                   <p className="mt-2 break-all font-mono text-xs text-ink-soft">{filename}</p>
@@ -162,14 +165,14 @@ export function FpscPhotoTool() {
           </section>
 
           <aside className="min-w-0 space-y-4 rounded-2xl border border-line bg-paper-2 p-4 sm:p-5 lg:col-span-5">
-            <h2 className="font-display text-base font-bold text-ink">Prepare your photo</h2>
-            <fieldset className="space-y-2" disabled={isPreparing}>
+            <h2 className="font-display text-base font-bold text-ink">Photo framing</h2>
+            <fieldset className="space-y-2">
               <legend className="text-sm font-medium text-ink">Framing</legend>
               <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-line bg-paper-3 p-1">
                 <button
                   type="button"
                   aria-pressed={framing === 'keep'}
-                  onClick={() => { setFraming('keep'); invalidateResult(); }}
+                  onClick={() => { setFraming('keep'); }}
                   className={`min-h-11 rounded-lg px-2 text-sm font-bold ${framing === 'keep' ? 'bg-doc text-white' : 'text-ink-soft hover:bg-paper-2'}`}
                 >
                   Keep full photo
@@ -177,7 +180,7 @@ export function FpscPhotoTool() {
                 <button
                   type="button"
                   aria-pressed={framing === 'portrait'}
-                  onClick={() => { setFraming('portrait'); invalidateResult(); }}
+                  onClick={() => { setFraming('portrait'); }}
                   className={`min-h-11 rounded-lg px-2 text-sm font-bold ${framing === 'portrait' ? 'bg-doc text-white' : 'text-ink-soft hover:bg-paper-2'}`}
                 >
                   Portrait crop
@@ -190,24 +193,16 @@ export function FpscPhotoTool() {
                 <div className="space-y-1">
                   <label htmlFor="fpsc-offset-x" className="block text-xs font-semibold text-ink">Move crop horizontally</label>
                   <input id="fpsc-offset-x" type="range" min="-1" max="1" step="0.1" value={offsetX}
-                    onChange={(event) => { setOffsetX(Number(event.target.value)); invalidateResult(); }}
+                    onChange={(event) => { setOffsetX(Number(event.target.value)); }}
                     className="min-h-11 w-full accent-doc" />
                   <label htmlFor="fpsc-offset-y" className="block text-xs font-semibold text-ink">Move crop vertically</label>
                   <input id="fpsc-offset-y" type="range" min="-1" max="1" step="0.1" value={offsetY}
-                    onChange={(event) => { setOffsetY(Number(event.target.value)); invalidateResult(); }}
+                    onChange={(event) => { setOffsetY(Number(event.target.value)); }}
                     className="min-h-11 w-full accent-doc" />
                 </div>
               )}
             </fieldset>
 
-            <button
-              type="button"
-              onClick={prepare}
-              disabled={isPreparing}
-              className="min-h-12 w-full rounded-xl bg-doc px-4 text-base font-bold text-white hover:bg-doc-bright disabled:opacity-50"
-            >
-              {isPreparing ? 'Preparing JPG...' : 'Prepare FPSC JPG'}
-            </button>
             {isPreparing && <p role="status" className="text-sm text-ink-soft">Checking JPEG size in your browser…</p>}
 
             {compliant && result && (

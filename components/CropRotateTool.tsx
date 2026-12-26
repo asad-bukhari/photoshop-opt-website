@@ -102,6 +102,7 @@ export function CropRotateTool() {
       return;
     }
 
+    setResult(null);
     let cancelled = false;
     setIsEncoding(true);
     const timer = window.setTimeout(async () => {
@@ -172,12 +173,12 @@ export function CropRotateTool() {
                 </button>
               </div>
 
-              <div className="mt-3 flex min-h-[260px] items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-3 p-3">
+              <div className="mt-3 flex min-h-36 sm:min-h-[260px] items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-3 p-3">
                 <canvas
                   ref={previewCanvasRef}
                   role="img"
                   aria-label="Crop and rotate preview"
-                  className="max-h-[60vh] w-auto max-w-full rounded-sm bg-white shadow-sm"
+                  className="max-h-[30svh] sm:max-h-[60vh] w-auto max-w-full rounded-sm bg-white shadow-sm"
                 />
               </div>
 
@@ -233,47 +234,50 @@ export function CropRotateTool() {
             <section className="space-y-4 rounded-2xl border border-line bg-paper-2 p-4 sm:p-5">
               <h2 className="font-display text-base font-bold text-ink">Output</h2>
 
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-medium text-ink">Format</legend>
-                <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-line bg-paper-3 p-1">
-                  {(Object.keys(FORMAT_LABELS) as ImageConvertFormat[]).map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => setFormat(value)}
-                      aria-pressed={format === value}
-                      className={`min-h-11 rounded-lg text-sm font-bold uppercase transition-colors ${
-                        format === value
-                          ? 'bg-doc text-white'
-                          : 'text-ink-soft hover:bg-paper-2 hover:text-ink'
-                      }`}
-                    >
-                      {FORMAT_LABELS[value]}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
+              <details className="tool-options">
+                <summary>Format and quality</summary>
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-medium text-ink">Format</legend>
+                  <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-line bg-paper-3 p-1">
+                    {(Object.keys(FORMAT_LABELS) as ImageConvertFormat[]).map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setFormat(value)}
+                        aria-pressed={format === value}
+                        className={`min-h-11 rounded-lg text-sm font-bold uppercase transition-colors ${
+                          format === value
+                            ? 'bg-doc text-white'
+                            : 'text-ink-soft hover:bg-paper-2 hover:text-ink'
+                        }`}
+                      >
+                        {FORMAT_LABELS[value]}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
 
-              {format !== 'png' ? (
-                <div className="space-y-1">
-                  <label htmlFor="crop-quality" className="flex items-center justify-between text-sm font-medium text-ink">
-                    <span>Quality</span>
-                    <span className="font-mono text-xs text-ink-soft">{Math.round(quality * 100)}%</span>
-                  </label>
-                  <input
-                    id="crop-quality"
-                    type="range"
-                    min="0.3"
-                    max="1"
-                    step="0.05"
-                    value={quality}
-                    onChange={(event) => setQuality(clampQuality(Number(event.target.value)))}
-                    className="min-h-11 w-full accent-doc"
-                  />
-                </div>
-              ) : (
-                <p className="text-xs leading-relaxed text-ink-soft">PNG is lossless and ignores the quality slider.</p>
-              )}
+                {format !== 'png' ? (
+                  <div className="space-y-1">
+                    <label htmlFor="crop-quality" className="flex items-center justify-between text-sm font-medium text-ink">
+                      <span>Quality</span>
+                      <span className="font-mono text-xs text-ink-soft">{Math.round(quality * 100)}%</span>
+                    </label>
+                    <input
+                      id="crop-quality"
+                      type="range"
+                      min="0.3"
+                      max="1"
+                      step="0.05"
+                      value={quality}
+                      onChange={(event) => setQuality(clampQuality(Number(event.target.value)))}
+                      className="min-h-11 w-full accent-doc"
+                    />
+                  </div>
+                ) : (
+                  <p className="text-xs leading-relaxed text-ink-soft">PNG is lossless and ignores the quality slider.</p>
+                )}
+              </details>
 
               <div className="rounded-xl border border-line bg-paper-3 p-3">
                 <p className="text-xs text-ink-soft">

@@ -12,8 +12,8 @@ export function ImageOptContent() {
         <ol>
           <li>Choose JPG, WebP or PNG as the output format and enter a target size in KB.</li>
           <li>Add one or more images with the file picker or by dragging them onto the upload area.</li>
-          <li>Select Compress images. Processing runs in your browser, one image at a time.</li>
-          <li>Check the comparison slider, then download each result.</li>
+          <li>Compression starts automatically and runs in your browser, one image at a time.</li>
+          <li>Download each result. Open Compare quality if you want to inspect the photo.</li>
         </ol>
         <p>
           PNG is lossless, so the PNG export ignores the target size. Choose JPG or WebP when you need to reach a KB
@@ -24,7 +24,7 @@ export function ImageOptContent() {
       <section id="compress-jpg" aria-labelledby="compress-jpg-title" className="scroll-mt-24 space-y-3">
         <h2 id="compress-jpg-title">Compress a JPG to 20KB, 50KB or 100KB</h2>
         <p>
-          Enter the limit in the target size field and select Compress images. JPG and WebP outputs can be tuned toward
+          Enter the limit in the target size field to start compression automatically. JPG and WebP outputs can be tuned toward
           the target by lowering quality and, if needed, resolution. The result depends on the image content: a photo
           with fine detail may need a smaller resolution than a simple graphic.
         </p>
@@ -45,7 +45,7 @@ export function ImageOptContent() {
         </p>
         <h3>Compress to 200KB or 1MB</h3>
         <p>
-          Enter 200 for 200 KB, or 1024 for 1 MB. The target field accepts any value from 1 to 10,240 KB.
+          Enter 200 for 200 KB, or 1000 for 1 MB. The target field accepts whole numbers from 1 to 10,240 KB.
         </p>
       </section>
 

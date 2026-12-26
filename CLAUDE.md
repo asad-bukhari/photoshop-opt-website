@@ -2,6 +2,10 @@
 
 Read `AGENTS.md` first. It is the source of truth for workflow, branching, testing, docs, safety, and intentional decisions. Use this file only as a quick technical reference.
 
+## Tool interactions
+
+Use ToolWorkspace and PrimaryAction for the current action. Keep required inputs visible. Invalidate generated files when inputs change and ignore stale asynchronous results. Keep browser-managed help disclosures accessible through fragment links.
+
 ## Project
 
 `optipack-portal` (branded **Zaibi Tools**) is a Next.js 16 App Router site with fifteen 100% client-side tools: `/image-compressor`, `/image-converter`, `/crop-rotate-image`, `/photo-signature-resizer`, `/jpg-to-pdf`, `/merge-pdf`, `/split-pdf`, `/photo-to-scanned-pdf`, `/pdf-to-jpg`, `/passport-photo-maker` `/cnic-photocopy`, `/fpsc-photo-maker`, `/increase-image-size`, `/signature-background-remover` and `/gps-photo-stamp`. It runs as a Cloudflare Worker through OpenNext. User files never leave the browser.

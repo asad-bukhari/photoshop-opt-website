@@ -1,5 +1,7 @@
 'use client';
 
+import { PrimaryAction } from '@/components/tool/ToolWorkspace';
+
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Download, MapPin, RotateCcw } from 'lucide-react';
 import { FileDropzone } from '@/components/tool/FileDropzone';
@@ -147,15 +149,15 @@ export function GpsPhotoStampTool() {
           }}><RotateCcw size={16} /> Reset</button>
         </div>
         <div className="rounded-xl bg-paper-3 p-2">
-          <canvas ref={canvas} onClick={placeLogo} style={{ cursor: position ? 'crosshair' : 'default' }} aria-label="Stamped photo preview" className="mx-auto block max-h-[52vh] max-w-full" />
+          <canvas ref={canvas} onClick={placeLogo} style={{ cursor: position ? 'crosshair' : 'default' }} aria-label="Stamped photo preview" className="mx-auto block max-h-[24svh] sm:max-h-[52vh] max-w-full" />
         </div>
         {position && <p className="text-center text-sm text-doc">Tap the photo to move your logo.</p>}
         <p className="text-center font-mono text-xs text-ink-soft">JPG · {stampDimensions(photo.naturalWidth, photo.naturalHeight).join(' × ')} px</p>
         {alert}
-        <button type="button" onClick={save} disabled={busy || !ready || !valid || !filled}
+        <PrimaryAction type="button" dock={valid && filled} onClick={save} disabled={busy || !ready || !valid || !filled}
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-doc font-bold text-white hover:bg-doc-bright disabled:opacity-50">
           <Download size={18} /> Download JPG
-        </button>
+        </PrimaryAction>
         {!filled && <p className="text-center text-sm text-ink-soft">Add at least one detail or a logo to save.</p>}
       </section>
       <section className="min-w-0 space-y-4 rounded-2xl border border-line bg-paper-2 p-4 text-sm font-semibold sm:p-5">
@@ -175,30 +177,33 @@ export function GpsPhotoStampTool() {
             <input className={field} type={key} value={stamp[key]} onChange={e => update({[key]:e.target.value})} />
           </label>)}
         </div>
-        <fieldset className="border-t border-line pt-3">
-          <legend className="pr-3 font-bold">Stamp layout</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {(['Banner','Label','Top'] as const).map(layout =>
-              <button type="button" key={layout} aria-pressed={stamp.layout === layout}
-                className="min-h-11 rounded-lg border border-rule aria-pressed:border-doc aria-pressed:bg-doc-soft aria-pressed:text-doc"
-                onClick={() => update({layout})}>{layout}</button>)}
+        <details className="tool-options">
+          <summary>Layout, color and opacity</summary>
+          <fieldset className="border-t border-line pt-3">
+            <legend className="pr-3 font-bold">Stamp layout</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {(['Banner','Label','Top'] as const).map(layout =>
+                <button type="button" key={layout} aria-pressed={stamp.layout === layout}
+                  className="min-h-11 rounded-lg border border-rule aria-pressed:border-doc aria-pressed:bg-doc-soft aria-pressed:text-doc"
+                  onClick={() => update({layout})}>{layout}</button>)}
+            </div>
+          </fieldset>
+          <div className="grid grid-cols-2 gap-3">
+            <label>Text color
+              <select className={field} value={stamp.color} onChange={e => update({color:e.target.value})}>
+                {['white','gold','aqua','black'].map(color => <option key={color} value={color}>{color}</option>)}
+              </select>
+            </label>
+            <label>Text size
+              <select className={field} value={stamp.size} onChange={e => update({size:Number(e.target.value)})}>
+                <option value={2}>Small</option><option value={3}>Medium</option><option value={4}>Large</option>
+              </select>
+            </label>
           </div>
-        </fieldset>
-        <div className="grid grid-cols-2 gap-3">
-          <label>Text color
-            <select className={field} value={stamp.color} onChange={e => update({color:e.target.value})}>
-              {['white','gold','aqua','black'].map(color => <option key={color} value={color}>{color}</option>)}
-            </select>
+          <label className="block">Background opacity · {stamp.opacity}%
+            <input className="block h-11 w-full accent-doc" type="range" value={stamp.opacity} onChange={e => update({opacity:Number(e.target.value)})} />
           </label>
-          <label>Text size
-            <select className={field} value={stamp.size} onChange={e => update({size:Number(e.target.value)})}>
-              <option value={2}>Small</option><option value={3}>Medium</option><option value={4}>Large</option>
-            </select>
-          </label>
-        </div>
-        <label className="block">Background opacity · {stamp.opacity}%
-          <input className="block h-11 w-full accent-doc" type="range" value={stamp.opacity} onChange={e => update({opacity:Number(e.target.value)})} />
-        </label>
+        </details>
         <fieldset className="space-y-3 border-t border-line pt-3">
           <legend className="pr-3 font-bold">Photo logo</legend>
           <p className="font-normal text-ink-soft">

@@ -1,3 +1,4 @@
+import { ToolWorkspace } from '@/components/tool/ToolWorkspace';
 import type { Metadata } from 'next';
 import { CnicOptTool } from '@/components/CnicOptTool';
 import { CnicOptContent } from '@/components/CnicOptContent';
@@ -18,10 +19,16 @@ export const metadata: Metadata = {
 
 export default function CnicPhotocopyPage() {
   return (
-    <div className="space-y-12">
-      <CnicOptTool />
-      <CnicOptContent />
-      <RelatedTools toolId="cnic-photocopy" />
+    <div className="space-y-4">
+      <ToolWorkspace><CnicOptTool /></ToolWorkspace>
+      <details suppressHydrationWarning className="tool-options">
+        <summary>Instructions, tips and FAQs</summary>
+        <CnicOptContent />
+      </details>
+      <details className="tool-options">
+        <summary>Related tools</summary>
+        <RelatedTools toolId="cnic-photocopy" />
+      </details>
     </div>
   );
 }

@@ -1,6 +1,11 @@
 export function estimateDataUrlSize(dataUrl: string): number {
-  const base64Length = dataUrl.split(',')[1].length;
-  return Math.round(base64Length * 0.75);
+  const payload = dataUrl.split(',')[1];
+  const padding = payload.endsWith('==') ? 2 : payload.endsWith('=') ? 1 : 0;
+  return payload.length * 0.75 - padding;
+}
+
+export function strictByteLimit(kb: number) {
+  return Math.ceil(kb * 1000) - 1;
 }
 
 export interface TuneResult {

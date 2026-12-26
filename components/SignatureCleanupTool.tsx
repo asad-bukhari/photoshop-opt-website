@@ -133,17 +133,17 @@ export function SignatureCleanupTool() {
               </button>
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-2 gap-3">
               <div className="min-w-0 space-y-1">
                 <h3 className="text-sm font-medium text-ink-soft">Original</h3>
-                <div className="flex min-h-40 items-center justify-center overflow-hidden rounded-xl border border-line bg-white p-2">
+                <div className="flex min-h-24 sm:min-h-40 items-center justify-center overflow-hidden rounded-xl border border-line bg-white p-2">
                   {sourceUrl && <img src={sourceUrl} alt="Original signature preview" className="max-h-[48vh] w-auto max-w-full object-contain" />}
                 </div>
               </div>
               <div className="min-w-0 space-y-1">
                 <h3 className="text-sm font-medium text-ink-soft">Cleaned preview</h3>
                 <div
-                  className="flex min-h-40 items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-2 p-2"
+                  className="flex min-h-24 sm:min-h-40 items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-2 p-2"
                   style={{
                     backgroundImage: 'conic-gradient(var(--color-paper-3) 25%, transparent 0 50%, var(--color-paper-3) 0 75%, transparent 0)',
                     backgroundSize: '20px 20px'
@@ -173,39 +173,42 @@ export function SignatureCleanupTool() {
                 <Eraser aria-hidden className="h-4 w-4 text-doc" />
                 <h2 className="font-display text-base font-bold text-ink">Cleanup settings</h2>
               </div>
-              <div className="space-y-1">
-                <label htmlFor="signature-strength" className="flex items-center justify-between text-sm font-medium text-ink">
-                  <span>Cleanup strength</span>
-                  <span className="font-mono text-xs text-ink-soft">{strength}%</span>
+              <details className="tool-options">
+                <summary>Adjust cleanup and trim</summary>
+                <div className="space-y-1">
+                  <label htmlFor="signature-strength" className="flex items-center justify-between text-sm font-medium text-ink">
+                    <span>Cleanup strength</span>
+                    <span className="font-mono text-xs text-ink-soft">{strength}%</span>
+                  </label>
+                  <input
+                    id="signature-strength"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={strength}
+                    onChange={(event) => {
+                      updateSettings();
+                      setStrength(Number(event.target.value));
+                    }}
+                    className="min-h-11 w-full accent-doc"
+                    aria-describedby="strength-help"
+                  />
+                  <p id="strength-help" className="text-xs text-ink-soft">Raise strength to remove more paper shading. Lower it if fine strokes disappear.</p>
+                </div>
+                <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium text-ink">
+                  <input
+                    type="checkbox"
+                    checked={trim}
+                    onChange={(event) => {
+                      updateSettings();
+                      setTrim(event.target.checked);
+                    }}
+                    className="h-5 w-5 shrink-0 accent-doc"
+                  />
+                  Trim blank space
                 </label>
-                <input
-                  id="signature-strength"
-                  type="range"
-                  min="0"
-                  max="100"
-                  step="1"
-                  value={strength}
-                  onChange={(event) => {
-                    updateSettings();
-                    setStrength(Number(event.target.value));
-                  }}
-                  className="min-h-11 w-full accent-doc"
-                  aria-describedby="strength-help"
-                />
-                <p id="strength-help" className="text-xs text-ink-soft">Raise strength to remove more paper shading. Lower it if fine strokes disappear.</p>
-              </div>
-              <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium text-ink">
-                <input
-                  type="checkbox"
-                  checked={trim}
-                  onChange={(event) => {
-                    updateSettings();
-                    setTrim(event.target.checked);
-                  }}
-                  className="h-5 w-5 shrink-0 accent-doc"
-                />
-                Trim blank space
-              </label>
+              </details>
               <fieldset className="space-y-2">
                 <legend className="text-sm font-medium text-ink">Output format</legend>
                 <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-line bg-paper-3 p-1">

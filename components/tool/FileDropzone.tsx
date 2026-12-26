@@ -9,6 +9,7 @@ interface FileDropzoneProps {
   onFiles: (files: File[]) => void;
   accept?: string[];
   multiple?: boolean;
+  compact?: boolean;
   maxSizeBytes?: number;
   title?: string;
   hint?: string;
@@ -29,6 +30,7 @@ export function FileDropzone({
   onFiles,
   accept = [],
   multiple = true,
+  compact = false,
   maxSizeBytes,
   title = 'Add files',
   hint = 'Drag and drop files here, or tap to choose.',
@@ -79,6 +81,7 @@ export function FileDropzone({
   return (
     <div className={className}>
       <label
+        data-compact={compact || undefined}
         htmlFor={inputId}
         onDragOver={(event) => {
           event.preventDefault();
@@ -111,7 +114,7 @@ export function FileDropzone({
         <span className="mx-auto flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-xl bg-doc text-white">
           <Upload className="h-6 w-6 sm:h-7 sm:w-7" />
         </span>
-        <span className="mt-2 block font-display text-lg font-bold text-ink">{title}</span>
+        <span className="mt-2 block font-display text-lg font-bold text-ink">{compact ? 'Add more files' : title}</span>
         <span className="mt-1 block text-sm leading-relaxed text-ink-soft">{hint}</span>
       </label>
       {error && (

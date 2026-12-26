@@ -187,12 +187,12 @@ export function PassportPhotoTool() {
                 </span>
               </div>
 
-              <div className="mt-3 flex min-h-[240px] items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-3 p-3">
+              <div className="mt-3 flex min-h-36 sm:min-h-[240px] items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-3 p-3">
                 <canvas
                   ref={previewCanvasRef}
                   role="img"
                   aria-label={`Preview of ${copies} passport photos on ${paper.label}`}
-                  className="max-h-[60vh] w-auto max-w-full rounded-sm bg-white shadow-sm"
+                  className="max-h-[30svh] sm:max-h-[60vh] w-auto max-w-full rounded-sm bg-white shadow-sm"
                 />
               </div>
 
@@ -359,43 +359,46 @@ export function PassportPhotoTool() {
                 </p>
               </div>
 
-              <div className="space-y-1">
-                <label htmlFor="sheet-gap" className="flex items-center justify-between text-sm font-medium text-ink">
-                  <span>Gap between photos</span>
-                  <span className="font-mono text-xs text-ink-soft">{settings.gapMm} mm</span>
-                </label>
-                <input
-                  id="sheet-gap"
-                  type="range"
-                  min="0"
-                  max="10"
-                  step="0.5"
-                  value={settings.gapMm}
-                  onChange={(event) =>
-                    setSettings((previous) => ({ ...previous, gapMm: Number(event.target.value) }))
-                  }
-                  className="min-h-11 w-full accent-doc"
-                />
-              </div>
+              <details className="tool-options">
+                <summary>Spacing and margins</summary>
+                <div className="space-y-1">
+                  <label htmlFor="sheet-gap" className="flex items-center justify-between text-sm font-medium text-ink">
+                    <span>Gap between photos</span>
+                    <span className="font-mono text-xs text-ink-soft">{settings.gapMm} mm</span>
+                  </label>
+                  <input
+                    id="sheet-gap"
+                    type="range"
+                    min="0"
+                    max="10"
+                    step="0.5"
+                    value={settings.gapMm}
+                    onChange={(event) =>
+                      setSettings((previous) => ({ ...previous, gapMm: Number(event.target.value) }))
+                    }
+                    className="min-h-11 w-full accent-doc"
+                  />
+                </div>
 
-              <div className="space-y-1">
-                <label htmlFor="sheet-margin" className="flex items-center justify-between text-sm font-medium text-ink">
-                  <span>Page margin</span>
-                  <span className="font-mono text-xs text-ink-soft">{settings.marginMm} mm</span>
-                </label>
-                <input
-                  id="sheet-margin"
-                  type="range"
-                  min="0"
-                  max="20"
-                  step="1"
-                  value={settings.marginMm}
-                  onChange={(event) =>
-                    setSettings((previous) => ({ ...previous, marginMm: Number(event.target.value) }))
-                  }
-                  className="min-h-11 w-full accent-doc"
-                />
-              </div>
+                <div className="space-y-1">
+                  <label htmlFor="sheet-margin" className="flex items-center justify-between text-sm font-medium text-ink">
+                    <span>Page margin</span>
+                    <span className="font-mono text-xs text-ink-soft">{settings.marginMm} mm</span>
+                  </label>
+                  <input
+                    id="sheet-margin"
+                    type="range"
+                    min="0"
+                    max="20"
+                    step="1"
+                    value={settings.marginMm}
+                    onChange={(event) =>
+                      setSettings((previous) => ({ ...previous, marginMm: Number(event.target.value) }))
+                    }
+                    className="min-h-11 w-full accent-doc"
+                  />
+                </div>
+              </details>
 
               <div className="space-y-1">
                 <label htmlFor="sheet-zoom" className="flex items-center justify-between text-sm font-medium text-ink">

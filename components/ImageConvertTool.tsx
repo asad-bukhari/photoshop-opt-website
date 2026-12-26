@@ -72,6 +72,7 @@ export function ImageConvertTool() {
       return;
     }
 
+    setResult(null);
     let cancelled = false;
     setIsConverting(true);
     const timer = window.setTimeout(async () => {
@@ -138,12 +139,12 @@ export function ImageConvertTool() {
                 </button>
               </div>
 
-              <div className="mt-3 flex min-h-[260px] items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-3 p-3">
+              <div className="mt-3 flex min-h-28 sm:min-h-[260px] items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-3 p-3">
                 {previewUrl ? (
                   <img
                     src={previewUrl}
                     alt={`Converted ${FORMAT_LABELS[format]} preview`}
-                    className="max-h-[55vh] w-auto max-w-full rounded-sm bg-white object-contain shadow-sm"
+                    className="max-h-32 sm:max-h-[55vh] w-auto max-w-full rounded-sm bg-white object-contain shadow-sm"
                   />
                 ) : (
                   <p className="text-sm text-ink-soft">{isConverting ? 'Converting...' : 'Preparing preview...'}</p>
@@ -156,7 +157,7 @@ export function ImageConvertTool() {
 
           <aside className="space-y-4 lg:col-span-5">
             <section className="space-y-4 rounded-2xl border border-line bg-paper-2 p-4 sm:p-5">
-              <h2 className="font-display text-base font-bold text-ink">Converter settings</h2>
+              <h2 className="font-display text-base font-bold text-ink">Save as</h2>
 
               <fieldset className="space-y-2">
                 <legend className="text-sm font-medium text-ink">Output format</legend>
@@ -179,28 +180,31 @@ export function ImageConvertTool() {
                 </div>
               </fieldset>
 
-              {format !== 'png' ? (
-                <div className="space-y-1">
-                  <label htmlFor="convert-quality" className="flex items-center justify-between text-sm font-medium text-ink">
-                    <span>Quality</span>
-                    <span className="font-mono text-xs text-ink-soft">{Math.round(quality * 100)}%</span>
-                  </label>
-                  <input
-                    id="convert-quality"
-                    type="range"
-                    min="0.3"
-                    max="1"
-                    step="0.05"
-                    value={quality}
-                    onChange={(event) => setQuality(clampQuality(Number(event.target.value)))}
-                    className="min-h-11 w-full accent-doc"
-                  />
-                </div>
-              ) : (
-                <p className="text-xs leading-relaxed text-ink-soft">
-                  PNG is lossless and ignores the quality slider.
-                </p>
-              )}
+              <details className="tool-options">
+                <summary>Adjust quality</summary>
+                {format !== 'png' ? (
+                  <div className="space-y-1">
+                    <label htmlFor="convert-quality" className="flex items-center justify-between text-sm font-medium text-ink">
+                      <span>Quality</span>
+                      <span className="font-mono text-xs text-ink-soft">{Math.round(quality * 100)}%</span>
+                    </label>
+                    <input
+                      id="convert-quality"
+                      type="range"
+                      min="0.3"
+                      max="1"
+                      step="0.05"
+                      value={quality}
+                      onChange={(event) => setQuality(clampQuality(Number(event.target.value)))}
+                      className="min-h-11 w-full accent-doc"
+                    />
+                  </div>
+                ) : (
+                  <p className="text-xs leading-relaxed text-ink-soft">
+                    PNG is lossless and ignores the quality slider.
+                  </p>
+                )}
+              </details>
 
               <div className="rounded-xl border border-line bg-paper-3 p-3">
                 <p className="text-xs text-ink-soft">
