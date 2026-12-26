@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+## Public page delivery
+
+Preview and deploy package prerendered pages using scripts/static-pages.mjs. Keep document navigation on native anchors. Monitor HTTP status and static asset delivery across public pages after each release. Health alone missed intermittent Worker CPU failures on PR #41.
+
 Read `AGENTS.md` first. It is the source of truth for workflow, branching, testing, docs, safety, and intentional decisions. Use this file only as a quick technical reference.
 
 ## Tool interactions

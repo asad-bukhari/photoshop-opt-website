@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { ContentSheet } from './ContentSheet';
 import { FaqList } from './FaqList';
 import { IMAGE_FAQ_ITEMS } from '@/lib/data/initialData';
@@ -168,11 +167,11 @@ export function ImageOptContent() {
         <h2 id="where-files-go-title">Where your files go</h2>
         <p>
           The tool reads and re-encodes your images in this browser. It does not upload the selected files to a server.
-          The site itself loads analytics; read the <Link href="/privacy">privacy policy</Link> for details.
+          The site itself loads analytics; read the <a href="/privacy">privacy policy</a> for details.
         </p>
         <p>
           Need to print an ID card instead?{' '}
-          <Link href="/cnic-photocopy">Print CNIC front and back on one A4 page</Link>.
+          <a href="/cnic-photocopy">Print CNIC front and back on one A4 page</a>.
         </p>
       </section>
 

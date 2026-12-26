@@ -4,6 +4,16 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-26 — Static delivery for public pages
+
+Status: TESTED on fix/static-tool-pages. Owner approved implementation and deployment.
+
+Goal: stop intermittent 500 and 503 responses on PR #41. Worker logs showed exceeded CPU and cross-request promise failures while prerendered pages still passed through OpenNext.
+Plan: package static documents, sitemap, headers and redirects from Next manifests in scripts and package.json. Replace next/link with ordinary anchors to avoid RSC requests. Retain dynamic health and fallback. Check for stale content, missing security headers and broken navigation. Run dev, typecheck, tests, build, preview, repeated route and download checks, then deploy after PR merge and repeat live.
+
+Result: scripts/static-pages.mjs publishes 22 prerendered HTML documents, sitemap and manifest-derived policies. Ordinary page links bypass the Worker rendering path. No new dependencies or Worker configuration changes.
+Tests: npm run typecheck, test (101/101), build, dev on 3165 and preview on 8810 passed. Checked home, About, all tools, KB pages, legal pages, sitemap, health, redirects, PDF worker and portrait. Six preview rounds passed all 156 requests including headers and analytics. Edge downloaded 36 files at 375 and 1280 px. Home to compressor navigation passed at 320, 375 and 1280 with no RSC fetches. Physical devices and full manual checklist NOT RUN. No devices available. Production pending merge.
+
 ## 2026-12-26 — Simple mobile workflows
 
 Status: TESTED locally on feature/simple-mobile. Owner approved all five phases and one-tap downloads.

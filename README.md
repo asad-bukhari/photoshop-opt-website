@@ -210,9 +210,9 @@ The pdf.js worker is copied to `public/pdf.worker.min.mjs` by `predev` and `preb
 npm run deploy
 ```
 
-This runs `opennextjs-cloudflare build` (which invokes `next build`, then bundles the worker) followed by `wrangler deploy`.
+This runs `opennextjs-cloudflare build` (which invokes `next build`, then bundles the worker) followed by `node scripts/static-pages.mjs` and `wrangler deploy`. Preview uses the same packaging step. It copies public HTML and the sitemap to Worker assets and generates security headers and legacy redirects from the Next.js manifest. Use ordinary page links to avoid client requests for server component payloads.
 
-Deployment is **manual** — there is no CI. Pushing to GitHub does not update the live site.
+Check Workers Builds after merge. Verify that public pages are served as assets. The owner-authorized fallback is the deploy command above.
 
 ### Configuration files
 

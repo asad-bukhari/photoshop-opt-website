@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { ArrowRight, ShieldCheck, Image, Signature, Printer, Layers3, FileImage, ImagePlus, MapPin } from 'lucide-react';
 import { FaqList } from './FaqList';
 import { ToolDirectory } from './ToolDirectory';
@@ -72,11 +71,11 @@ export function HomeHub() {
                 const tool = getToolById(shortcut.id);
                 if (!tool) return null;
                 const Icon = shortcut.icon;
-                return <Link key={tool.id} href={toolHref(tool)} className="flex min-h-16 items-center gap-2 rounded-xl bg-paper-2 px-3 py-2.5 text-ink transition-colors hover:bg-paper">
+                return <a key={tool.id} href={toolHref(tool)} className="flex min-h-16 items-center gap-2 rounded-xl bg-paper-2 px-3 py-2.5 text-ink transition-colors hover:bg-paper">
                   <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${shortcut.accent}`}><Icon aria-hidden className="h-5 w-5" /></span>
                   <span className="min-w-0 flex-1"><span className="block font-bold">{shortcut.label}</span><span className="sr-only">{shortcut.detail}</span></span>
                   <ArrowRight aria-hidden className="hidden h-4 w-4 shrink-0 text-doc xl:block" />
-                </Link>;
+                </a>;
               })}
             </div>
           </div>
@@ -90,10 +89,10 @@ export function HomeHub() {
             const tool = getToolById(shortcut.id);
             if (!tool) return null;
             const Icon = shortcut.icon;
-            return <Link key={tool.id} href={toolHref(tool)} className="flex min-h-[5.5rem] min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-paper-2 p-2 text-center shadow-sm transition-colors hover:border-doc" aria-label={shortcut.detail}>
+            return <a key={tool.id} href={toolHref(tool)} className="flex min-h-[5.5rem] min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-paper-2 p-2 text-center shadow-sm transition-colors hover:border-doc" aria-label={shortcut.detail}>
               <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${shortcut.accent}`}><Icon aria-hidden className="h-5 w-5" /></span>
               <span className="text-xs font-bold leading-tight text-ink">{shortcut.label}</span>
-            </Link>;
+            </a>;
           })}
         </div>
       </section>
@@ -109,13 +108,13 @@ export function HomeHub() {
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {POPULAR_TASKS.map((task) => (
               <li key={`${task.href}-${task.label}`}>
-                <Link
+                <a
                   href={task.href}
                   className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-paper-2 px-4 py-3 text-sm font-medium text-ink transition-colors hover:border-doc/40 hover:text-doc"
                 >
                   {task.label}
                   <ArrowRight className="h-4 w-4 flex-shrink-0 text-doc" />
-                </Link>
+                </a>
               </li>
             ))}
           </ul>

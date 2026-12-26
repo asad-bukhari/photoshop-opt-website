@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { ContentSheet } from './ContentSheet';
 import { FaqList } from './FaqList';
 import { CNIC_FAQ_ITEMS } from '@/lib/data/initialData';
@@ -151,7 +150,7 @@ export function CnicOptContent() {
         <h2 id="where-files-go-title">Where your files go</h2>
         <p>
           The tool reads and draws the images in this browser and does not upload the selected files to a server. The
-          site itself loads analytics; read the <Link href="/privacy">privacy policy</Link> for details.
+          site itself loads analytics; read the <a href="/privacy">privacy policy</a> for details.
         </p>
         <p>
           Zaibi Tools is not affiliated with NADRA. Use a copy only with lawful authority. Any ID-1-proportioned card,
@@ -160,7 +159,7 @@ export function CnicOptContent() {
         </p>
         <p>
           Need to shrink a photo first?{' '}
-          <Link href="/image-compressor">Compress an image to 20KB, 50KB or 100KB</Link>.
+          <a href="/image-compressor">Compress an image to 20KB, 50KB or 100KB</a>.
         </p>
       </section>
 

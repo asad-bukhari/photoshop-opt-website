@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { getLiveToolCategories, toolHref } from '@/lib/data/tools';
@@ -89,7 +88,7 @@ export function ToolDirectory() {
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
             {group.tools.map((tool) => (
               <article key={tool.id} className="group relative flex min-w-0 flex-col rounded-2xl border border-line bg-paper-2 p-3.5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-doc/55 hover:shadow-md sm:p-5">
-                <Link href={toolHref(tool)} className="flex min-w-0 flex-1 flex-col gap-3 rounded-lg after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-3 focus-visible:after:outline-doc">
+                <a href={toolHref(tool)} className="flex min-w-0 flex-1 flex-col gap-3 rounded-lg after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-3 focus-visible:after:outline-doc">
                   <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[0.9rem] sm:h-12 sm:w-12 ${CATEGORY_STYLE[group.category]}`}>
                     <ToolIcon name={tool.icon} className="h-5 w-5 sm:h-6 sm:w-6" />
                   </span>
@@ -103,7 +102,7 @@ export function ToolDirectory() {
                   <span aria-hidden className="absolute right-3.5 top-4 rounded-full bg-paper p-1.5 text-ink-soft transition-colors group-hover:bg-doc-soft group-hover:text-doc sm:right-5 sm:top-5">
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>
-                </Link>
+                </a>
               </article>
             ))}
           </div>
