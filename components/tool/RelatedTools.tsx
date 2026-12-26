@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { ToolIcon } from './ToolIcon';
 import { getRelatedTools, getToolById, toolHref } from '@/lib/data/tools';
@@ -18,7 +17,7 @@ export function RelatedTools({ toolId }: { toolId: string }) {
       <ul className="grid gap-3 sm:grid-cols-2">
         {related.map((item) => (
           <li key={item.id}>
-            <Link
+            <a
               href={toolHref(item)}
               className="flex min-h-11 items-center gap-3 rounded-xl border border-line bg-paper-2 p-4 transition-colors hover:border-doc/40"
             >
@@ -30,7 +29,7 @@ export function RelatedTools({ toolId }: { toolId: string }) {
                 <span className="mt-0.5 block text-sm leading-relaxed text-ink-soft">{item.description}</span>
               </span>
               <ArrowRight className="h-4 w-4 flex-shrink-0 text-doc" />
-            </Link>
+            </a>
           </li>
         ))}
       </ul>

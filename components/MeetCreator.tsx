@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { CREATOR } from '@/lib/data/creator';
 
@@ -14,9 +13,9 @@ export function MeetCreator() {
           <p className="mt-1 text-sm font-medium text-ink-soft">{CREATOR.title} · Creator of Zaibi Tools</p>
           <p className="mt-2 hidden max-w-xl text-sm leading-relaxed text-ink-soft sm:block">{CREATOR.tagline}</p>
         </div>
-        <Link href={CREATOR.aboutPath} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-doc/35 px-4 text-sm font-semibold text-doc transition-colors hover:bg-doc-soft sm:w-auto">
+        <a href={CREATOR.aboutPath} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-doc/35 px-4 text-sm font-semibold text-doc transition-colors hover:bg-doc-soft sm:w-auto">
           About Asad <ArrowRight aria-hidden className="h-4 w-4" />
-        </Link>
+        </a>
       </div>
     </section>
   );

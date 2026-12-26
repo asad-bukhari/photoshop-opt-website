@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LayoutGrid, ShieldCheck, X } from 'lucide-react';
@@ -51,14 +50,14 @@ export function Header({ onOpenSecurity }: HeaderProps) {
   return (
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-line bg-paper-2/95 shadow-sm backdrop-blur-md">
       <div className="relative mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-5 sm:px-6 lg:px-8">
-        <Link href="/" onClick={closeMenu} className="flex min-h-11 shrink-0 items-center gap-2" aria-label="Zaibi Tools home">
+        <a href="/" onClick={closeMenu} className="flex min-h-11 shrink-0 items-center gap-2" aria-label="Zaibi Tools home">
           <BrandLogo />
-        </Link>
+        </a>
         <nav aria-label="Quick links" className="hidden items-center gap-1 lg:flex">
           {QUICK_TOOLS.map((tool) => (
-            <Link key={tool.id} href={toolHref(tool)} aria-current={isActive(toolHref(tool)) ? 'page' : undefined} className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors ${isActive(toolHref(tool)) ? 'bg-doc-soft text-doc' : 'text-ink-soft hover:bg-paper-3 hover:text-ink'}`}>
+            <a key={tool.id} href={toolHref(tool)} aria-current={isActive(toolHref(tool)) ? 'page' : undefined} className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors ${isActive(toolHref(tool)) ? 'bg-doc-soft text-doc' : 'text-ink-soft hover:bg-paper-3 hover:text-ink'}`}>
               {tool.name}
-            </Link>
+            </a>
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -74,7 +73,7 @@ export function Header({ onOpenSecurity }: HeaderProps) {
         <div id="tools-menu" hidden={!menuOpen} className="absolute inset-x-2 top-full mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-line bg-paper-2 p-3 shadow-xl sm:left-auto sm:right-6 sm:w-[min(46rem,calc(100vw-3rem))] sm:p-5 lg:right-8">
           <div className="flex items-center justify-between gap-3 border-b border-line pb-2">
             <p className="font-display text-lg font-bold text-ink">All tools</p>
-            <Link href="/#tools" onClick={closeMenu} className="flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-doc hover:bg-doc-soft">Browse directory</Link>
+            <a href="/#tools" onClick={closeMenu} className="flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-doc hover:bg-doc-soft">Browse directory</a>
           </div>
           <nav aria-label="All tools" className="mt-3 grid gap-4 sm:grid-cols-3">
             {GROUPS.map((group) => (
@@ -83,10 +82,10 @@ export function Header({ onOpenSecurity }: HeaderProps) {
                 <ul className="mt-1 space-y-0.5">
                   {group.tools.map((tool) => (
                     <li key={tool.id}>
-                      <Link href={toolHref(tool)} onClick={closeMenu} aria-current={isActive(toolHref(tool)) ? 'page' : undefined} className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-medium leading-snug ${isActive(toolHref(tool)) ? 'bg-doc-soft text-doc' : 'text-ink hover:bg-paper-3'}`}>
+                      <a href={toolHref(tool)} onClick={closeMenu} aria-current={isActive(toolHref(tool)) ? 'page' : undefined} className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-medium leading-snug ${isActive(toolHref(tool)) ? 'bg-doc-soft text-doc' : 'text-ink hover:bg-paper-3'}`}>
                         <ToolIcon name={tool.icon} className="h-4 w-4 shrink-0 text-doc" />
                         {tool.name}
-                      </Link>
+                      </a>
                     </li>
                   ))}
                 </ul>
@@ -94,7 +93,7 @@ export function Header({ onOpenSecurity }: HeaderProps) {
             ))}
           </nav>
           <div className="mt-3 flex flex-wrap justify-between gap-1 border-t border-line pt-2">
-            <Link href="/" onClick={closeMenu} className="flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-ink-soft hover:bg-paper-3">Home</Link>
+            <a href="/" onClick={closeMenu} className="flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-ink-soft hover:bg-paper-3">Home</a>
             <button type="button" onClick={() => { closeMenu(); onOpenSecurity(); }} className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-ink-soft hover:bg-paper-3">
               <ShieldCheck className="h-4 w-4 text-doc" /> How we handle files
             </button>

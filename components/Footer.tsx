@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
 import { ToolIcon } from './tool/ToolIcon';
 import { BrandLogo } from './BrandLogo';
@@ -17,9 +16,9 @@ export function Footer({ onOpenSecurity }: FooterProps) {
       <div className="mx-auto max-w-7xl px-3 py-7 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_2fr_1fr]">
           <div className="space-y-3">
-            <Link href="/" className="flex min-h-11 items-center gap-2" aria-label="Zaibi Tools home">
+            <a href="/" className="flex min-h-11 items-center gap-2" aria-label="Zaibi Tools home">
               <BrandLogo />
-            </Link>
+            </a>
             <p className="max-w-xs text-sm leading-relaxed text-ink-soft">
               Free browser tools for images, photos, PDFs and CNIC or passport sheets. Your files stay on your device.
             </p>
@@ -31,13 +30,13 @@ export function Footer({ onOpenSecurity }: FooterProps) {
             <ul className="mt-2 grid grid-cols-2 gap-x-3">
               {getNavTools().map((tool) => (
                 <li key={tool.id}>
-                  <Link
+                  <a
                     href={toolHref(tool)}
                     className="flex min-h-11 items-center gap-2 text-sm leading-snug text-ink-soft transition-colors hover:text-doc"
                   >
                     <ToolIcon name={tool.icon} className="h-4 w-4 shrink-0 text-doc" />
                     {tool.name}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -47,7 +46,7 @@ export function Footer({ onOpenSecurity }: FooterProps) {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-ink">Site</h2>
             <ul className="mt-2">
               <li>
-                <Link href={CREATOR.aboutPath} className="flex min-h-11 items-center text-sm font-medium text-ink-soft transition-colors hover:text-doc">About the creator</Link>
+                <a href={CREATOR.aboutPath} className="flex min-h-11 items-center text-sm font-medium text-ink-soft transition-colors hover:text-doc">About the creator</a>
               </li>
               <li>
                 <button
@@ -59,20 +58,20 @@ export function Footer({ onOpenSecurity }: FooterProps) {
                 </button>
               </li>
               <li>
-                <Link
+                <a
                   href="/privacy"
                   className="flex min-h-11 items-center text-sm text-ink-soft transition-colors hover:text-doc"
                 >
                   Privacy Policy
-                </Link>
+                </a>
               </li>
               <li>
-                <Link
+                <a
                   href="/terms"
                   className="flex min-h-11 items-center text-sm text-ink-soft transition-colors hover:text-doc"
                 >
                   Terms of Use
-                </Link>
+                </a>
               </li>
             </ul>
           </div>
@@ -80,7 +79,7 @@ export function Footer({ onOpenSecurity }: FooterProps) {
 
         <div className="mt-8 flex flex-col gap-2 border-t border-line pt-4 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Zaibi Tools. Free to use.</p>
-          <p>Designed &amp; developed by <Link href={CREATOR.aboutPath} className="inline-flex min-h-11 items-center font-semibold text-doc hover:underline">{CREATOR.name}</Link>.</p>
+          <p>Designed &amp; developed by <a href={CREATOR.aboutPath} className="inline-flex min-h-11 items-center font-semibold text-doc hover:underline">{CREATOR.name}</a>.</p>
           <p>Your selected files are processed in your browser.</p>
         </div>
       </div>

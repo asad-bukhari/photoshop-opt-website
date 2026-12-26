@@ -8,9 +8,9 @@
     "prebuild": "node scripts/copy-pdf-worker.mjs",
     "build": "NODE_OPTIONS=\"--dns-result-order=ipv4first --no-network-family-autoselection\" next build",
     "start": "next start",
-    "preview": "opennextjs-cloudflare build && NODE_OPTIONS=\"--dns-result-order=ipv4first --no-network-family-autoselection\" wrangler dev",
+    "preview": "opennextjs-cloudflare build && node scripts/static-pages.mjs && NODE_OPTIONS=\"--dns-result-order=ipv4first --no-network-family-autoselection\" wrangler dev",
     "test": "vitest run",
-    "deploy": "opennextjs-cloudflare build && NODE_OPTIONS=\"--dns-result-order=ipv4first --no-network-family-autoselection\" wrangler deploy",
+    "deploy": "opennextjs-cloudflare build && node scripts/static-pages.mjs && NODE_OPTIONS=\"--dns-result-order=ipv4first --no-network-family-autoselection\" wrangler deploy",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit"
   },
