@@ -44,12 +44,42 @@ export const TOOLS: ToolEntry[] = [
       }
     ],
     faq: IMAGE_FAQ_ITEMS,
-    relatedIds: ['photo-signature-resizer', 'jpg-to-pdf', 'cnic-photocopy'],
+    relatedIds: ['photo-signature-resizer', 'jpg-to-pdf', 'cnic-photocopy', 'gps-photo-stamp'],
     keywords: ['compress image', 'compress jpg', '20kb', '50kb', '100kb', 'png to webp'],
     features: ['JPG, PNG and WebP', 'Target size in KB', 'Runs in your browser'],
     actionLabel: 'Open image compressor',
     kind: 'tool',
     version: '3.0.0',
+    status: 'live'
+  },
+  {
+    id: 'gps-photo-stamp',
+    slug: 'gps-photo-stamp',
+    name: 'GPS Photo Stamp',
+    shortName: 'GPS stamp',
+    category: 'photos',
+    icon: 'pin',
+    description: 'Stamp a photo with a place, coordinates, date and your own logo.',
+    metaTitle: 'GPS Photo Stamp Online – Add Location, Date and Logo',
+    metaDescription: 'Add a visible address, latitude, longitude, date, time or logo to a photo. Enter details manually, preview the stamp and save a JPG in your browser.',
+    h1: 'Add a GPS stamp to a photo',
+    intro: 'Enter the location yourself, style the stamp and save a JPG. The details appear on the photo and are visible to anyone you share it with.',
+    howToSteps: [
+      { title: 'Choose a photo', body: 'Open a JPG, PNG or WebP, or use your phone camera if available.' },
+      { title: 'Enter the details', body: 'Type a place or address. For coordinates, use decimal degrees with a minus sign for south or west. Dates and times are optional.' },
+      { title: 'Style and save', body: 'Choose a layout, adjust the text and background, and optionally add a logo. Review the preview before downloading.' }
+    ],
+    faq: [
+      { question: 'Does the stamp prove where a photo was taken?', answer: 'No. You enter the details manually. The stamp cannot verify a location or capture time.' },
+      { question: 'Does this change GPS metadata?', answer: 'The stamp is drawn into the picture. The new JPG does not copy original EXIF tags or write GPS metadata. The original file stays unchanged.' },
+      { question: 'What are the limits?', answer: 'Use one photo up to 15 MiB and a logo up to 2 MiB. Larger photos are scaled to fit 4096 pixels on each side. Transparent areas of the photo become white.' }
+    ],
+    relatedIds: ['crop-rotate-image', 'image-compressor', 'jpg-to-pdf'],
+    keywords: ['GPS photo stamp', 'location watermark', 'add date to photo', 'coordinates', 'logo'],
+    features: ['Manual location', 'Custom logo', 'JPG download'],
+    actionLabel: 'Open GPS photo stamp',
+    kind: 'tool',
+    version: '1.0.0',
     status: 'live'
   },
   {

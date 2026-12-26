@@ -146,7 +146,26 @@ export interface PhotoResizeResult {
 export type ToolCategory = 'photos' | 'pdf' | 'print';
 export type ToolStatus = 'live' | 'planned';
 export type ToolKind = 'tool' | 'landing';
+export interface LogoPosition {
+  x: number;
+  y: number;
+  size: number;
+}
+
+export interface PhotoStamp {
+  address: string;
+  latitude: string;
+  longitude: string;
+  date: string;
+  time: string;
+  color: string;
+  size: number;
+  opacity: number;
+  layout: 'Banner' | 'Label' | 'Top';
+}
+
 export type ToolIconName =
+  | 'pin'
   | 'image'
   | 'printer'
   | 'file-text'

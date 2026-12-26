@@ -15,6 +15,8 @@ Prioritized backlog for Zaibi Tools. Based on `main` at `da3222a` (2026-10-29). 
 
 ## P2 — correctness, performance, SEO, security
 
+- [ ] **GPS Photo Stamp** — verify native file capture and large photo memory use on physical Android and iOS devices. Keep coordinates manual.
+
 - [ ] **I-10 — Debounce CNIC preview rendering.** `components/CnicOptTool.tsx:98-120` regenerates a 1240x1754 PNG and runs per-pixel filters/unsharp on every option change, including slider drags. Debounce, cancel stale work, and avoid re-rendering unchanged inputs.
 - [ ] **I-13 — Add robots and Open Graph images.** `app/sitemap.ts` now lists the new routes. Still missing: `app/robots.ts` and per-page Open Graph images. Add them in the SEO technical branch.
 - [ ] **I-14 — Add a contact route.** `main` has no contact page. Decide whether the public contact method is a page, a `mailto:` link, or both. **DECISION:** choose the supported contact channel.
