@@ -729,6 +729,99 @@ export const TOOLS: ToolEntry[] = [
     status: 'live'
   },
   {
+    id: 'fpsc-photo-maker',
+    slug: 'fpsc-photo-maker',
+    name: 'FPSC Photo Maker',
+    shortName: 'FPSC Photo',
+    category: 'photos',
+    icon: 'passport',
+    description: 'Prepare a recent passport-style JPG photo below 30 KB for FPSC General Recruitment applications.',
+    metaTitle: 'FPSC Photo Maker — JPG Below 30 KB',
+    metaDescription: 'Prepare a passport-style FPSC application photo as a JPG below 30 KB, check the exact byte size and download directly in your browser.',
+    h1: 'Make an FPSC application photo under 30 KB',
+    intro: 'Prepare a recent passport-style JPEG for FPSC General Recruitment without uploading your photo. The official guidance requires a JPG/JPEG below 30 KB; check your specific advertisement before submitting.',
+    howToSteps: [
+      { title: 'Choose a recent passport-style photo', body: 'Add a clear JPG, PNG or WebP photo. Use the framing and appearance required by your advertisement.' },
+      { title: 'Prepare the JPG', body: 'Keep the original framing or use the optional portrait crop, then prepare the file in your browser.' },
+      { title: 'Check and download', body: 'The tool targets 29,000 bytes and verifies the output is below 30,000 bytes. Review the face and details before uploading to FPSC yourself.' }
+    ],
+    faq: [
+      { question: 'What photo size does FPSC require?', answer: 'The FPSC General Recruitment online application guide specifies a recent passport-size JPG or JPEG below 30 KB. Check the current advertisement for any additional conditions.' },
+      { question: 'What pixel dimensions are required?', answer: 'The general FPSC guide does not specify fixed pixel dimensions. The optional portrait crop here is a convenience, not an official FPSC requirement.' },
+      { question: 'Does the tool guarantee that FPSC will accept my photo?', answer: 'No. It checks the JPEG file size, not identity, pose, background, eligibility or acceptance by the portal. Review the official requirements and the image yourself.' },
+      { question: 'Is my photo uploaded?', answer: 'No. Zaibi Tools prepares the file in your browser; you submit it independently to the relevant application portal.' }
+    ],
+    relatedIds: ['photo-signature-resizer', 'passport-photo-maker', 'image-compressor'],
+    keywords: ['fpsc photo maker', 'fpsc photo size', 'fpsc photo 30kb', 'fpsc jpg', 'job application photo', 'passport photo under 30kb'],
+    features: ['JPG below 30 KB', 'Optional portrait crop', 'Checks actual bytes'],
+    actionLabel: 'Prepare FPSC photo',
+    kind: 'tool',
+    version: '1.0.0',
+    status: 'live'
+  },
+  {
+    id: 'increase-image-size',
+    slug: 'increase-image-size',
+    name: 'Increase Image Size in KB',
+    shortName: 'Increase KB',
+    category: 'photos',
+    icon: 'file-image',
+    description: 'Increase a JPG to an exact target file size in KB without stretching its pixels. PNG and WebP can be converted to JPG first.',
+    metaTitle: 'Increase Image Size in KB — 20KB, 30KB, 50KB or Custom',
+    metaDescription: 'Increase a JPG image to an exact file size in KB while keeping its dimensions. Choose a target, verify actual bytes and download locally.',
+    h1: 'Increase image file size in KB',
+    intro: 'Make a small image file larger in bytes without stretching its dimensions. Choose the required target and check the output size. The tool outputs JPG; larger byte size does not increase visual quality.',
+    howToSteps: [
+      { title: 'Choose an image', body: 'Select a JPG, PNG or WebP. PNG or WebP files are converted to a still JPG first.' },
+      { title: 'Set the exact target', body: 'Choose 20, 30, 50 or 100 KB, or enter a custom target. This tool uses 1 KB = 1,000 bytes.' },
+      { title: 'Download and verify', body: 'Review the output, confirm the exact byte count and check your form accepts the result. The site cannot guarantee portal acceptance.' }
+    ],
+    faq: [
+      { question: 'Can I increase a 5 KB or 10 KB photo to 20 KB?', answer: 'If the source JPEG is smaller than the target and the difference is large enough for valid metadata segments, the tool can increase the file size to exactly 20,000 bytes. Some images may need a different target.' },
+      { question: 'Will this make my image sharper?', answer: 'No. Adding file bytes does not restore visual detail or increase resolution. PNG and WebP conversion to JPG can also change image quality and transparency.' },
+      { question: 'Will the dimensions change?', answer: 'The tool preserves JPEG image data and pixel dimensions. PNG and WebP are encoded as JPG first without deliberately resizing them.' },
+      { question: 'Does the result guarantee acceptance by a form?', answer: 'No. Some portals strip metadata or recalculate file size. Check the file and portal requirements before submitting.' }
+    ],
+    relatedIds: ['image-compressor', 'photo-signature-resizer', 'image-converter'],
+    keywords: ['increase image size in kb', 'increase jpg size', '5kb to 20kb', '10 kb to 20 kb', 'increase photo size', 'exact file size'],
+    features: ['Actual byte-count check', 'Keeps JPEG dimensions', 'No quality increase claim'],
+    actionLabel: 'Increase image size',
+    kind: 'tool',
+    version: '1.0.0',
+    status: 'live'
+  },
+  {
+    id: 'signature-background-remover',
+    slug: 'signature-background-remover',
+    name: 'Signature Background Remover',
+    shortName: 'Signature Clean',
+    category: 'photos',
+    icon: 'signature',
+    description: 'Clean paper shading from your own handwritten signature and export a transparent PNG or white-background JPG.',
+    metaTitle: 'Signature Background Remover — Transparent PNG or White JPG',
+    metaDescription: 'Clean the background of your own or an authorized handwritten signature, adjust the cleanup strength, trim the edges and download locally.',
+    h1: 'Remove the background from a signature',
+    intro: 'Isolate ink from a photo of your own or authorized handwritten signature. Adjust the cleanup strength, preview the result and download a transparent PNG or white-background JPG. Your image stays on your device.',
+    howToSteps: [
+      { title: 'Choose your signature image', body: 'Add a JPG, PNG or WebP of a signature you are permitted to use. A dark pen on plain light paper works best.' },
+      { title: 'Adjust and preview', body: 'Change the cleanup strength and optional trim until the background is removed without losing important pen strokes.' },
+      { title: 'Export', body: 'Choose transparent PNG or white JPG and download. Use the result only where an image-based signature is permitted.' }
+    ],
+    faq: [
+      { question: 'Can I make a transparent signature PNG?', answer: 'Yes. Select transparent PNG as the output format after inspecting the cleaned preview; JPG instead uses a white background.' },
+      { question: 'Will it work on shadows or ruled paper?', answer: 'Plain light paper with relatively dark ink gives the best result. Shadows, ruled lines and low-contrast photos can leave marks or remove fine strokes.' },
+      { question: 'Does this create or authenticate a digital signature?', answer: 'No. It cleans a supplied image; it does not verify identity, create a cryptographic signature, or guarantee legal acceptance. Use only your own or authorized signature.' },
+      { question: 'Are signature images uploaded?', answer: 'No. Processing and export take place in the browser without sending the image to a server.' }
+    ],
+    relatedIds: ['photo-signature-resizer', 'image-converter', 'photo-to-scanned-pdf'],
+    keywords: ['signature background remover', 'transparent signature png', 'clean signature background', 'white background signature', 'signature photo'],
+    features: ['Adjustable cleanup', 'Optional trimming', 'PNG or white JPG'],
+    actionLabel: 'Clean signature background',
+    kind: 'tool',
+    version: '1.0.0',
+    status: 'live'
+  },
+  {
     id: 'compress-image-to-20kb',
     slug: 'compress-image-to-20kb',
     name: 'Compress Image to 20KB',

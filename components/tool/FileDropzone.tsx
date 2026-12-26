@@ -88,7 +88,7 @@ export function FileDropzone({
         onDrop={handleDrop}
         onPaste={handlePaste}
         aria-disabled={disabled}
-        className={`block cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition-colors focus-within:ring-2 focus-within:ring-gold focus-within:ring-offset-2 focus-within:ring-offset-paper sm:p-8 ${
+        className={`block cursor-pointer rounded-2xl border-2 border-dashed p-4 text-center transition-colors focus-within:ring-2 focus-within:ring-gold focus-within:ring-offset-2 focus-within:ring-offset-paper sm:p-8 ${
           disabled
             ? 'cursor-not-allowed border-line bg-paper-3 opacity-60'
             : dragging
@@ -108,10 +108,10 @@ export function FileDropzone({
           }}
           className="sr-only"
         />
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-paper-2 text-doc">
-          <Upload className="h-7 w-7" />
+        <span className="mx-auto flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-xl bg-doc text-white">
+          <Upload className="h-6 w-6 sm:h-7 sm:w-7" />
         </span>
-        <span className="mt-3 block font-display text-lg font-bold text-ink">{title}</span>
+        <span className="mt-2 block font-display text-lg font-bold text-ink">{title}</span>
         <span className="mt-1 block text-sm leading-relaxed text-ink-soft">{hint}</span>
       </label>
       {error && (

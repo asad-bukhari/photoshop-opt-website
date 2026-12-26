@@ -4,6 +4,187 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-26 — Clean up creator portrait
+
+Status: TESTED — private preview updated
+Branch: `fix/creator-photo-mark` (stacked on creator branding)
+
+Goal: remove the small lower-right mark from the owner's profile photo at the owner's explicit request. Use the edited image for the About page and homepage card.
+
+Plan: use the supplied portrait as the edit reference; preserve the same professional composition. Save the edited copy as optimized local WebP with a new filename to avoid stale browser caches. Keep the original uploaded photo unchanged; supersede the prior website asset. Check the About and homepage images and rebuild the private preview only.
+
+Result: the owner-requested mark is no longer visible on the generated cleanup copy. Minor fine portrait details may differ due to the image edit; original supplied photo remains intact. New local asset `public/asad-bukhari-profile.webp` is 768×768, 27,348 bytes without EXIF. Creator asset path changed so both About and homepage use the new image; old web asset superseded.
+
+Checks: TypeScript PASS, 89 unit tests PASS, dev route/creator interaction checks PASS at 320/375/1280 px, production build PASS (existing dependency advisory remains). Browser confirmed the new image rendered on About and homepage in the production build; inspected About screenshot. Static private preview built and published, no production merge/deploy. `git diff --check` PASS.
+
+
+---
+
+## 2026-12-26 — Creator branding
+
+Status: TESTED — private preview; production not deployed
+Branch: `feature/creator-branding` (stacked on the locally reviewed redesign and new tools)
+
+Goal: add owner-approved personal branding in three places — slim global footer credit, a small homepage creator section, and a dedicated About page. Owner provided a portrait for this project.
+
+Plan:
+- Centralize public creator facts (name, full-stack developer title, public GitHub and LinkedIn profile links) and use the provided portrait as a compressed web asset without embedded EXIF. Do not publish private contact information.
+- Add responsive creator profile page with restrained professional bio, project focus and external links; metadata and canonical route, discoverable sitemap entry.
+- Add subtle homepage card near the bottom and footer About link/creator credit without disrupting any tool interactions.
+- Verify actual responsive page, picture and links, all 14 tool routes, TypeScript, tests and production build; update private preview, not the production site.
+
+Risks: do not invent professional credentials or testimonials; no external image loads or analytics changes, no production deployment or GitHub push without authorization and working access.
+
+What changed:
+- `lib/data/creator.ts` holds the owner-approved identity, professional title and public profile links. Bio reflects the public GitHub profile; no private contact details are included.
+- `/about` adds a responsive profile page with portrait, short professional introduction, GitHub and LinkedIn buttons, focus areas, and a Zaibi Tools project card. Canonical metadata and ProfilePage/Person JSON-LD use the same profile information.
+- `MeetCreator` at the bottom of the homepage and a compact footer credit/“About the creator” link help visitors discover the creator without distracting from the 14 tools.
+- The owner-supplied portrait is served locally as 768×768 WebP, 34,732 bytes, no embedded EXIF. Original upload remains unchanged; no external image service or face editing used.
+- Included the About page in the production sitemap.
+
+Checks:
+- `npm run typecheck` PASS; `npm run test` PASS: 14 files, 89 tests.
+- `npm run dev`: 21 page routes and health API returned 200 at 375 and 1280 px; 19 non-legal page routes at 320 px. No horizontal overflow or JavaScript page errors.
+- Browser smoke at 320, 375 and 1280 px: homepage “About Asad” link, About heading and 768×768 decoded portrait, public profile hrefs, ProfilePage schema, tools link and global creator footer link all passed. Screenshot inspection of both viewports completed.
+- Production `npm run build` PASS; existing dependency advisory remains. No dependencies or tool engines changed; full file-processing regressions were covered in the preceding tool batch, not repeated for this content-only revision.
+- Separate static private preview built and published successfully; production domain, analytics configuration and GitHub main untouched.
+- `git diff --check` PASS.
+
+Docs updated: `WORKLOG.md`, `README.md`, `AGENTS.md`.
+
+Follow-up: owner review of bio, links and portrait in private preview before production release; GitHub integration write access remains unavailable.
+
+
+---
+
+## 2026-12-26 — Three new browser-only tools
+
+Status: TESTED — private preview; production not deployed
+Branch: `feature/expanded-tools` (stacked on the locally reviewed redesign)
+
+Goal: implement FPSC Photo Maker, Increase Image Size in KB and Signature Background Remover. Owner initially selected four then specifically asked to skip HEIC; no HEIC route or dependency added.
+
+Plan:
+- Add separate tool routes, registry entries, metadata, JSON-LD and client-side components; existing site automatically picks up the registry entries in navigation, home directory and sitemap.
+- FPSC: recent passport-style JPEG strictly below 30 KB per the official FPSC guide; no invented fixed pixel requirement. Target 29 KB, validate byte size, state limits and link official guide.
+- Increase JPEG size: use standard JPEG metadata segments for exact byte growth without altering visible dimensions, verify output validity and disclose that larger file size does not improve visual quality; avoid arbitrary trailing bytes or misleading compliance guarantees.
+- Signature cleaner: use Canvas-based paper/ink separation, strength slider, trim and transparent PNG or white JPG output for the user's own/authorized signature; no authentication or signature generation claims.
+- Run TypeScript, Vitest pure logic, Next build, route and browser tests including synthetic inputs. Publish only the private review copy and deliver updated patch. No production deployment or GitHub write without access.
+
+Risks: exact bytes, file format validity, output privacy, large images on mobile and accurate official requirements. Never upload selected files or introduce external processing.
+
+What changed:
+- Three new tool routes/components/engines: FPSC Photo Maker, Increase Image Size in KB and Signature Background Remover. Owner explicitly declined HEIC after initial selection; no HEIC code, runtime dependency or new third-party script added.
+- FPSC tool outputs verified JPEG under 30,000 bytes, targets 29,000 bytes, supports optional portrait crop, and links the official FPSC guide. No fixed pixel requirement or acceptance guarantee claimed.
+- Exact size increaser uses valid JPEG COM segments and validates decoded dimensions and actual byte count; PNG/WebP can be encoded to JPG first. Decimal KB is explicit; original JPEG metadata remains and no quality improvement or portal acceptance is promised.
+- Signature cleaner adjusts paper removal, trims optional blank space, previews and exports PNG with alpha or white JPG; clear authorized-signature and processing-limit notices.
+- Registry, home popular tasks and new badges, canonical metadata, JSON-LD, sitemap and shared navigation expose the new tools; existing 11 tools and URLs retained.
+
+Checks:
+- TypeScript PASS; Vitest PASS: 14 files and 89 tests (20 new tests).
+- Production `npm run build` PASS; sitemap output contains all three canonical new URLs. Next.js emitted the previously noted dependency advisory; dependency versions unchanged.
+- First dev attempt interrupted by existing Next.js security reminder; retry succeeded. All 20 page routes and health API returned 200 at 375/1280 px; all 18 non-legal page routes tested at 320 px returned 200. No horizontal overflow or page errors.
+- Chromium interaction smoke on production build at 375 px — PASS all 14 tools plus directory search/category/navigation, 16 non-empty downloads. FPSC portrait fixture output 6,548-byte valid JPEG (622×800), below 30,000; enlarged JPEG exactly 20,000 bytes with original 320×180 decoded pixel values identical; invalid smaller target rejected. Signature PNG 569×156 with actual transparency/visible ink, and JPG same dimensions with solid white background. Earlier dev assertion incorrectly selected both the route announcer and error notice; corrected test passes on production build. No non-GET requests or page errors; only existing analytics script GETs observed and intercepted to avoid test traffic.
+- Baseline and progressive JPEG engine separately verified with synthetic images at 100,000 bytes, identical decoded pixels and dimensions.
+- Private static preview built successfully, analytics excluded in review copy. Visual checks at mobile and desktop; all three new routes open correctly.
+- `git diff --check` PASS for intended changes. No production deploy. Full device/print/format variations and Cloudflare Workers preview not run.
+
+Docs updated: `WORKLOG.md`, `README.md`, `CLAUDE.md`, `AGENTS.md`, `IMPROVE.md`.
+
+Commit/PR: local stacked feature branch; GitHub write access previously denied. Source patch and refreshed private preview for owner review. No production merge or deployment.
+
+Follow-ups: owner review and GitHub write access before PR. Separate dependency security review remains recommended before deployment. HEIC explicitly skipped; consider other growth tools only after owner approval.
+
+
+---
+
+## 2026-12-26 — Visual identity and logo revision
+
+Status: TESTED — private preview revision; production not deployed
+Branch: `feature/mobile-first-redesign` (continued after first preview)
+
+Goal: respond to owner feedback with a clearly different visual identity and a custom scalable logo, while making discovery compact and usable on mobile.
+
+Plan:
+- Create a vector mark and wordmark, use them in navigation/footer, and provide the new mark as the browser icon.
+- Introduce a blue-and-navy palette, an expressive but compact welcome section, category-colored tool tiles, and visually differentiated action panels.
+- Preserve every existing tool, URL, privacy claim, local-only processing, and analytics/deploy configuration. No new tools or dependencies in this visual revision.
+- Verify TypeScript, unit tests, production build, route responsiveness and representative browser workflows; update private preview only. Production branch upload remains blocked by GitHub integration permission.
+
+Risks: check color contrast, keyboard focus, mobile tile readability and navigation; never change tool output or privacy behavior. Owner has requested a visibly new design and logo.
+
+What changed:
+- Original vector Zaibi mark and wordmark assets in `public/zaibi-mark.svg` and `public/zaibi-logo.svg`; header/footer share `BrandLogo`, favicon metadata uses the mark.
+- Dark navy-to-blue welcome panel, cobalt actions, blue/purple/coral category accents, three compact mobile quick starts and two-column mobile tool directory. Desktop uses four-column cards at wide widths with descriptions still visible.
+- Redesigned tool headings and dropzone icon treatment with existing shared components. All 11 tools, KB presets and URLs retained. No processing engines, dependency, analytics, privacy/legal copy or Cloudflare configuration changed.
+
+Checks:
+- `npm run typecheck` — PASS.
+- `npm run test` — PASS: 11 files, 69 tests.
+- `npm run build` — PASS; unchanged Next.js advisory reminder persists.
+- `npm run dev` — PASS for 17 pages and healthy API at 375/1280 px; home, all 11 tool pages and three KB landing pages also passed at 320 px. No page overflow or JS page errors; no ad requests (analytics requests intercepted).
+- Chromium interaction suite — PASS for search/filter, menu and keyboard focus, compressor and all 11 tool workflows; 12 non-empty synthetic downloads, no non-GET requests or page errors. Dark OS preference did not enable dark theme.
+- Visual inspection of 375/1280 px home and mobile 20KB tool screenshots — PASS. New logo, tile layout, navigation and colors visible.
+- Private static preview export built successfully, with analytics excluded to prevent metric pollution; logo assets included. Production deployment not attempted.
+- `git diff --check` — PASS. Exact on-device Safari/Android, printing, exhaustive controls and Cloudflare Workers preview not run; no runtime/config change.
+- Prior dependency audit identified 3 moderate package-level findings; the separate dependency review is still advisable.
+
+Docs updated: `WORKLOG.md`, `README.md`.
+
+Commit/PR: local feature branch only. GitHub integration rejected write access earlier, so owner review takes place in the private preview. No production merge or deployment.
+
+
+---
+
+## 2026-12-26 — Mobile-first frontend redesign
+
+Status: TESTED — awaiting review, not deployed
+Branch: `feature/mobile-first-redesign`
+
+Goal: make tool discovery and file workflows faster on mobile while preserving desktop usability, existing tools, URLs, local-only processing and analytics. Owner approved the redesign after reviewing the audit.
+
+Plan:
+- Refresh global light-theme tokens and spacing; redesign shared header/navigation, landing hub, and footer.
+- Provide a searchable, compact registry-driven directory and priority links for exact-size compression, photo/signature resizing and CNIC printing. Keep all existing links and explanatory content discoverable.
+- Compact the shared tool header and upload areas, and revise standalone compressor and CNIC presentation without changing processing engines, controls, or output behavior.
+- Verify all routes, responsive layout at 375px and 1280px (also 320px), representative file workflows, typecheck, unit tests and production build.
+- Commit intended UI and documentation files, push a feature branch and open a review PR; no merge or deployment without owner approval.
+
+Risks: navigation, focus behavior and responsive stacking must remain accessible; preserve SEO content, canonical routes, metadata, analytics, privacy/legal text and Cloudflare configuration. No dependencies, ads, APIs or storage changes.
+
+What changed:
+- Refreshed the shared green light-theme palette, browser theme color, page spacing, and footer.
+- Replaced the crowded header with three quick links on desktop and a categorized, scrollable Tools menu at all widths, supporting Escape, outside click and current-page indicators.
+- Redesigned the home hub with quick starts for 20KB compression, photo/signature resize, and CNIC printing; searchable and filterable tool directory keeps all 11 tools represented. Explanatory content and popular-task links remain on the home page.
+- Compact tool headings and file dropzones, shared page spacing and CNIC panel layout; added 20/50/100KB compressor shortcuts and a collapsible advanced dimension/EXIF section. Existing inputs, format selection, local processing engines, downloads, canonical URLs, legal/privacy copy, and both analytics tags are unchanged.
+
+Tests run:
+- `npm ci` — PASS; lockfile unchanged.
+- `npm run typecheck` — PASS.
+- `npm run test` — PASS: 11 files, 69 tests.
+- `npm run build` — compiled and generated routes, first invocation exited after Next's security advisory nudge, retry PASS. The dependency security warning remains; do not treat a successful build as resolving it.
+- `npm run dev` — PASS after the same advisory reminder. At 375 and 1280 px, all 17 page routes and `/api/health` returned 200; health JSON reported healthy. At 320 px the home, all 11 tools, and three KB landing pages returned 200. No horizontal page overflow or JavaScript page-error events across the tested routes. Light-only styling verified with dark OS preference during interaction tests. Dev server had no application error in the final run.
+- Chromium interaction smoke tests at 375 px — PASS: navigation (including Escape focus return and link selection), search, empty state, category filtering, 20KB demo target and 50KB shortcut, advanced options, reset and WebP file selection. Synthetic JPEG/PNG and PDF fixtures produced 12 non-empty downloads across all 11 tools: JPEG/WebP compression (20KB result 20,094 bytes), conversion, crop, resizer, images-to-PDF, merge, split, scan cleanup, PDF-to-JPG, passport PNG and CNIC sample PNG. No page errors or non-GET requests observed; third-party analytics requests were intercepted locally to avoid polluting metrics, and no ad requests occurred. PDF.js worker loaded through the local server.
+- Production-build screenshots captured at 375 and 1280 px using `npm run start`. Header/menu additionally tested at 320, 1024 and 1280 px with all 11 links and no viewport overflow.
+- `npm audit --omit=dev` — 3 moderate package-level findings, including Next.js; 0 high or critical reported. Audit reports no automatic fix for Next. No dependencies changed. Separate security review/compatible upgrade recommended before production.
+- `git diff --check` — PASS on intended changes.
+- `npm run preview` — NOT RUN: no Cloudflare routing, HTTP header, build configuration or dependency changes; Next production build and browser verification completed.
+
+Not tested:
+- Exhaustive variations of existing image formats, print hardware, every setting, corrupted or protected documents, CNIC PDF CDN download, physical mobile Safari/Android devices, and external analytics delivery. Representative workflows succeeded; synthetic fixtures only, no user files.
+- Cloudflare Workers Build and production deploy remain unverified because no merge/deploy was requested.
+
+Docs updated:
+- `WORKLOG.md`, `IMPROVE.md`, `README.md`.
+
+Commit/PR:
+- Feature branch for owner review; no merge or deploy.
+
+Follow-ups:
+- Owner review; separately assess Next.js security advisories and compatibility before deployment. Consider PDF size compression, HEIC conversion, and task-specific photo/signature presets in a separate growth phase.
+
+---
+
 ## 2026-12-15 — Remove all ads
 
 Status: TESTED

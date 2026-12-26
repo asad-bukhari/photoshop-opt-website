@@ -240,19 +240,19 @@ export function CnicOptTool() {
   };
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-3">
+    <div className="space-y-4 sm:space-y-7">
+      <header className="space-y-2.5 border-l-4 border-doc pl-3 sm:space-y-3 sm:pl-5">
         <p className="font-mono text-xs uppercase tracking-widest text-doc">CNIC photocopy</p>
-        <h1 className="max-w-3xl font-display text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl">
+        <h1 className="max-w-3xl font-display text-[1.75rem] font-bold leading-tight tracking-tight text-ink sm:text-4xl">
           Print CNIC front and back on one A4 page
         </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-ink-soft">
+        <p className="max-w-2xl text-sm leading-relaxed sm:text-base text-ink-soft">
           Upload a photo or scan of each side. The tool places both sides on a card-sized sheet, lets you adjust the
           layout and filter, and exports a print-ready PDF or PNG.
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-12 lg:gap-6">
         <div className="space-y-4 lg:col-span-5">
           <section aria-labelledby="upload-title" className="rounded-2xl border border-line bg-paper-2 p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
