@@ -12,7 +12,7 @@ A browser-only, zero-server web portal hosting fifteen document utilities plus f
 - **Split PDF** (`/split-pdf`) — extract page ranges into one PDF or split every N pages into separate files, without ZIP.
 - **FPSC Photo Maker** (`/fpsc-photo-maker`) — prepare a passport-style JPG strictly below 30 KB, verify the actual file size, and consult the official FPSC guide.
 - **Increase Image Size in KB** (`/increase-image-size`) — enlarge a JPG to an exact decimal KB target with valid JPEG comment segments, retaining its dimensions and existing metadata. PNG/WebP can first be converted to JPG; adding bytes does not improve image quality.
-- **GPS Photo Stamp** (`/gps-photo-stamp`) — add a manual location, coordinates, date, time or logo to one photo and save a JPG. No geolocation lookup or EXIF GPS writing.
+- **GPS Photo Stamp** (`/gps-photo-stamp`) — add a manual location, coordinates, date, time or logo to one photo and save a JPG. The default Conota logo sits at top right. Remove it or replace it with a custom logo and tap the preview to position it. No geolocation lookup or EXIF GPS writing.
 - **Signature Background Remover** (`/signature-background-remover`) — clean up a supplied, authorized handwritten signature with adjustable strength, optional trim, and transparent PNG or white JPG.
 - **Passport Photo Sheet** (`/passport-photo-maker`) — crop one photo to 35x45 mm, 2x2 inch or custom, repeat it on 4x6, A4, Letter or 3R, and print or download.
 - **Document Scan Cleanup** (`/photo-to-scanned-pdf`) — crop, rotate and filter phone photos of documents, then export one multi-page A4 PDF.

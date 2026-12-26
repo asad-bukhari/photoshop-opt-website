@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Download, MapPin, RotateCcw } from 'lucide-react';
 import { FileDropzone } from '@/components/tool/FileDropzone';
-import type { PhotoStamp } from '@/lib/types';
-import { coordinates, drawStamp, stampDimensions, stampLines } from '@/lib/utils/photoStamp';
+import type { PhotoStamp, LogoPosition } from '@/lib/types';
+import { coordinates, drawStamp, logoBounds, stampDimensions, stampLines } from '@/lib/utils/photoStamp';
 import { downloadBlob } from '@/lib/utils/download';
 
 const formats = ['image/jpeg', 'image/png', 'image/webp'];
@@ -18,6 +18,7 @@ const button = 'inline-flex min-h-11 cursor-pointer items-center justify-center 
 export function GpsPhotoStampTool() {
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   const [logo, setLogo] = useState<HTMLImageElement | null>(null);
+  const [position, setPosition] = useState<LogoPosition | null>(null);
   const [stamp, setStamp] = useState(initial);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -33,13 +34,44 @@ export function GpsPhotoStampTool() {
   useEffect(() => {
     if (!photo || !canvas.current) return;
     try {
-      drawStamp(canvas.current, photo, logo, stamp);
+      drawStamp(canvas.current, photo, logo, stamp, position);
       setReady(true);
     } catch {
       setReady(false);
       setError('Could not draw this image. Try a smaller photo.');
     }
-  }, [photo, logo, stamp]);
+  }, [photo, logo, stamp, position]);
+
+  async function restoreLogo() {
+    setBusy(true);
+    setError('');
+    try {
+      const original = new Image();
+      original.src = '/conota-logo.png';
+      await original.decode();
+      setLogo(original);
+      setPosition(null);
+    } catch {
+      setError('Could not open the Conota logo. Try again or choose your own.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function placeLogo(event: React.MouseEvent<HTMLCanvasElement>) {
+    if (!position || !logo) return;
+    const target = event.currentTarget;
+    const rect = target.getBoundingClientRect();
+    const { width, height } = target;
+    const box = logoBounds(width, height, logo.naturalWidth, logo.naturalHeight, position);
+    const percent = (center: number, total: number, size: number) =>
+      Math.max(0, Math.min(100, Math.round(100 * (center - size / 2) / Math.max(1, total - size))));
+    setPosition({
+      ...position,
+      x: percent((event.clientX - rect.left) * width / rect.width, width, box.width),
+      y: percent((event.clientY - rect.top) * height / rect.height, height, box.height)
+    });
+  }
 
   async function load(file: File, isLogo = false) {
     const limit = isLogo ? 2 : 15;
@@ -54,8 +86,13 @@ export function GpsPhotoStampTool() {
       const image = new Image();
       image.src = url;
       await image.decode();
-      if (isLogo) setLogo(image);
-      else setPhoto(image);
+      if (isLogo) {
+        setLogo(image);
+        setPosition(current => current ?? { x: 95, y: 5, size: 18 });
+      } else {
+        setPhoto(image);
+        await restoreLogo();
+      }
     } catch {
       setError('Could not open that image. Try another JPG, PNG or WebP.');
     } finally {
@@ -78,7 +115,7 @@ export function GpsPhotoStampTool() {
   function picker(isLogo: boolean) {
     return <label className={button}>
       {!isLogo && <Camera size={18} />}
-      {isLogo ? logo ? 'Replace logo' : 'Add logo' : 'Take a photo'}
+      {isLogo ? position ? 'Replace logo' : 'Use my logo' : 'Take a photo'}
       <input className="sr-only" type="file" disabled={busy} accept={formats.join(',')}
         capture={isLogo ? undefined : 'environment'} onChange={event => {
           const file = event.target.files?.[0];
@@ -106,12 +143,13 @@ export function GpsPhotoStampTool() {
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-bold">Live preview</h2>
           <button type="button" disabled={busy} className={button} onClick={() => {
-            setPhoto(null); setLogo(null); setStamp(initial); setError(''); setReady(false);
+            setPhoto(null); setLogo(null); setPosition(null); setStamp(initial); setError(''); setReady(false);
           }}><RotateCcw size={16} /> Reset</button>
         </div>
         <div className="rounded-xl bg-paper-3 p-2">
-          <canvas ref={canvas} aria-label="Stamped photo preview" className="mx-auto block max-h-[52vh] max-w-full" />
+          <canvas ref={canvas} onClick={placeLogo} style={{ cursor: position ? 'crosshair' : 'default' }} aria-label="Stamped photo preview" className="mx-auto block max-h-[52vh] max-w-full" />
         </div>
+        {position && <p className="text-center text-sm text-doc">Tap the photo to move your logo.</p>}
         <p className="text-center font-mono text-xs text-ink-soft">JPG · {stampDimensions(photo.naturalWidth, photo.naturalHeight).join(' × ')} px</p>
         {alert}
         <button type="button" onClick={save} disabled={busy || !ready || !valid || !filled}
@@ -161,11 +199,30 @@ export function GpsPhotoStampTool() {
         <label className="block">Background opacity · {stamp.opacity}%
           <input className="block h-11 w-full accent-doc" type="range" value={stamp.opacity} onChange={e => update({opacity:Number(e.target.value)})} />
         </label>
-        <div className="flex flex-wrap items-center gap-2">
-          {picker(true)}
-          {logo && <button type="button" className={button} disabled={busy} onClick={() => setLogo(null)}>Remove logo</button>}
-          <span className="font-normal text-ink-soft">Up to 2 MiB</span>
-        </div>
+        <fieldset className="space-y-3 border-t border-line pt-3">
+          <legend className="pr-3 font-bold">Photo logo</legend>
+          <p className="font-normal text-ink-soft">
+            {position ? 'Tap the preview or use the sliders to position your logo.' :
+              logo ? 'Conota · top right. Replace or remove it if this photo was not captured with Conota.' :
+              'No logo selected.'}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {picker(true)}
+            {(!logo || position) && <button type="button" className={button} disabled={busy} onClick={restoreLogo}>Restore Conota</button>}
+            {logo && <button type="button" className={button} disabled={busy} onClick={() => {
+              setLogo(null); setPosition(null); setError('');
+            }}>Remove logo</button>}
+          </div>
+          <p className="text-xs font-normal text-ink-soft">JPG, PNG or WebP · up to 2 MiB</p>
+          {position && (['x', 'y', 'size'] as const).map(key => (
+            <label key={key} className="block">
+              {{ x: 'Horizontal position', y: 'Vertical position', size: 'Logo size' }[key]} · {position[key]}%
+              <input className="block h-11 w-full accent-doc" type="range" value={position[key]}
+                min={key === 'size' ? 5 : 0} max={key === 'size' ? 50 : 100}
+                onChange={e => setPosition({ ...position, [key]: Number(e.target.value) })} />
+            </label>
+          ))}
+        </fieldset>
         <p className="font-normal text-ink-soft">A stamp cannot verify when or where a photo was taken.</p>
       </section>
     </div>

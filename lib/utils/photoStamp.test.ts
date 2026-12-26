@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { coordinates, stampDimensions, stampLines } from './photoStamp';
+import { coordinates, logoBounds, stampDimensions, stampLines } from './photoStamp';
 
 it('keeps coordinates optional but requires a complete pair', () => {
   expect(coordinates(' ', '')).toBe('');
@@ -27,4 +27,16 @@ it('fits both orientations without enlarging smaller pictures', () => {
 it('only includes supplied details', () => {
   expect(stampLines({address:' Lahore ', latitude:'', longitude:'', date:'', time:'12:00',
     color:'white', size:3, opacity:60, layout:'Banner'})).toEqual(['Lahore', '12:00']);
+});
+
+it('matches the original Conota thumbnail and padding', () => {
+  expect(logoBounds(960, 650, 993, 251, null)).toEqual({x: 795, y: 15, width: 150, height: 38});
+  expect(logoBounds(80, 60, 993, 251, null)).toEqual({x: 15, y: 15, width: 50, height: 13});
+});
+
+it('places custom logos within the photo independently of the text', () => {
+  expect(logoBounds(1000, 600, 300, 150, {x: 50, y: 100, size: 20}))
+    .toEqual({x: 400, y: 500, width: 200, height: 100});
+  expect(logoBounds(1000, 100, 100, 200, {x: 100, y: 0, size: 40}))
+    .toEqual({x: 950, y: 0, width: 50, height: 100});
 });
