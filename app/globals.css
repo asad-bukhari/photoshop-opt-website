@@ -124,3 +124,57 @@
     background-size: 24px 24px;
   }
 }
+
+@layer components {
+  .tool-options {
+    @apply rounded-xl border border-line bg-paper-2 px-4;
+  }
+  .tool-options > summary {
+    @apply min-h-12 cursor-pointer py-3 text-base font-semibold text-doc;
+  }
+  .tool-options[open] {
+    @apply space-y-3 pb-4;
+  }
+  .tool-options > summary::marker {
+    color: var(--color-doc);
+  }
+}
+
+.tool-editor [data-compact] {
+  @apply flex min-h-12 items-center justify-center rounded-xl p-2;
+}
+
+.tool-editor [data-compact] > span:first-of-type,
+.tool-editor [data-compact] > span:last-of-type {
+  display: none;
+}
+
+.tool-editor [data-compact] > span:nth-of-type(2) {
+  @apply mt-0 text-sm text-doc;
+}
+
+@media screen and (max-width: 639px) {
+  html:has(.tool-action-bar:not(:empty)) {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  .tool-action-bar {
+    position: sticky;
+    z-index: 35;
+    bottom: 0;
+    margin-top: .75rem;
+    padding: .5rem 0 calc(.5rem + env(safe-area-inset-bottom));
+    background: var(--color-paper);
+    box-shadow: 0 -.5rem .75rem var(--color-paper);
+  }
+
+  .tool-editor:has(input:focus:not([type="range"], [type="checkbox"], [type="file"]), textarea:focus) .tool-action-bar {
+    position: static;
+  }
+
+  .tool-action-bar > button {
+    width: 100%;
+    min-height: 3.25rem;
+    border-radius: .875rem;
+  }
+}

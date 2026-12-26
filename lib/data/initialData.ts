@@ -45,7 +45,7 @@ export const IMAGE_FAQ_ITEMS = [
   {
     question: 'How do I compress an image to 20KB?',
     answer:
-      'Upload a JPG, PNG or WebP image, set Target file size to 20 KB, then select Compress images. The tool lowers quality and, if needed, resolution until the file fits the target or reaches the smallest output it can produce.'
+      'Upload a JPG, PNG or WebP image, set Target file size to 20 KB, and wait for automatic compression. The tool lowers quality and, if needed, resolution until the file fits the target or reaches the smallest output it can produce.'
   },
   {
     question: 'Can I compress an image to 50KB or 100KB?',

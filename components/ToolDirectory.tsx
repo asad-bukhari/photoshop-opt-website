@@ -7,8 +7,17 @@ import { getLiveToolCategories, toolHref } from '@/lib/data/tools';
 import type { ToolCategory } from '@/lib/types';
 import { ToolIcon } from './tool/ToolIcon';
 
+const TASK_TERMS: Record<string, string> = {
+  'image-compressor': 'reduce photo size smaller kb too large',
+  'increase-image-size': 'increase photo kb bigger too small',
+  'jpg-to-pdf': 'make a pdf from photos',
+  'photo-signature-resizer': 'resize photo change dimensions',
+  'cnic-photocopy': 'print cnic copy id card',
+  'gps-photo-stamp': 'add gps stamp date watermark'
+};
+
 const GROUPS = getLiveToolCategories();
-const NEW_TOOLS = new Set(['fpsc-photo-maker', 'increase-image-size', 'signature-background-remover']);
+const NEW_TOOLS = new Set(['gps-photo-stamp', 'fpsc-photo-maker', 'increase-image-size', 'signature-background-remover']);
 const CATEGORY_STYLE: Record<ToolCategory, string> = {
   photos: 'bg-photo-soft text-doc',
   pdf: 'bg-pdf-soft text-pdf-accent',
@@ -24,7 +33,7 @@ export function ToolDirectory() {
     .map((group) => ({
       ...group,
       tools: group.tools.filter((tool) => {
-        const haystack = [group.label, tool.name, tool.h1, tool.description, ...tool.keywords, ...tool.features].join(' ').toLowerCase();
+        const haystack = [group.label, TASK_TERMS[tool.id], tool.name, tool.h1, tool.description, ...tool.keywords, ...tool.features].join(' ').toLowerCase();
         return terms.every((term) => haystack.includes(term));
       })
     }))

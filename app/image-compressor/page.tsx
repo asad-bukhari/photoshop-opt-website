@@ -1,3 +1,4 @@
+import { ToolWorkspace } from '@/components/tool/ToolWorkspace';
 import type { Metadata } from 'next';
 import { ImageOptTool } from '@/components/ImageOptTool';
 import { ImageOptContent } from '@/components/ImageOptContent';
@@ -18,10 +19,16 @@ export const metadata: Metadata = {
 
 export default function ImageCompressorPage() {
   return (
-    <div className="space-y-12">
-      <ImageOptTool />
-      <ImageOptContent />
-      <RelatedTools toolId="image-compressor" />
+    <div className="space-y-4">
+      <ToolWorkspace><ImageOptTool /></ToolWorkspace>
+      <details suppressHydrationWarning className="tool-options">
+        <summary>Instructions, tips and FAQs</summary>
+        <ImageOptContent />
+      </details>
+      <details className="tool-options">
+        <summary>Related tools</summary>
+        <RelatedTools toolId="image-compressor" />
+      </details>
     </div>
   );
 }

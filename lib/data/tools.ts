@@ -772,7 +772,7 @@ export const TOOLS: ToolEntry[] = [
     intro: 'Prepare a recent passport-style JPEG for FPSC General Recruitment without uploading your photo. The official guidance requires a JPG/JPEG below 30 KB; check your specific advertisement before submitting.',
     howToSteps: [
       { title: 'Choose a recent passport-style photo', body: 'Add a clear JPG, PNG or WebP photo. Use the framing and appearance required by your advertisement.' },
-      { title: 'Prepare the JPG', body: 'Keep the original framing or use the optional portrait crop, then prepare the file in your browser.' },
+      { title: 'Prepare the JPG', body: 'Keep the original framing or use the optional portrait crop, and the JPG updates automatically.' },
       { title: 'Check and download', body: 'The tool targets 29,000 bytes and verifies the output is below 30,000 bytes. Review the face and details before uploading to FPSC yourself.' }
     ],
     faq: [

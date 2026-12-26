@@ -1,5 +1,7 @@
 'use client';
 
+import { PrimaryAction } from '@/components/tool/ToolWorkspace';
+
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, CheckCircle2, RotateCw, ScanLine, ShieldCheck, Trash2 } from 'lucide-react';
 import type { ScanFilterMode, ScanPageSettings, ScanPdfResult, ScanRotation } from '@/lib/types';
@@ -155,7 +157,7 @@ export function ScanCleanupTool() {
   };
 
   const updateSettings = (patch: Partial<ScanPageSettings>) => {
-    if (!selected) return;
+    if (!selected || isBuilding) return;
     setItems((previous) =>
       previous.map((item) =>
         item.id === selected.id ? { ...item, settings: { ...item.settings, ...patch } } : item
@@ -165,7 +167,7 @@ export function ScanCleanupTool() {
   };
 
   const updateCrop = (side: 'left' | 'right' | 'top' | 'bottom', value: number) => {
-    if (!selected) return;
+    if (!selected || isBuilding) return;
     setItems((previous) =>
       previous.map((item) =>
         item.id === selected.id
@@ -211,6 +213,7 @@ export function ScanCleanupTool() {
   return (
     <div className="space-y-6">
       <FileDropzone
+        compact={items.length > 0}
         onFiles={handleFiles}
         accept={ACCEPTED_TYPES}
         multiple
@@ -243,13 +246,13 @@ export function ScanCleanupTool() {
                 )}
               </div>
 
-              <div className="mt-3 flex min-h-[260px] items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-3 p-3">
+              <div className="mt-3 flex min-h-36 sm:min-h-[260px] items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-3 p-3">
                 {previewImage ? (
                   <canvas
                     ref={previewCanvasRef}
                     role="img"
                     aria-label="Preview of the selected document page"
-                    className="max-h-[60vh] w-auto max-w-full rounded-sm bg-white shadow-sm"
+                    className="max-h-[30svh] sm:max-h-[60vh] w-auto max-w-full rounded-sm bg-white shadow-sm"
                   />
                 ) : (
                   <p className="text-sm text-ink-soft">Opening the selected photo...</p>
@@ -308,7 +311,7 @@ export function ScanCleanupTool() {
                         </span>
                       </span>
                     </button>
-                    <span className="flex items-center gap-1">
+                    <span className="flex w-full items-center justify-end gap-1 sm:w-auto">
                       <button
                         type="button"
                         onClick={() => {
@@ -377,6 +380,7 @@ export function ScanCleanupTool() {
                   {(Object.keys(FILTER_LABELS) as ScanFilterMode[]).map((filter) => (
                     <button
                       key={filter}
+                      disabled={isBuilding}
                       type="button"
                       onClick={() => updateSettings({ filter })}
                       aria-pressed={selected?.settings.filter === filter}
@@ -394,22 +398,9 @@ export function ScanCleanupTool() {
 
               <button
                 type="button"
-                onClick={() =>
-                  selected &&
-                  setItems((previous) =>
-                    previous.map((item) =>
-                      item.id === selected.id
-                        ? {
-                            ...item,
-                            settings: {
-                              ...item.settings,
-                              rotation: ((item.settings.rotation + 90) % 360) as ScanRotation
-                            }
-                          }
-                        : item
-                    )
-                  )
-                }
+                onClick={() => selected && updateSettings({
+                  rotation: ((selected.settings.rotation + 90) % 360) as ScanRotation
+                })}
                 disabled={!selected || isBuilding}
                 className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-paper-3 px-3 text-sm font-semibold text-ink transition-colors hover:bg-paper-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -417,42 +408,47 @@ export function ScanCleanupTool() {
                 Rotate 90°
               </button>
 
-              <div className="space-y-3">
-                <p className="text-sm font-medium text-ink">Crop</p>
-                {(['left', 'right', 'top', 'bottom'] as const).map((side) => (
-                  <div key={side} className="space-y-1">
-                    <label htmlFor={`crop-${side}`} className="flex items-center justify-between text-xs font-medium capitalize text-ink-soft">
-                      <span>{side}</span>
-                      <span className="font-mono">{selected?.settings.crop[side] ?? 0}%</span>
-                    </label>
-                    <input
-                      id={`crop-${side}`}
-                      type="range"
-                      min="0"
-                      max="40"
-                      step="1"
-                      value={selected?.settings.crop[side] ?? 0}
-                      onChange={(event) => updateCrop(side, Number(event.target.value))}
-                      className="min-h-11 w-full accent-doc"
-                    />
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateSettings({ crop: { left: 0, right: 0, top: 0, bottom: 0 } })
-                  }
-                  disabled={!selected || isBuilding}
-                  className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-paper-3 hover:text-doc disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Reset crop
-                </button>
-              </div>
+              <details className="tool-options">
+                <summary>Crop this page</summary>
+                <div className="space-y-3">
+                  <p className="text-sm font-medium text-ink">Crop</p>
+                  {(['left', 'right', 'top', 'bottom'] as const).map((side) => (
+                    <div key={side} className="space-y-1">
+                      <label htmlFor={`crop-${side}`} className="flex items-center justify-between text-xs font-medium capitalize text-ink-soft">
+                        <span>{side}</span>
+                        <span className="font-mono">{selected?.settings.crop[side] ?? 0}%</span>
+                      </label>
+                      <input
+                        id={`crop-${side}`}
+                        disabled={isBuilding}
+                        type="range"
+                        min="0"
+                        max="40"
+                        step="1"
+                        value={selected?.settings.crop[side] ?? 0}
+                        onChange={(event) => updateCrop(side, Number(event.target.value))}
+                        className="min-h-11 w-full accent-doc"
+                      />
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateSettings({ crop: { left: 0, right: 0, top: 0, bottom: 0 } })
+                    }
+                    disabled={!selected || isBuilding}
+                    className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-paper-3 hover:text-doc disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Reset crop
+                  </button>
+                </div>
+              </details>
             </section>
 
             <section className="space-y-3 rounded-2xl border border-line bg-paper-2 p-4 sm:p-5">
-              <button
+              <PrimaryAction
                 type="button"
+                hidden={!!result}
                 onClick={handleBuild}
                 disabled={isBuilding || items.length === 0}
                 className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-doc px-4 text-base font-semibold text-white transition-colors hover:bg-doc-bright disabled:cursor-not-allowed disabled:opacity-50"
@@ -468,7 +464,7 @@ export function ScanCleanupTool() {
                     Create scanned PDF
                   </>
                 )}
-              </button>
+              </PrimaryAction>
 
               <p role="status" className="sr-only">
                 {isBuilding && progress ? `Processing page ${progress.done} of ${progress.total}` : ''}

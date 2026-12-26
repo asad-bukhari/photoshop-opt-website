@@ -4,6 +4,22 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-26 — Simple mobile workflows
+
+Status: TESTED locally on feature/simple-mobile. Owner approved all five phases and one-tap downloads.
+
+Plan: pilot automatic compression and strict byte checks in ImageOptTool and imageOptimizer. Add shared mobile actions, compact previews and expandable help. Adapt all remaining tools and task shortcuts in HomeHub. Preserve existing SEO, manual GPS, analytics and browser-only processing. Test failure recovery, stale results, keyboard clearance, downloads, routes, unit tests, build and preview. Record gaps in real device and participant testing before staged rollout.
+
+Changes
+- Added strict decimal compressor limits, oversized recovery and automatic processing. Added ToolWorkspace for mobile actions, expandable controls and help, plus shortcuts and search aliases across the 15-tool directory. Kept manual GPS and explicit file saving. Fixed stale results after editing PDF settings or rotating scans.
+- Documented the workflow in README and CLAUDE and the real-device pilot in IMPROVE.
+
+Checks
+- Ubuntu-22.04 WSL offline npm ci, npm run typecheck, npm run test (101 passed in 15 files), npm run build and npm run preview passed. git diff --check passed.
+- npm run dev on 3165 and local OpenNext preview on 8802 passed HTTP checks for home, About, all tools, three KB pages, privacy, terms, health, sitemap and PDF worker MIME. Checked legacy redirects, analytics markup and portrait hash.
+- Edge at 320, 375 and 1280 px on preview completed 54 downloads with file signature checks and no horizontal overflow. CNIC used PNG. At 375 px the 20 KB demo produced 19,767 bytes after one download tap. No automatic save. Checked bad files, reset, oversized PNG recovery, batch comparison, rapid changes, keyboard focus, help links, PDF reorder and scan invalidation. Fixed a disclosure hydration warning on fragment navigation. Dev browser run at 375 px showed no file upload. Preview automation blocked external requests.
+- Manual review limited to selected screenshots. Full manual checklist, physical Android and iPhone tests, five novice sessions, analytics comparison and production verification NOT RUN. Devices, participants and analytics data were unavailable. Check keyboard clearance and file discovery before rollout. Await owner approval for merge and deployment.
+
 ## 2026-12-26 — GPS stamp logo positioning
 
 Status: TESTED on feature/gps-photo-stamp (PR #39).

@@ -1,5 +1,9 @@
 # Zaibi Tools — Browser Image, Photo and CNIC Tools
 
+## Mobile workflows
+
+Choose a photo to process it automatically where defaults are sufficient. Tap Download to save. Editors keep required choices visible, and multi-page workflows allow ordering or range selection before generation. Expand help or optional settings as needed. The compressor uses decimal KB and checks the actual encoded bytes. A photo under 20 KB must be at most 19,999 bytes. Oversized results carry a warning.
+
 A browser-only, zero-server web portal hosting fifteen document utilities plus focused KB-target pages:
 
 - **Photo & Signature Resizer** (`/photo-signature-resizer`) — resize a photo or signature to exact pixels or mm at a chosen DPI, set a maximum and minimum KB, crop, add an optional name/date strip, and download JPG, PNG or WebP.

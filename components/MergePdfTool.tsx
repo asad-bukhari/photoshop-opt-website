@@ -1,5 +1,7 @@
 'use client';
 
+import { PrimaryAction } from '@/components/tool/ToolWorkspace';
+
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, CheckCircle2, Layers, ShieldCheck, Trash2 } from 'lucide-react';
 import type { PdfMergeResult } from '@/lib/types';
@@ -112,6 +114,7 @@ export function MergePdfTool() {
   return (
     <div className="space-y-6">
       <FileDropzone
+        compact={items.length > 0}
         onFiles={handleFiles}
         accept={['application/pdf']}
         multiple
@@ -167,7 +170,7 @@ export function MergePdfTool() {
                       {item.pageCount} {item.pageCount === 1 ? 'page' : 'pages'} · {formatBytes(item.file.size)}
                     </span>
                   </span>
-                  <span className="flex items-center gap-1">
+                  <span className="flex w-full items-center justify-end gap-1 sm:w-auto">
                     <button
                       type="button"
                       onClick={() => moveItem(item.id, -1)}
@@ -216,8 +219,10 @@ export function MergePdfTool() {
               </dl>
               <p className="font-mono text-xs text-ink-soft">Input size: {formatBytes(totalBytes)}</p>
 
-              <button
+              <PrimaryAction
                 type="button"
+                dock={items.length >= 2}
+                hidden={!!result}
                 onClick={handleMerge}
                 disabled={isMerging || items.length === 0}
                 className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-doc px-4 text-base font-semibold text-white transition-colors hover:bg-doc-bright disabled:cursor-not-allowed disabled:opacity-50"
@@ -233,7 +238,7 @@ export function MergePdfTool() {
                     Merge {items.length === 1 ? '1 PDF' : `${items.length} PDFs`}
                   </>
                 )}
-              </button>
+              </PrimaryAction>
 
               <p role="status" className="sr-only">
                 {isMerging && progress ? `Merging file ${progress.done} of ${progress.total}` : ''}

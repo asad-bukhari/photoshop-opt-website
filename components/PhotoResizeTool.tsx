@@ -146,9 +146,10 @@ export function PhotoResizeTool() {
       return;
     }
 
+    setResult(null);
+    setIsEncoding(true);
     let cancelled = false;
     const timer = window.setTimeout(async () => {
-      setIsEncoding(true);
       try {
         const nextResult = await resizePhotoImage(image, settings);
         if (!cancelled) {
@@ -258,7 +259,7 @@ export function PhotoResizeTool() {
                 </span>
               </div>
 
-              <div className="mt-3 flex min-h-[240px] items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-3 p-3">
+              <div className="mt-3 flex min-h-36 sm:min-h-[240px] items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-3 p-3">
                 <canvas
                   ref={previewCanvasRef}
                   onPointerDown={handlePointerDown}
@@ -267,7 +268,7 @@ export function PhotoResizeTool() {
                   onPointerCancel={handlePointerEnd}
                   role="img"
                   aria-label="Resized image preview. Drag to reposition the crop."
-                  className={`max-h-[55vh] w-auto max-w-full rounded-sm bg-white shadow-sm ${
+                  className={`max-h-[30svh] sm:max-h-[55vh] w-auto max-w-full rounded-sm bg-white shadow-sm ${
                     settings.fit === 'fill' ? 'cursor-grab touch-none active:cursor-grabbing' : ''
                   }`}
                 />
@@ -373,7 +374,8 @@ export function PhotoResizeTool() {
 
                   <ResultActions
                     onDownload={() => downloadDataUrl(result.dataUrl, downloadName)}
-                    downloadLabel="Download image"
+                    mobileAction={sizeTarget.status === 'ok' || sizeTarget.status === 'ignored'}
+                    downloadLabel={sizeTarget.status === 'over' ? 'Save oversized photo' : sizeTarget.status === 'ok' || sizeTarget.status === 'ignored' ? 'Download photo' : 'Save below minimum'}
                     disabled={isEncoding}
                   />
                   <p className="break-all font-mono text-xs text-ink-soft">{downloadName}</p>
@@ -384,7 +386,7 @@ export function PhotoResizeTool() {
             </section>
           </div>
 
-          <aside className="space-y-4 lg:col-span-5">
+          <aside className="order-first space-y-4 lg:order-none lg:col-span-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Sliders className="h-4 w-4 text-doc" />
@@ -575,52 +577,55 @@ export function PhotoResizeTool() {
                 Set minimum to 0 to skip it. The tool never pads the file to reach a minimum.
               </p>
 
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-medium text-ink">Output format</legend>
-                <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-line bg-paper-3 p-1">
-                  {(Object.keys(FORMAT_LABELS) as PhotoResizeFormat[]).map((format) => (
-                    <button
-                      key={format}
-                      type="button"
-                      onClick={() => setSettings((previous) => ({ ...previous, format }))}
-                      aria-pressed={settings.format === format}
-                      className={`min-h-11 rounded-lg text-sm font-bold uppercase transition-colors ${
-                        settings.format === format
-                          ? 'bg-doc text-white'
-                          : 'text-ink-soft hover:bg-paper-2 hover:text-ink'
-                      }`}
-                    >
-                      {FORMAT_LABELS[format]}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
+              <details className="tool-options">
+                <summary>Format and fit</summary>
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-medium text-ink">Output format</legend>
+                  <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-line bg-paper-3 p-1">
+                    {(Object.keys(FORMAT_LABELS) as PhotoResizeFormat[]).map((format) => (
+                      <button
+                        key={format}
+                        type="button"
+                        onClick={() => setSettings((previous) => ({ ...previous, format }))}
+                        aria-pressed={settings.format === format}
+                        className={`min-h-11 rounded-lg text-sm font-bold uppercase transition-colors ${
+                          settings.format === format
+                            ? 'bg-doc text-white'
+                            : 'text-ink-soft hover:bg-paper-2 hover:text-ink'
+                        }`}
+                      >
+                        {FORMAT_LABELS[format]}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
 
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-medium text-ink">Fit mode</legend>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {(Object.keys(FIT_LABELS) as PhotoResizeSettings['fit'][]).map((fit) => (
-                    <button
-                      key={fit}
-                      type="button"
-                      onClick={() => setSettings((previous) => ({ ...previous, fit }))}
-                      aria-pressed={settings.fit === fit}
-                      className={`min-h-11 rounded-lg border px-2 text-xs font-semibold transition-colors ${
-                        settings.fit === fit
-                          ? 'border-doc bg-doc-soft text-doc'
-                          : 'border-line bg-paper-3 text-ink-soft hover:bg-paper-2 hover:text-ink'
-                      }`}
-                    >
-                      {FIT_LABELS[fit]}
-                    </button>
-                  ))}
-                </div>
-                {settings.fit === 'stretch' && (
-                  <p className="text-xs leading-relaxed text-stamp">
-                    Stretch changes the aspect ratio and can distort faces or signatures.
-                  </p>
-                )}
-              </fieldset>
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-medium text-ink">Fit mode</legend>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(Object.keys(FIT_LABELS) as PhotoResizeSettings['fit'][]).map((fit) => (
+                      <button
+                        key={fit}
+                        type="button"
+                        onClick={() => setSettings((previous) => ({ ...previous, fit }))}
+                        aria-pressed={settings.fit === fit}
+                        className={`min-h-11 rounded-lg border px-2 text-xs font-semibold transition-colors ${
+                          settings.fit === fit
+                            ? 'border-doc bg-doc-soft text-doc'
+                            : 'border-line bg-paper-3 text-ink-soft hover:bg-paper-2 hover:text-ink'
+                        }`}
+                      >
+                        {FIT_LABELS[fit]}
+                      </button>
+                    ))}
+                  </div>
+                  {settings.fit === 'stretch' && (
+                    <p className="text-xs leading-relaxed text-stamp">
+                      Stretch changes the aspect ratio and can distort faces or signatures.
+                    </p>
+                  )}
+                </fieldset>
+              </details>
 
               <div className="flex items-start gap-2 rounded-xl border border-line bg-paper-3 p-3 text-xs leading-relaxed text-ink-soft">
                 <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-doc" />
@@ -628,96 +633,99 @@ export function PhotoResizeTool() {
               </div>
             </section>
 
-            <section className="space-y-4 rounded-2xl border border-line bg-paper-2 p-4 sm:p-5">
-              <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-ink">
-                <input
-                  type="checkbox"
-                  checked={settings.addLabel}
-                  onChange={(event) =>
-                    setSettings((previous) => ({ ...previous, addLabel: event.target.checked }))
-                  }
-                  className="h-5 w-5 rounded border-line accent-doc"
-                />
-                Add a name and date strip
-              </label>
+            <details className="tool-options">
+              <summary>Add a name or date</summary>
+              <section className="space-y-4 rounded-2xl border border-line bg-paper-2 p-4 sm:p-5">
+                <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-ink">
+                  <input
+                    type="checkbox"
+                    checked={settings.addLabel}
+                    onChange={(event) =>
+                      setSettings((previous) => ({ ...previous, addLabel: event.target.checked }))
+                    }
+                    className="h-5 w-5 rounded border-line accent-doc"
+                  />
+                  Add a name and date strip
+                </label>
 
-              {settings.addLabel && (
-                <div className="space-y-3">
-                  <div className="space-y-1">
-                    <label htmlFor="label-name" className="text-sm font-medium text-ink">
-                      Name
-                    </label>
-                    <input
-                      id="label-name"
-                      type="text"
-                      value={settings.labelName}
-                      onChange={(event) =>
-                        setSettings((previous) => ({ ...previous, labelName: event.target.value }))
-                      }
-                      placeholder="Name on the form"
-                      className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
-                    />
+                {settings.addLabel && (
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <label htmlFor="label-name" className="text-sm font-medium text-ink">
+                        Name
+                      </label>
+                      <input
+                        id="label-name"
+                        type="text"
+                        value={settings.labelName}
+                        onChange={(event) =>
+                          setSettings((previous) => ({ ...previous, labelName: event.target.value }))
+                        }
+                        placeholder="Name on the form"
+                        className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="label-date" className="text-sm font-medium text-ink">
+                        Date
+                      </label>
+                      <input
+                        id="label-date"
+                        type="text"
+                        value={settings.labelDate}
+                        onChange={(event) =>
+                          setSettings((previous) => ({ ...previous, labelDate: event.target.value }))
+                        }
+                        placeholder="Date"
+                        className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="strip-height" className="flex items-center justify-between text-sm font-medium text-ink">
+                        <span>Strip height</span>
+                        <span className="font-mono text-xs text-ink-soft">{settings.labelStripPercent}%</span>
+                      </label>
+                      <input
+                        id="strip-height"
+                        type="range"
+                        min="10"
+                        max="30"
+                        step="1"
+                        value={settings.labelStripPercent}
+                        onChange={(event) =>
+                          setSettings((previous) => ({
+                            ...previous,
+                            labelStripPercent: Number(event.target.value)
+                          }))
+                        }
+                        className="min-h-11 w-full accent-doc"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="strip-font" className="flex items-center justify-between text-sm font-medium text-ink">
+                        <span>Text size</span>
+                        <span className="font-mono text-xs text-ink-soft">{settings.labelFontPercent}%</span>
+                      </label>
+                      <input
+                        id="strip-font"
+                        type="range"
+                        min="30"
+                        max="70"
+                        step="1"
+                        value={settings.labelFontPercent}
+                        onChange={(event) =>
+                          setSettings((previous) => ({
+                            ...previous,
+                            labelFontPercent: Number(event.target.value)
+                          }))
+                        }
+                        className="min-h-11 w-full accent-doc"
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <label htmlFor="label-date" className="text-sm font-medium text-ink">
-                      Date
-                    </label>
-                    <input
-                      id="label-date"
-                      type="text"
-                      value={settings.labelDate}
-                      onChange={(event) =>
-                        setSettings((previous) => ({ ...previous, labelDate: event.target.value }))
-                      }
-                      placeholder="Date"
-                      className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label htmlFor="strip-height" className="flex items-center justify-between text-sm font-medium text-ink">
-                      <span>Strip height</span>
-                      <span className="font-mono text-xs text-ink-soft">{settings.labelStripPercent}%</span>
-                    </label>
-                    <input
-                      id="strip-height"
-                      type="range"
-                      min="10"
-                      max="30"
-                      step="1"
-                      value={settings.labelStripPercent}
-                      onChange={(event) =>
-                        setSettings((previous) => ({
-                          ...previous,
-                          labelStripPercent: Number(event.target.value)
-                        }))
-                      }
-                      className="min-h-11 w-full accent-doc"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label htmlFor="strip-font" className="flex items-center justify-between text-sm font-medium text-ink">
-                      <span>Text size</span>
-                      <span className="font-mono text-xs text-ink-soft">{settings.labelFontPercent}%</span>
-                    </label>
-                    <input
-                      id="strip-font"
-                      type="range"
-                      min="30"
-                      max="70"
-                      step="1"
-                      value={settings.labelFontPercent}
-                      onChange={(event) =>
-                        setSettings((previous) => ({
-                          ...previous,
-                          labelFontPercent: Number(event.target.value)
-                        }))
-                      }
-                      className="min-h-11 w-full accent-doc"
-                    />
-                  </div>
-                </div>
-              )}
-            </section>
+                )}
+              </section>
+            </details>
 
             <div className="rounded-2xl border border-line bg-paper-3 p-4 text-xs leading-relaxed text-ink-soft">
               <p className="font-semibold text-ink">Limits</p>

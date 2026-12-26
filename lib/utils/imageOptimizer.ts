@@ -1,6 +1,6 @@
 import { ImageOptimizationOptions, ProcessedImageItem, SocialPreset } from '../types';
 import { revokeObjectUrl } from './objectUrls';
-import { estimateDataUrlSize, tuneToTarget } from './canvasEncode';
+import { estimateDataUrlSize, strictByteLimit, tuneToTarget } from './canvasEncode';
 
 const EXTENSION_MAP: Record<string, string> = {
   jpeg: 'jpg',
@@ -37,7 +37,8 @@ function renderToCanvas(img: HTMLImageElement, width: number, height: number, pr
 export async function processImageFile(
   file: File,
   options: ImageOptimizationOptions,
-  onProgress?: (progress: number) => void
+  onProgress?: (progress: number) => void,
+  reduceFurther = false
 ): Promise<ProcessedImageItem> {
   const startTime = performance.now();
   const id = Math.random().toString(36).substring(2, 9);
@@ -80,7 +81,7 @@ export async function processImageFile(
 
         if (onProgress) onProgress(75);
 
-        const targetBytes = Math.max(1, options.targetSizeKB) * 1024;
+        const targetBytes = strictByteLimit(options.targetSizeKB);
 
         let mimeType = 'image/jpeg';
         if (options.format === 'webp') mimeType = 'image/webp';
@@ -94,7 +95,7 @@ export async function processImageFile(
         if (options.format === 'png') {
           optimizedDataUrl = renderToCanvas(img, targetWidth, targetHeight, options.preset).toDataURL('image/png', 1);
         } else {
-          const minDimension = 32;
+          const minDimension = reduceFurther ? 1 : 32;
           const shrinkFactor = 0.85;
           let width = targetWidth;
           let height = targetHeight;
@@ -104,6 +105,10 @@ export async function processImageFile(
             const canvas = renderToCanvas(img, width, height, options.preset);
             const result = tuneToTarget(canvas, mimeType, targetBytes);
             bestDataUrl = result.dataUrl;
+            if (!result.overTarget && file.size < targetBytes && estimateDataUrlSize(bestDataUrl) > file.size) {
+              const smaller = tuneToTarget(canvas, mimeType, file.size);
+              if (!smaller.overTarget) bestDataUrl = smaller.dataUrl;
+            }
 
             if (!result.overTarget) {
               optimizedWidth = width;
@@ -111,19 +116,22 @@ export async function processImageFile(
               break;
             }
 
-            if (width <= minDimension || height <= minDimension) {
+            if (Math.max(width, height) <= minDimension) {
               optimizedWidth = width;
               optimizedHeight = height;
               break;
             }
 
-            width = Math.max(minDimension, Math.round(width * shrinkFactor));
-            height = Math.max(minDimension, Math.round(height * shrinkFactor));
+            width = Math.max(1, Math.floor(width * shrinkFactor));
+            height = Math.max(1, Math.floor(height * shrinkFactor));
           }
 
           optimizedDataUrl = bestDataUrl;
         }
 
+        if (!optimizedDataUrl.startsWith('data:' + mimeType + ';base64,')) {
+          throw new Error('Image encoding failed');
+        }
         const optimizedSize = estimateDataUrlSize(optimizedDataUrl);
         const originalSize = file.size;
 

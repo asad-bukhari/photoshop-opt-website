@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, FileImage, ShieldCheck, Trash2 } from 'lucide-react';
 import { useObjectUrl } from '@/lib/hooks/useObjectUrl';
 import { loadImageFile } from '@/lib/utils/loadImage';
@@ -76,44 +76,52 @@ export function IncreaseImageSizeTool() {
   };
 
   const updateTarget = (value: string) => {
+    if (value === target) return;
     setTarget(value);
+    setBusy(false);
     setResult(null);
     setConverted(false);
     setError(null);
   };
 
-  const increase = async () => {
-    if (!file || !image || busy) return;
-    setBusy(true);
-    setError(null);
-    setResult(null);
-    setConverted(false);
-    try {
-      const targetBytes = targetKbToBytes(target);
-      if (targetBytes < file.size) {
-        throw new Error('The original file is already larger than this target. Choose a larger size or use the image compressor.');
+  useEffect(() => {
+    if (!file || !image || !target) return;
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setBusy(true);
+      try {
+        const targetBytes = targetKbToBytes(target);
+        if (targetBytes < file.size) {
+          throw new Error('The original file is already larger than this target. Choose a larger size or use the image compressor.');
+        }
+        let bytes = new Uint8Array(await file.arrayBuffer());
+        const needsConversion = !hasJpegSignature(bytes);
+        if (needsConversion) {
+          const encoded = await convertImageElement(image, 'jpeg', 0.95);
+          bytes = new Uint8Array(await encoded.blob.arrayBuffer());
+        }
+        const enlarged = enlargeJpeg(bytes, targetBytes);
+        const blob = new Blob([enlarged], { type: 'image/jpeg' });
+        if (blob.size !== targetBytes) throw new Error('The exact output size could not be verified.');
+        const verified = await loadImageFile(new File([blob], 'enlarged.jpg', { type: 'image/jpeg' }));
+        if (verified.naturalWidth !== image.naturalWidth || verified.naturalHeight !== image.naturalHeight) {
+          throw new Error('The output image dimensions could not be verified.');
+        }
+        if (!cancelled) {
+          setResult(blob);
+          setConverted(needsConversion);
+        }
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'The file size could not be increased.');
+      } finally {
+        if (!cancelled) setBusy(false);
       }
-      let bytes = new Uint8Array(await file.arrayBuffer());
-      const needsConversion = !hasJpegSignature(bytes);
-      if (needsConversion) {
-        const encoded = await convertImageElement(image, 'jpeg', 0.95);
-        bytes = new Uint8Array(await encoded.blob.arrayBuffer());
-      }
-      const enlarged = enlargeJpeg(bytes, targetBytes);
-      const blob = new Blob([enlarged], { type: 'image/jpeg' });
-      if (blob.size !== targetBytes) throw new Error('The exact output size could not be verified.');
-      const verified = await loadImageFile(new File([blob], 'enlarged.jpg', { type: 'image/jpeg' }));
-      if (verified.naturalWidth !== image.naturalWidth || verified.naturalHeight !== image.naturalHeight) {
-        throw new Error('The output image dimensions could not be verified.');
-      }
-      setResult(blob);
-      setConverted(needsConversion);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'The file size could not be increased.');
-    } finally {
-      setBusy(false);
-    }
-  };
+    }, 300);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [file, image, target]);
 
   const downloadName = file && result
     ? buildFilename(file.name, `${result.size}_bytes`, 'jpg')
@@ -143,8 +151,8 @@ export function IncreaseImageSizeTool() {
                 <Trash2 className="h-4 w-4" /> Remove
               </button>
             </div>
-            <div className="mt-3 flex min-h-[180px] items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-3 p-3">
-              {(resultUrl || sourceUrl) && <img src={resultUrl || sourceUrl || undefined} alt={result ? 'Verified enlarged JPG preview' : 'Original image preview'} className="max-h-[55vh] w-auto max-w-full object-contain" />}
+            <div className="mt-3 flex min-h-24 sm:min-h-[180px] items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-3 p-3">
+              {(resultUrl || sourceUrl) && <img src={resultUrl || sourceUrl || undefined} alt={result ? 'Verified enlarged JPG preview' : 'Original image preview'} className="max-h-28 sm:max-h-[55vh] w-auto max-w-full object-contain" />}
             </div>
             <p className="mt-2 break-all font-mono text-xs text-ink-soft">{file.name}</p>
             <p className="mt-1 text-sm text-ink-soft">{image.naturalWidth} × {image.naturalHeight} px</p>
@@ -153,7 +161,7 @@ export function IncreaseImageSizeTool() {
           <section className="min-w-0 space-y-4 rounded-2xl border border-line bg-paper-2 p-4 sm:p-5 lg:col-span-5">
             <h2 className="font-display text-base font-bold text-ink">Set the new file size</h2>
             <p className="text-sm text-ink-soft">Original size: <strong className="text-ink">{sizeLabel(file.size)}</strong></p>
-            <fieldset disabled={busy} className="space-y-2">
+            <fieldset className="space-y-2">
               <legend className="text-sm font-medium text-ink">Target presets</legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {TARGET_PRESETS.map((value) => (
@@ -167,13 +175,12 @@ export function IncreaseImageSizeTool() {
             <div className="space-y-1">
               <label htmlFor="increase-target-kb" className="block text-sm font-medium text-ink">Target size (KB)</label>
               <input id="increase-target-kb" type="number" inputMode="decimal" min="1" max="10000" step="0.001" value={target}
-                disabled={busy} onChange={(event) => updateTarget(event.target.value)}
+                onChange={(event) => updateTarget(event.target.value)}
                 className="min-h-12 w-full rounded-lg border border-line bg-paper-2 px-3 font-mono text-base text-ink focus:border-doc focus:outline-none focus:ring-2 focus:ring-doc/20" />
               <p className="text-xs text-ink-soft">1 KB = 1,000 bytes. Up to 10,000 KB.</p>
             </div>
-            <button type="button" onClick={increase} disabled={busy} className="min-h-12 w-full rounded-lg bg-doc px-4 text-sm font-semibold text-white hover:bg-doc-bright disabled:opacity-50">
-              {busy ? 'Processing...' : 'Increase to target size'}
-            </button>
+            {busy && <p role="status">Preparing JPG…</p>}
+            {!target && <p role="alert">Enter a target size above the original file size.</p>}
             <div role="status" aria-live="polite">
               {result && <>
                 <div className="rounded-xl border border-doc/30 bg-doc-soft p-3">
@@ -182,7 +189,7 @@ export function IncreaseImageSizeTool() {
                   <p className="mt-1 text-xs leading-relaxed text-ink-soft">{converted ? 'Converted to JPG first, then adjusted its byte size.' : 'JPG image data was not re-encoded.'} Image dimensions are unchanged.</p>
                 </div>
                 <div className="mt-3">
-                  <ResultActions onDownload={() => downloadBlob(result, downloadName)} downloadLabel="Download JPG" />
+                  <ResultActions onDownload={() => downloadBlob(result, downloadName)} downloadLabel={`Download JPG · ${result.size / 1000} KB`} />
                 </div>
               </>}
             </div>
@@ -191,11 +198,14 @@ export function IncreaseImageSizeTool() {
         </div>
       )}
 
-      <aside className="rounded-2xl border border-line bg-paper-2 p-4 text-sm leading-relaxed text-ink-soft">
-        <h2 className="font-display text-base font-semibold text-ink">How this works and its limits</h2>
-        <p className="mt-2">For a supported JPG, standard JPEG comment segments increase the file's byte count without changing its existing image data. Original JPG metadata, including possible location information, is retained. A PNG or WebP is converted to a still JPG first, which may change quality and replaces transparency with white.</p>
-        <p className="mt-2">Adding bytes does not improve visual quality, resolution or photo compliance. Some portals strip metadata or recalculate the image size, so an exact download size does not guarantee acceptance. Choose a larger target if the file is already too big, very close to the target, or cannot be enlarged safely.</p>
-      </aside>
+      <details className="tool-options">
+        <summary>How this works and its limits</summary>
+        <aside className="rounded-2xl border border-line bg-paper-2 p-4 text-sm leading-relaxed text-ink-soft">
+          <h2 className="font-display text-base font-semibold text-ink">How this works and its limits</h2>
+          <p className="mt-2">For a supported JPG, standard JPEG comment segments increase the file's byte count without changing its existing image data. Original JPG metadata, including possible location information, is retained. A PNG or WebP is converted to a still JPG first, which may change quality and replaces transparency with white.</p>
+          <p className="mt-2">Adding bytes does not improve visual quality, resolution or photo compliance. Some portals strip metadata or recalculate the image size, so an exact download size does not guarantee acceptance. Choose a larger target if the file is already too big, very close to the target, or cannot be enlarged safely.</p>
+        </aside>
+      </details>
     </div>
   );
 }

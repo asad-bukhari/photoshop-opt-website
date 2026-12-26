@@ -1,5 +1,7 @@
 'use client';
 
+import { PrimaryAction } from '@/components/tool/ToolWorkspace';
+
 import { useState } from 'react';
 import { CheckCircle2, FileText, Scissors, ShieldCheck, Trash2 } from 'lucide-react';
 import type { PdfSplitResult } from '@/lib/types';
@@ -150,6 +152,7 @@ export function SplitPdfTool() {
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
+                  disabled={isWorking}
                   onClick={() => {
                     setMode('extract');
                     setResults([]);
@@ -165,6 +168,7 @@ export function SplitPdfTool() {
                 </button>
                 <button
                   type="button"
+                  disabled={isWorking}
                   onClick={() => {
                     setMode('chunks');
                     setResults([]);
@@ -187,6 +191,7 @@ export function SplitPdfTool() {
                   </label>
                   <input
                     id="page-ranges"
+                    disabled={isWorking}
                     type="text"
                     value={rangeInput}
                     onChange={(event) => {
@@ -220,6 +225,7 @@ export function SplitPdfTool() {
                   </label>
                   <input
                     id="pages-per-file"
+                    disabled={isWorking}
                     type="number"
                     min="1"
                     max={source.pageCount}
@@ -240,8 +246,10 @@ export function SplitPdfTool() {
                 </div>
               )}
 
-              <button
+              <PrimaryAction
                 type="button"
+                dock={isWorking || (mode === 'extract' ? canExtract : canChunk)}
+                hidden={results.length > 0}
                 onClick={mode === 'extract' ? handleExtract : handleSplit}
                 disabled={isWorking || (mode === 'extract' ? !canExtract : !canChunk)}
                 className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-doc px-4 text-base font-semibold text-white transition-colors hover:bg-doc-bright disabled:cursor-not-allowed disabled:opacity-50"
@@ -257,11 +265,12 @@ export function SplitPdfTool() {
                     {mode === 'extract' ? 'Extract selected pages' : 'Split PDF'}
                   </>
                 )}
-              </button>
+              </PrimaryAction>
+              {results.length > 1 && <a className="block py-3 text-center font-bold text-doc" href="#split-downloads">View downloads</a>}
             </section>
           </div>
 
-          <aside className="space-y-4 lg:col-span-5">
+          <aside id="split-downloads" className="space-y-4 lg:col-span-5">
             <section className="space-y-3 rounded-2xl border border-line bg-paper-2 p-4 sm:p-5">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-doc" />
@@ -282,8 +291,9 @@ export function SplitPdfTool() {
                         </p>
                         <div className="mt-3">
                           <ResultActions
+                          mobileAction={results.length === 1}
                             onDownload={() => downloadBlob(result.blob, result.name)}
-                            downloadLabel="Download"
+                            downloadLabel="Download PDF"
                           />
                         </div>
                       </li>

@@ -2,6 +2,10 @@
 
 Prioritized backlog for Zaibi Tools. Based on `main` at `da3222a` (2026-10-29). Uncommitted work is out of scope.
 
+## Mobile release gate
+
+The compressor now checks strict decimal KB limits. Test on Android Chrome and iPhone Safari with the keyboard open and closed. Give five first-time users a sample photo and ask them to make a file under 20 KB from the homepage, then find and open it. Give no hints. Record completion, time, extra taps and where each user hesitated. Require four unaided successes and verify the actual bytes. Repeat after fixing blockers. Compare existing aggregate download clicks where available. A click alone cannot confirm a saved file.
+
 - **P1** — trust, legal, privacy, or correctness risk. Fix before promoting the claim.
 - **P2** — real bug, performance issue, SEO gap, security hardening, or accessibility gap.
 - **P3** — polish, maintainability, or low-risk improvement.

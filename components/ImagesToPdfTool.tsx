@@ -1,5 +1,7 @@
 'use client';
 
+import { PrimaryAction } from '@/components/tool/ToolWorkspace';
+
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
@@ -198,6 +200,7 @@ export function ImagesToPdfTool() {
   return (
     <div className="space-y-6">
       <FileDropzone
+        compact={items.length > 0}
         onFiles={handleFiles}
         accept={ACCEPTED_TYPES}
         multiple
@@ -275,7 +278,7 @@ export function ImagesToPdfTool() {
                         Page {index + 1} · {formatBytes(item.file.size)}
                       </span>
                     </span>
-                    <span className="flex items-center gap-1">
+                    <span className="flex w-full items-center justify-end gap-1 sm:w-auto">
                       <button
                         type="button"
                         onClick={() => rotateItem(item.id)}
@@ -326,90 +329,97 @@ export function ImagesToPdfTool() {
                 <h2 className="font-display text-base font-bold text-ink">PDF settings</h2>
               </div>
 
-              <div className="space-y-1">
-                <label htmlFor="pdf-page-size" className="text-sm font-medium text-ink">
-                  Page size
-                </label>
-                <select
-                  id="pdf-page-size"
-                  value={options.pageSize}
-                  onChange={(event) => updateOptions({ pageSize: event.target.value as PdfPageSize })}
-                  className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
-                >
-                  {(Object.keys(PAGE_SIZE_LABELS) as PdfPageSize[]).map((size) => (
-                    <option key={size} value={size}>
-                      {PAGE_SIZE_LABELS[size]}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <details className="tool-options">
+                <summary>Page size, margins and quality</summary>
+                <div className="space-y-1">
+                  <label htmlFor="pdf-page-size" className="text-sm font-medium text-ink">
+                    Page size
+                  </label>
+                  <select
+                    disabled={isBuilding}
+                    id="pdf-page-size"
+                    value={options.pageSize}
+                    onChange={(event) => updateOptions({ pageSize: event.target.value as PdfPageSize })}
+                    className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
+                  >
+                    {(Object.keys(PAGE_SIZE_LABELS) as PdfPageSize[]).map((size) => (
+                      <option key={size} value={size}>
+                        {PAGE_SIZE_LABELS[size]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-              <div className="space-y-1">
-                <label htmlFor="pdf-orientation" className="text-sm font-medium text-ink">
-                  Orientation
-                </label>
-                <select
-                  id="pdf-orientation"
-                  value={options.orientation}
-                  disabled={options.pageSize === 'fit'}
-                  onChange={(event) => updateOptions({ orientation: event.target.value as PdfOrientation })}
-                  className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold disabled:opacity-50"
-                >
-                  {(Object.keys(ORIENTATION_LABELS) as PdfOrientation[]).map((orientation) => (
-                    <option key={orientation} value={orientation}>
-                      {ORIENTATION_LABELS[orientation]}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-xs leading-relaxed text-ink-soft">
-                  {options.pageSize === 'fit'
-                    ? 'Fit to image uses each image’s own orientation.'
-                    : 'Auto turns each page to match its image.'}
-                </p>
-              </div>
+                <div className="space-y-1">
+                  <label htmlFor="pdf-orientation" className="text-sm font-medium text-ink">
+                    Orientation
+                  </label>
+                  <select
+                    id="pdf-orientation"
+                    value={options.orientation}
+                    disabled={isBuilding || options.pageSize === 'fit'}
+                    onChange={(event) => updateOptions({ orientation: event.target.value as PdfOrientation })}
+                    className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold disabled:opacity-50"
+                  >
+                    {(Object.keys(ORIENTATION_LABELS) as PdfOrientation[]).map((orientation) => (
+                      <option key={orientation} value={orientation}>
+                        {ORIENTATION_LABELS[orientation]}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs leading-relaxed text-ink-soft">
+                    {options.pageSize === 'fit'
+                      ? 'Fit to image uses each image’s own orientation.'
+                      : 'Auto turns each page to match its image.'}
+                  </p>
+                </div>
 
-              <div className="space-y-1">
-                <label htmlFor="pdf-margin" className="text-sm font-medium text-ink">
-                  Margin
-                </label>
-                <select
-                  id="pdf-margin"
-                  value={options.margin}
-                  onChange={(event) => updateOptions({ margin: event.target.value as PdfMargin })}
-                  className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
-                >
-                  {(Object.keys(MARGIN_LABELS) as PdfMargin[]).map((margin) => (
-                    <option key={margin} value={margin}>
-                      {MARGIN_LABELS[margin]}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                <div className="space-y-1">
+                  <label htmlFor="pdf-margin" className="text-sm font-medium text-ink">
+                    Margin
+                  </label>
+                  <select
+                    disabled={isBuilding}
+                    id="pdf-margin"
+                    value={options.margin}
+                    onChange={(event) => updateOptions({ margin: event.target.value as PdfMargin })}
+                    className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
+                  >
+                    {(Object.keys(MARGIN_LABELS) as PdfMargin[]).map((margin) => (
+                      <option key={margin} value={margin}>
+                        {MARGIN_LABELS[margin]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-              <div className="space-y-1">
-                <label htmlFor="pdf-quality" className="text-sm font-medium text-ink">
-                  Image quality
-                </label>
-                <select
-                  id="pdf-quality"
-                  value={options.quality}
-                  onChange={(event) => updateOptions({ quality: event.target.value as PdfImageQuality })}
-                  className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
-                >
-                  {(Object.keys(QUALITY_LABELS) as PdfImageQuality[]).map((quality) => (
-                    <option key={quality} value={quality}>
-                      {QUALITY_LABELS[quality]}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-xs leading-relaxed text-ink-soft">
-                  Images are re-encoded as JPEG at quality {getJpegQuality(options.quality).toFixed(2)}. Original means
-                  the highest quality re-encode, not the untouched source file.
-                </p>
-              </div>
+                <div className="space-y-1">
+                  <label htmlFor="pdf-quality" className="text-sm font-medium text-ink">
+                    Image quality
+                  </label>
+                  <select
+                    disabled={isBuilding}
+                    id="pdf-quality"
+                    value={options.quality}
+                    onChange={(event) => updateOptions({ quality: event.target.value as PdfImageQuality })}
+                    className="min-h-11 w-full rounded-lg border border-line bg-paper-3 px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-gold"
+                  >
+                    {(Object.keys(QUALITY_LABELS) as PdfImageQuality[]).map((quality) => (
+                      <option key={quality} value={quality}>
+                        {QUALITY_LABELS[quality]}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs leading-relaxed text-ink-soft">
+                    Images are re-encoded as JPEG at quality {getJpegQuality(options.quality).toFixed(2)}. Original means
+                    the highest quality re-encode, not the untouched source file.
+                  </p>
+                </div>
+              </details>
 
-              <button
+              <PrimaryAction
                 type="button"
+                hidden={!!result}
                 onClick={handleBuild}
                 disabled={isBuilding || items.length === 0}
                 className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-doc px-4 text-base font-semibold text-white transition-colors hover:bg-doc-bright disabled:cursor-not-allowed disabled:opacity-50"
@@ -425,7 +435,7 @@ export function ImagesToPdfTool() {
                     Create PDF ({items.length} {items.length === 1 ? 'page' : 'pages'})
                   </>
                 )}
-              </button>
+              </PrimaryAction>
 
               <p role="status" className="sr-only">
                 {isBuilding && progress ? `Adding image ${progress.done} of ${progress.total}` : ''}

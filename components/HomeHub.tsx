@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, ShieldCheck, Image, Signature, Printer, Layers3 } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Image, Signature, Printer, Layers3, FileImage, ImagePlus, MapPin } from 'lucide-react';
 import { FaqList } from './FaqList';
 import { ToolDirectory } from './ToolDirectory';
 import { MeetCreator } from './MeetCreator';
@@ -36,22 +36,25 @@ const STEPS = [
 
 export function HomeHub() {
   const shortcuts = [
-    { id: 'compress-image-to-20kb', label: '20KB image', detail: 'Compress to 20KB', icon: Image, accent: 'bg-photo-soft text-doc' },
-    { id: 'photo-signature-resizer', label: 'Resize photo', detail: 'Photo & signature', icon: Signature, accent: 'bg-print-soft text-print-accent' },
-    { id: 'cnic-photocopy', label: 'Print CNIC', detail: 'Front and back', icon: Printer, accent: 'bg-pdf-soft text-pdf-accent' }
+    { id: 'compress-image-to-20kb', label: 'Reduce to 20 KB', detail: 'Reduce to 20 KB', icon: Image, accent: 'bg-photo-soft text-doc' },
+    { id: 'photo-signature-resizer', label: 'Resize photo', detail: 'Resize photo or signature', icon: Signature, accent: 'bg-print-soft text-print-accent' },
+    { id: 'cnic-photocopy', label: 'Print CNIC', detail: 'Print CNIC front and back', icon: Printer, accent: 'bg-pdf-soft text-pdf-accent' },
+    { id: 'increase-image-size', label: 'Increase KB', detail: 'Increase KB for a small photo', icon: ImagePlus, accent: 'bg-photo-soft text-doc' },
+    { id: 'jpg-to-pdf', label: 'Make a PDF', detail: 'Make a PDF from photos', icon: FileImage, accent: 'bg-pdf-soft text-pdf-accent' },
+    { id: 'gps-photo-stamp', label: 'Add GPS stamp', detail: 'Add GPS stamp to a photo', icon: MapPin, accent: 'bg-print-soft text-print-accent' }
   ];
 
   return (
     <div className="space-y-6 sm:space-y-10">
       <section aria-labelledby="home-title" className="relative isolate overflow-hidden rounded-[1.6rem] brand-hero text-white sm:rounded-[2rem]">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 brand-grid opacity-60" />
-        <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-10 lg:p-10">
+        <div className="grid gap-6 p-4 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-10 lg:p-10">
           <div>
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-ice">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/12"><Layers3 aria-hidden className="h-4 w-4" /></span>
               Your browser workspace
             </p>
-            <h1 id="home-title" className="mt-4 max-w-3xl font-display text-[2rem] font-bold leading-[1.08] tracking-[-0.045em] sm:text-5xl lg:text-[3.4rem]">
+            <h1 id="home-title" className="mt-2 max-w-3xl font-display text-[1.65rem] font-bold leading-[1.08] tracking-[-0.045em] sm:text-5xl lg:text-[3.4rem]">
               Images, PDFs &amp; documents. <span className="text-brand-ice">Made simple.</span>
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-brand-ice sm:text-base">
@@ -64,15 +67,15 @@ export function HomeHub() {
           </div>
           <div className="hidden rounded-2xl border border-white/20 bg-white/10 p-5 lg:block">
             <p className="text-xs font-bold uppercase tracking-widest text-brand-ice">Start with a popular task</p>
-            <div className="mt-3 grid gap-2.5">
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
               {shortcuts.map((shortcut) => {
                 const tool = getToolById(shortcut.id);
                 if (!tool) return null;
                 const Icon = shortcut.icon;
-                return <Link key={tool.id} href={toolHref(tool)} className="flex min-h-16 items-center gap-3 rounded-xl bg-paper-2 px-3 py-2.5 text-ink transition-colors hover:bg-paper">
+                return <Link key={tool.id} href={toolHref(tool)} className="flex min-h-16 items-center gap-2 rounded-xl bg-paper-2 px-3 py-2.5 text-ink transition-colors hover:bg-paper">
                   <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${shortcut.accent}`}><Icon aria-hidden className="h-5 w-5" /></span>
-                  <span className="min-w-0 flex-1"><span className="block font-bold">{shortcut.label}</span><span className="mt-0.5 block text-xs text-ink-soft">{shortcut.detail}</span></span>
-                  <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-doc" />
+                  <span className="min-w-0 flex-1"><span className="block font-bold">{shortcut.label}</span><span className="sr-only">{shortcut.detail}</span></span>
+                  <ArrowRight aria-hidden className="hidden h-4 w-4 shrink-0 text-doc xl:block" />
                 </Link>;
               })}
             </div>
@@ -81,7 +84,7 @@ export function HomeHub() {
       </section>
 
       <section aria-label="Popular tools" className="space-y-2 lg:hidden">
-        <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">Quick start</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">What do you need to do?</p>
         <div className="grid grid-cols-3 gap-2">
           {shortcuts.map((shortcut) => {
             const tool = getToolById(shortcut.id);
@@ -97,46 +100,52 @@ export function HomeHub() {
 
       <ToolDirectory />
 
-      <section aria-labelledby="tasks-title" className="space-y-4">
-        <h2 id="tasks-title" className="font-display text-2xl font-bold tracking-tight text-ink">
-          Popular tasks
-        </h2>
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {POPULAR_TASKS.map((task) => (
-            <li key={`${task.href}-${task.label}`}>
-              <Link
-                href={task.href}
-                className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-paper-2 px-4 py-3 text-sm font-medium text-ink transition-colors hover:border-doc/40 hover:text-doc"
-              >
-                {task.label}
-                <ArrowRight className="h-4 w-4 flex-shrink-0 text-doc" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <details className="tool-options">
+        <summary>More popular tasks</summary>
+        <section aria-labelledby="tasks-title" className="space-y-4">
+          <h2 id="tasks-title" className="font-display text-2xl font-bold tracking-tight text-ink">
+            Popular tasks
+          </h2>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {POPULAR_TASKS.map((task) => (
+              <li key={`${task.href}-${task.label}`}>
+                <Link
+                  href={task.href}
+                  className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-paper-2 px-4 py-3 text-sm font-medium text-ink transition-colors hover:border-doc/40 hover:text-doc"
+                >
+                  {task.label}
+                  <ArrowRight className="h-4 w-4 flex-shrink-0 text-doc" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section aria-labelledby="how-title" className="space-y-4">
-        <h2 id="how-title" className="font-display text-2xl font-bold tracking-tight text-ink">
-          How it works
-        </h2>
-        <p className="max-w-3xl text-sm leading-relaxed text-ink-soft">
-          Zaibi Tools has free browser tools for image compression, exact-size photo and signature resizing,
-          image conversion, cropping and rotation, image-to-PDF, PDF merge/split, document scanning, PDF-to-JPG,
-          CNIC and passport photo sheets, FPSC photo preparation, exact-KB image enlargement and signature cleanup. Your files stay on your device.
-        </p>
-        <ol className="grid gap-3 sm:grid-cols-3">
-          {STEPS.map((step, index) => (
-            <li key={step} className="rounded-xl border border-line bg-paper-2 p-4">
-              <span className="font-mono text-xs font-bold uppercase tracking-widest text-gold">
-                Step {index + 1}
-              </span>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{step}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      </details>
+      <details className="tool-options">
+        <summary>How to use Zaibi Tools</summary>
+        <section aria-labelledby="how-title" className="space-y-4">
+          <h2 id="how-title" className="font-display text-2xl font-bold tracking-tight text-ink">
+            How it works
+          </h2>
+          <p className="max-w-3xl text-sm leading-relaxed text-ink-soft">
+            Zaibi Tools has free browser tools for image compression, exact-size photo and signature resizing,
+            image conversion, cropping and rotation, image-to-PDF, PDF merge/split, document scanning, PDF-to-JPG,
+            CNIC and passport photo sheets, FPSC photo preparation, exact-KB image enlargement, GPS stamps and signature cleanup. Your files stay on your device.
+          </p>
+          <ol className="grid gap-3 sm:grid-cols-3">
+            {STEPS.map((step, index) => (
+              <li key={step} className="rounded-xl border border-line bg-paper-2 p-4">
+                <span className="font-mono text-xs font-bold uppercase tracking-widest text-gold">
+                  Step {index + 1}
+                </span>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{step}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
+      </details>
       <section aria-labelledby="privacy-title" className="rounded-xl border border-doc/20 bg-doc-soft p-5 sm:p-6">
         <h2 id="privacy-title" className="font-display text-xl font-bold text-ink">
           Your files stay in your browser
@@ -147,13 +156,16 @@ export function HomeHub() {
         </p>
       </section>
 
-      <section aria-labelledby="faq-title" className="space-y-4">
-        <h2 id="faq-title" className="font-display text-2xl font-bold tracking-tight text-ink">
-          Frequently asked questions
-        </h2>
-        <FaqList items={FAQ_ITEMS} />
-      </section>
+      <details className="tool-options">
+        <summary>Frequently asked questions</summary>
+        <section aria-labelledby="faq-title" className="space-y-4">
+          <h2 id="faq-title" className="font-display text-2xl font-bold tracking-tight text-ink">
+            Frequently asked questions
+          </h2>
+          <FaqList items={FAQ_ITEMS} />
+        </section>
 
+      </details>
       <MeetCreator />
     </div>
   );

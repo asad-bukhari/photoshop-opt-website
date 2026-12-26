@@ -1,5 +1,7 @@
 'use client';
 
+import { PrimaryAction } from '@/components/tool/ToolWorkspace';
+
 import { useEffect, useState } from 'react';
 import { useObjectUrl } from '@/lib/hooks/useObjectUrl';
 import {
@@ -81,6 +83,7 @@ export function CnicOptTool() {
 
     async function updatePreview() {
       setIsGenerating(true);
+      setPreviewDataUrl(null);
       try {
         const result = await generateCnicPrintCanvas(frontFile, backFile, options);
         if (isMounted) {
@@ -243,7 +246,7 @@ export function CnicOptTool() {
     <div className="space-y-4 sm:space-y-7">
       <header className="space-y-2.5 border-l-4 border-doc pl-3 sm:space-y-3 sm:pl-5">
         <p className="font-mono text-xs uppercase tracking-widest text-doc">CNIC photocopy</p>
-        <h1 className="max-w-3xl font-display text-[1.75rem] font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+        <h1 className="max-w-3xl font-display text-2xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
           Print CNIC front and back on one A4 page
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed sm:text-base text-ink-soft">
@@ -528,7 +531,7 @@ export function CnicOptTool() {
               </span>
             </div>
 
-            <div className="relative mt-3 flex min-h-[240px] max-h-[60vh] w-full items-center justify-center overflow-hidden rounded-lg border border-line bg-white p-2">
+            <div className="relative mt-3 flex min-h-36 sm:min-h-[240px] max-h-[30svh] sm:max-h-[60vh] w-full items-center justify-center overflow-hidden rounded-lg border border-line bg-white p-2">
               {isGenerating && (
                 <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-paper-2/90 text-doc backdrop-blur-sm">
                   <RefreshCw className="h-8 w-8 animate-spin" />
@@ -540,7 +543,7 @@ export function CnicOptTool() {
                 <img
                   src={previewDataUrl}
                   alt={`Preview of the ${paperLabel} sheet with the front and back of the ID card`}
-                  className="max-h-[55vh] w-auto max-w-full object-contain"
+                  className="max-h-[30svh] sm:max-h-[55vh] w-auto max-w-full object-contain"
                 />
               ) : (
                 <p className="text-sm text-ink-soft">The print sheet will appear here.</p>
@@ -561,27 +564,28 @@ export function CnicOptTool() {
               <button
                 type="button"
                 onClick={handlePrintDocument}
-                disabled={!hasAnyImage || isGenerating}
+                disabled={!previewDataUrl || !hasAnyImage || isGenerating}
                 className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-doc px-4 text-base font-semibold text-white transition-colors hover:bg-doc-bright disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Printer className="h-4 w-4" />
                 Print
               </button>
 
-              <button
+              <PrimaryAction
                 type="button"
+                dock={hasAnyImage && !!previewDataUrl}
                 onClick={handleDownloadPdf}
-                disabled={!hasAnyImage || isGenerating}
-                className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-gold px-4 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={!previewDataUrl || !hasAnyImage || isGenerating}
+                className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-doc px-4 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <FileDown className="h-4 w-4" />
                 Download PDF
-              </button>
+              </PrimaryAction>
 
               <button
                 type="button"
                 onClick={handleDownloadSheet}
-                disabled={!hasAnyImage || isGenerating}
+                disabled={!previewDataUrl || !hasAnyImage || isGenerating}
                 className="col-span-2 flex min-h-12 items-center justify-center gap-2 rounded-lg border border-line bg-paper-2 px-4 text-base font-semibold text-ink transition-colors hover:bg-paper-3 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Download className="h-4 w-4 text-doc" />
