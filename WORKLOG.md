@@ -4,6 +4,18 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-26 — Mobile release #41 production verification
+
+Status: DEPLOYED. Verification branch `docs/mobile-release-41`.
+
+Plan: merge the approved and tested head, check Workers Builds, verify production downloads and document the result.
+
+- [PR #41](https://github.com/asad-bukhari/photoshop-opt-website/pull/41) merged 8c0ec4e into main at c6d9883ea400caad9ffbc5dc8af6f322cccf9353. GitHub reported no checks. The merge tree matched the tested branch.
+- No automatic publish was observed before fallback. With owner authorization to deploy, ran npm run deploy from the tested WSL source. Wrangler confirmed optipack-portal version 88f71f67-5ce1-4395-9fc5-2e98a4b92b83 at 100% traffic. Workers Builds configuration remains unverified (I-08).
+- Production HTTP checks passed on home, About, 15 tools, three KB pages, privacy, terms, health, sitemap, PDF worker and two redirects. Verified analytics markup, portrait hash and both rendered portraits. Live 375 px demo downloaded 19,767 bytes after one tap. CNIC PDF and PNG worked.
+- Live Edge download checks passed for all 54 combinations of 18 pages and 320, 375 and 1280 px after retries. PDF to JPG timed out waiting for the action at 375 px, then passed on a fresh file at all widths. CNIC and Merge PDF returned HTTP 503 once each at 1280 px. Fresh navigation and actual downloads passed on retry. Repeated HTTP sweeps then returned intermittent 500 and 503 responses on multiple pages including home and the workers.dev fallback. Health stayed green. Worker tail confirmed CPU time limit errors and attempts to settle promises from ended requests. Production verification FAILED for reliability. No change made to hosting settings.
+- Physical devices, exhaustive manual checklist and participant study NOT RUN. No devices or participants available. Local dev, typecheck, tests and preview NOT RUN again for this documentation-only branch. See prior entry for tested source. Production build passed.
+
 ## 2026-12-26 — Simple mobile workflows
 
 Status: TESTED locally on feature/simple-mobile. Owner approved all five phases and one-tap downloads.
