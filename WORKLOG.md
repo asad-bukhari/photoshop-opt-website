@@ -4,6 +4,18 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-26 — Verify static page release
+
+Status: DEPLOYED. Documentation branch docs/verify-static-43.
+
+Plan: verify the merged source, asset delivery, routes and downloads in production, and document any remaining risk.
+
+- [PR #43](https://github.com/asad-bukhari/photoshop-opt-website/pull/43) merged at bd11773 with the same tree as a56e097. The previous Worker remained active after merge, so the authorized npm run deploy fallback published version 5e0687d4-bef0-459f-8745-5a94dd84e54a to optipack-portal. Wrangler showed 100% traffic. Automatic publishing remains unverified.
+- The original local preview restarted during the deployment build and hit a local SQLite lock after passing its tests. An isolated Wrangler preview on 8811 passed all 26 requests. No production storage changes.
+- The first production probe required ETags even though Cloudflare omitted them on all 22 HTML pages. Verified asset cache headers and absence of X-Powered-By instead. Seven 26-request rounds on zaibitools.com and one on workers.dev passed, including policies, analytics markup, canonical tags, redirects, health and sitemap. PDF worker MIME and portrait hash passed separately. No CPU or cross-request errors appeared during the sampled Worker tail.
+- Parallel Edge attempts had navigation resets, QUIC protocol errors and timeouts. Sequential Edge with QUIC disabled in the test browser passed 54 real downloads. Default Edge navigated from home to the compressor at 320, 375 and 1280 px with zero RSC requests. Sequential default Edge reruns passed 54 downloads with signature checks across all 18 pages at the three widths. The 20 KB demo saved 19,767 bytes on one tap and reset correctly.
+- Physical devices, full manual checklist and other networks NOT RUN because unavailable. Long-term reliability is unverified. Track transport errors separately. Typecheck, unit tests, dev and build NOT RUN again on this docs-only branch. See previous entry for application checks.
+
 ## 2026-12-26 — Static delivery for public pages
 
 Status: TESTED on fix/static-tool-pages. Owner approved implementation and deployment.

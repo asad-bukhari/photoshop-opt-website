@@ -2,7 +2,7 @@
 
 ## Public page delivery
 
-Preview and deploy package prerendered pages using scripts/static-pages.mjs. Keep document navigation on native anchors. Monitor HTTP status and static asset delivery across public pages after each release. Health alone missed intermittent Worker CPU failures on PR #41.
+Preview and deploy package prerendered pages using scripts/static-pages.mjs. Keep document navigation on native anchors. Monitor HTTP status and static asset delivery across public pages after each release. Health alone missed intermittent Worker CPU failures on PR #41. After #43 the repeated route checks passed. Recheck occasional browser connection resets and QUIC errors from another network before considering any transport changes.
 
 Prioritized backlog for Zaibi Tools. Based on `main` at `da3222a` (2026-10-29). Uncommitted work is out of scope.
 
