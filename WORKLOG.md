@@ -4,6 +4,18 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-26 — GPS Photo Stamp production release
+
+Plan: merge approved PR #39 at 2251970, verify the merged tree, check automatic deployment and use the authorized manual fallback if needed. Check Worker version, production routes, logo position and JPG downloads. Preserve existing settings.
+
+Status: DEPLOYED. Evidence branch docs/gps-deploy-verification.
+
+- [PR #39](https://github.com/asad-bukhari/photoshop-opt-website/pull/39) merged at bd53ce77f42ecdd5c8263587296cc39f74122c72. Identical tree to approved 2251970. No GitHub build check appeared and previous Worker remained active. Automatic deployment unverified.
+- Clean merge archive in WSL passed offline npm ci, typecheck and 96 tests. npm run deploy built and deployed optipack-portal manually. Wrangler confirmed 100% on 7170ea1f-760d-4e3c-a691-5d7dda15eed2 at 11:13:43 UTC.
+- Production PASS for home, About, all 15 tools, KB pages, privacy, terms, healthy API, sitemap, JS worker and portrait. Legacy redirects 301. Homepage links to the tool. Conota blob matches 9dba3fe5c00bbda4b0f4bcdbe134f453d708143d.
+- Direct Edge checks PASS at 320/375/1280 px. Verified 15 px top/right margins and decoded custom logo placement in downloaded JPGs. Chrome direct navigation failed with ERR_QUIC_PROTOCOL_ERROR and ERR_CONNECTION_RESET here. Playwright request forwarding passed at 320/375 but timed out at 1280. Cause unknown.
+- Dev and preview NOT RUN again on identical tested tree. Physical device checklist NOT RUN. No settings edits.
+
 ## 2026-12-26 — GPS stamp logo positioning
 
 Status: TESTED on feature/gps-photo-stamp (PR #39).
