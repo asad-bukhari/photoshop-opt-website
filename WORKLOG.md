@@ -48,6 +48,9 @@ Tests run:
 Not tested:
 - Manual end-to-end checklist, physical device memory, unrelated tool exports and print — NOT RUN. Browser coverage above was automated with synthetic images. Real Google OAuth and Paddle transactions — NOT RUN per owner deferral. Local fixtures exercised access without provider credentials. Production verification — NOT RUN by request.
 
+Commit/PR:
+- Staged git diff --cached --check passed. Implementation d63060a, [draft PR #48](https://github.com/asad-bukhari/photoshop-opt-website/pull/48) targets Phase 3.
+
 ## 2026-12-27 — Phase 3 Bulk PDF Generator
 
 Status: TESTED locally. Owner approved CSV and fflate, with XLSX deferred.
