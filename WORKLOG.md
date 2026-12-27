@@ -4,6 +4,44 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-27 — Phase 6 account and billing privacy review
+
+Status: TESTED locally. Internal review complete. Disclosure and provider decisions remain open. Public copy unchanged.
+Branch: `feature/pro-phase-6` from `fix/preserve-pro-revocations` at `7a433ee` (draft PR #50).
+
+Goal:
+- Resolve the evidence gap behind the open account disclosure item in IMPROVE.md. The privacy page says names are not collected. Optional accounts store profile data, and lib/billing/paddle.ts sends an email when creating a sandbox customer. Prepare an owner review of what the app stores and shares. Preserve anonymous free tools and on-device file processing.
+
+Plan after approval:
+1. Trace account, session, billing and entitlement fields through migrations/0001–0004, lib/auth/server.ts, lib/billing, app/api/auth, app/api/billing and app/api/pro/access. Record each source, purpose, destination, storage location, expiry and deletion behavior. Distinguish observed behavior from configuration-dependent or unknown behavior.
+2. Inspect app/layout.tsx, account and workspace pages, callback redirects, cache headers and logs. Use synthetic local D1 accounts and stubbed network requests to check whether profile fields, session data, billing identifiers, filenames or document contents reach public HTML, analytics requests, URLs or logs. Record only redacted findings. Document what stubs cannot verify.
+3. Compare findings with app/privacy/page.tsx, app/terms/page.tsx, lib/data/initialData.ts and account copy. Prepare an internal docs/account-data-review.md with file references, discrepancies, draft wording and questions on retention, deletion, analytics, billing disclosures and support. Keep public copy unchanged until separately approved.
+4. Add focused regression tests under lib/auth or lib/billing for confirmed gaps where feasible. Document reproducible issues and proposed fixes in IMPROVE.md and results in WORKLOG.md. Update README.md and CLAUDE.md only if verification instructions change. Seek approval before runtime changes, new services, legal text or product policy decisions.
+
+Risks and checks:
+- Avoid confusing local processing of tool files with storage of account data. A synthetic test cannot establish provider retention or real OAuth and checkout behavior. Keep real Google OAuth and Paddle testing deferred. No live payments, secrets, production data, configuration changes, merge or deployment.
+- Verify documentation against source, run git diff --check on intended files and compare the branch with PR #50. For tests or code changes run npm run typecheck, npm run lint, npm run test and npm run build in Ubuntu-22.04. Run local dev and Worker preview for route checks with synthetic fixtures. Verify anonymous access, private no-store responses, both Pro gates, revoked access after replay, public assets, 375/1280 px layouts and network and log checks. Explicitly list unverified items.
+
+What changed:
+- Added [the internal review](docs/account-data-review.md), including the D1 inventory, lifecycle, recipients, local evidence, unverified provider behavior, owner decisions and draft language. Recorded follow-ups in IMPROVE.md. No changes to public wording, routes, runtime behavior, dependencies, provider settings or deployment. git diff --exit-code against the billing fix for app, components, lib/data and public returned 0.
+- Extended lib/billing/billing.test.ts to check the exact mocked checkout and portal paths and JSON bodies plus the normalized fields retained from a synthetic event with unrelated personal data. No real provider traffic. Existing verification commands remain unchanged.
+
+Findings:
+- Account profile and billing records need disclosure separately from on-device file processing. Privacy omits optional name collection, sessions and billing email sharing. About counts Pro tools in its no-account claim. Terms omits subscriptions. Retention, deletion, provider token handling, support, callback logging and analytics scope need owner decisions. See the internal review for source references and limits.
+
+Checks:
+- Ubuntu-22.04 offline lockfile dry run, npm run typecheck, npm run lint, npm run test -- lib/billing/billing.test.ts (12 passed), npm run test -- --maxWorkers=2 (135 passed in 20 files), npm run build — PASS.
+- npm run dev (3179) — 24 public pages returned 200 both anonymously and with a synthetic account. No tested session, profile or billing markers and no Set-Cookie on authenticated public HTML. Healthy API, sitemap 200, PDF worker 200 application/javascript, both legacy redirects 301, private workspace/account redirects 307, empty access 401 and unsupported auth GETs 404.
+- Synthetic D1 on dev — first concurrent harness encountered SQLITE_BUSY during sign-out/cleanup. Reran separately after the other fixtures exited. Confirmed no previous matching account remained. Signed billing lifecycle, denial after replay and renewal, origin rejection, logout, session replay and dependent row cleanup passed. The callback error simulation returned 302 to a generic sign-in error with no-store. Its incoming synthetic state marker appeared in the development log. No tested identity, session or secret marker matched the scanned log.
+- Automated Edge on dev — 27 routes at 375 and 1280 px, logged-in account at both widths, both editors also at 320 px. Synthetic image and PDF batches, cancellation and downloads completed. Both analytics script hosts requested. Stubbed external responses. No observed upload, external cookie, private-path referrer, selected markers in URLs/bodies/referrers or console, ads or browser errors. This cannot establish actual analytics payloads.
+
+- npm run preview (8819) — PASS. Repeated signed and anonymous route checks, D1 lifecycle, logout and dependent-row cleanup, privacy probes and automated Edge checks above. Both workspaces denied revoked access after duplicate payment and renewal. No selected request or console markers or uploads observed. A generic 302 callback error returned no-store. The state marker was absent in local Worker logs (two dev matches, zero preview). Matched all 24 packaged pages to sitemap, fetched 32 static references, verified PDF worker 200 text/javascript and repeated guide/header checks three times.
+- Scans found none of the checked secret identifiers or synthetic markers in public JS/HTML. No tested secret, profile or document markers or server error patterns in dev, build and preview scans apart from the separately checked dev callback marker. Stopped servers and removed temporary synthetic configuration. All 27 local links checked in the review resolved.
+- Full git diff --check — FAIL only on generated .open-next/server-functions/default/handler.mjs whitespace. Excluded generated files and the existing bundle.
+
+Not tested:
+- Real Google OAuth, Paddle sandbox and live payments — NOT RUN by owner request. Production logs, provider retention, actual analytics scripts, physical devices, print and full manual checklist — NOT RUN. Local simulated errors cannot verify successful provider callbacks or production logging. No merge or deployment.
+
 ## 2026-12-27 — Preserve explicit Pro revocations during billing updates
 
 Status: TESTED locally. Phase 5 revocation blocker resolved on this branch. No merge or deployment.

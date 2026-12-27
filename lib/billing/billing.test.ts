@@ -206,8 +206,26 @@ it('rejects live checkout hosts, live keys, and missing configuration', () => {
   expect(sandbox({ ...env, PADDLE_SANDBOX_API_KEY: 'pdl_live_1' })).toBeNull();
 });
 
+it('discards unrelated personal fields when normalizing a billing event', async () => {
+  const event = parseEvent({
+    event_id: 'evt_private', occurred_at: date(2), event_type: 'transaction.completed',
+    data: {
+      id: 'txn_a', subscription_id: 'sub_a', customer_id: 'ctm_a', status: 'completed',
+      billing_period: { starts_at: date(1), ends_at: date(31) },
+      items: [{ price: { id: 'pri_month' }, quantity: 1 }],
+      customer: { email: user.email, name: 'Synthetic' }, address: { city: 'Example' },
+      custom_data: { filename: 'sample.pdf' }
+    }
+  }, prices);
+  expect(event).toEqual({
+    id: 'evt_private', occurred: 2 * 86400000, subscription: 'sub_a', customer: 'ctm_a',
+    transaction: 'txn_a', priceId: 'pri_month', kind: 'payment', status: 'completed',
+    start: 86400000, end: 31 * 86400000
+  });
+});
+
 it('uses only sandbox APIs, reuses a pending transaction and grants no access from checkout', async () => {
-  const mock = vi.fn(async (url: string) => {
+  const mock = vi.fn(async (url: string, init: RequestInit) => {
     expect(url.startsWith('https://sandbox-api.paddle.com/')).toBe(true);
     const data = url.includes('prices/') ? { status: 'active', unit_price: { amount: '799', currency_code: 'USD' }, billing_cycle: { interval: 'month', frequency: 1 } }
       : url.endsWith('portal-sessions') ? { urls: { general: { overview: 'https://sandbox-customer-portal.paddle.com/test' } } }
@@ -222,4 +240,14 @@ it('uses only sandbox APIs, reuses a pending transaction and grants no access fr
   expect(mock.mock.calls.filter(([path]) => path.endsWith('transactions'))).toHaveLength(1);
   expect(allowed(2)).toBe(false);
   expect(await billingLink(env, user, 'portal')).toBe('https://sandbox-customer-portal.paddle.com/test');
+  expect(mock.mock.calls.map(([path, init]) => [
+    path.replace('https://sandbox-api.paddle.com/', ''),
+    init.body ? JSON.parse(String(init.body)) : null
+  ])).toEqual([
+    ['prices/pri_month', null],
+    ['customers', { email: user.email }],
+    ['transactions', { customer_id: 'ctm_a', items: [{ price_id: 'pri_month', quantity: 1 }], collection_mode: 'automatic' }],
+    ['prices/pri_month', null],
+    ['customers/ctm_a/portal-sessions', {}]
+  ]);
 });

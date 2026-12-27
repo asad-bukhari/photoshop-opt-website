@@ -28,6 +28,10 @@ The compressor now checks strict decimal KB limits. Test on Android Chrome and i
 
 ## P1 — fix before promoting claims
 
+- [ ] **Review the [Phase 6 account data inventory](docs/account-data-review.md) before provider activation.** Approve changes for Privacy, About, Terms and checkout, plus a verified support channel. Define retention, account deletion, subscription cancellation and backup handling. Confirm which provider tokens need storage and how they are protected.
+- [ ] **Check callback logging at ingress.** A synthetic OAuth error request exposed its query marker in the local dev log even though the browser received a generic redirect. Verify production redaction, access and retention before real sign-in. Use disposable markers only.
+- [ ] **Decide analytics coverage on account and editor pages.** Both scripts were requested on private routes. Determine whether to exclude them or review their actual payloads in an approved isolated environment. Stubbed script requests do not establish vendor behavior.
+
 - [x] **Preserve explicit Pro revocations during billing reconciliation.** Fixed and verified locally on 2026-12-27. Signed synthetic replay, cancellation, stale events, reactivation and renewal preserved revokedAt and denied both editors on dev and Worker preview. The former expected failure is a normal regression. This change cannot recover a timestamp lost before the fix.
 
 - [ ] **Validate Paddle sandbox end to end before release.** Confirm hosted checkout and customer portal URL formats, both USD intervals, renewals, failed payments and cancellations with a real sandbox account and signed deliveries. Review billing disclosures, customer email sharing, retention, refunds, disputes, price changes, abandoned checkouts and customer recovery with the owner before any live integration. The sandbox implementation has no production payment mode.
