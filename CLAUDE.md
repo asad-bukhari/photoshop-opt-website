@@ -1,5 +1,11 @@
 # CLAUDE.md
 
+## Public release boundary
+
+Always run scripts/static-pages.mjs after OpenNext builds and before preview or upload. The public Worker needs no compiled environment values. Verify the generated environment module exports only empty objects and scan the final dry-run package without logging credentials.
+
+The default Worker is public-only. Do not bind a database or enable accounts, checkout or webhooks in production. Pro pages are previews without editor links or offers. The local D1 binding is scoped to the local Wrangler environment. Use NEXT_DEV_WRANGLER_ENV=local for local account development. Never deploy that environment. See README.md for local setup.
+
 ## Billing revocations
 
 An explicit entitlement.revokedAt belongs to the user, subscription and plan. Preserve that timestamp during all webhook reconciliation, including inactive periods, retries and renewals. Only update the corresponding paid dates when a valid period returns. Clearing a revocation still requires an active paid period for access. Keep duplicate delivery and lifecycle regression coverage in lib/billing/billing.test.ts.

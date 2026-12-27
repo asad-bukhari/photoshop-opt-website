@@ -14,13 +14,13 @@ export default function BulkPdfPage() {
       <ToolPage toolId={tool.id}>
         <section className="grid items-center gap-6 rounded-2xl border border-line bg-paper-2 p-5 shadow-sm sm:grid-cols-2 sm:p-8">
           <div className="space-y-4">
-            <p className="font-mono text-xs font-bold uppercase tracking-widest text-gold">Pro workspace</p>
+            <p className="font-mono text-xs font-bold uppercase tracking-widest text-gold">Pro currently unavailable</p>
             <h2 className="font-display text-2xl font-bold">One template, one PDF per row</h2>
             <p className="text-ink-soft">Match CSV columns to text fields or tap a page to place text. Preview your records, then save a ZIP or a combined PDF.</p>
-            <a className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-doc px-5 py-3 font-bold text-white hover:bg-doc-bright" href="/account/bulk-pdf-generator">
-              Open workspace <ArrowRight size={18} />
+            <p className="text-sm text-ink-soft">This is a feature preview. Sign-in and checkout are disabled.</p>
+            <a className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-doc px-5 py-3 font-bold text-white hover:bg-doc-bright" href="/merge-pdf">
+              Merge existing PDFs for free <ArrowRight size={18} />
             </a>
-            <p className="text-sm text-ink-soft">Sign-in and Pro access required. Billing is currently sandbox only.</p>
           </div>
           <div className="rounded-xl border border-rule bg-paper p-4">
             <h3 className="flex items-center gap-2 font-semibold"><Files className="text-doc" size={19} /> Example certificate batch</h3>

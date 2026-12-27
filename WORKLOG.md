@@ -4,6 +4,29 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-27 — Public release with accounts and payments disabled
+
+Status: TESTED locally. Owner approved factual disclosures and deployment of the public update only. Phase 7 skipped.
+Branch: `feature/public-release` from Phase 6 at `7149766`. Release together against main to avoid intermediate deployments.
+
+Plan:
+- Keep all 15 free tools and both public guides. Mark Pro unavailable in navigation, metadata and guides. Update About, FAQ, Privacy and Terms to describe current availability. Provide free alternatives. No signup, checkout, billing or real provider use.
+- Isolate local D1 in wrangler.jsonc, keep the existing production Worker asset binding and fail closed on private routes in the public release. Check auth, billing and access handlers and cover disabled paths with tests. No Phase 7 analytics changes.
+- Verify typecheck, lint, tests, build, dev, Worker preview and bundle size. Exercise all public routes, private endpoints, redirects, static assets, mobile/desktop and anonymous downloads with synthetic files. Verify no credentials or generated changes staged. Merge only a tested release, monitor Workers Builds, use authorized fallback if necessary and verify live. Preserve both stashes and release bundle.
+- Risks include accidental enabling of account flows, local D1 config reaching production, stale static documents, Worker size, and unintended changes to free features. Record actual results, including any failed checks.
+
+Changes and checks:
+- Isolated D1 in the local Wrangler environment and restricted authentication configuration to localhost. Added disabled auth and billing endpoint coverage. The default Worker has no DB binding. Both Pro guides are marked unavailable with free alternatives, no checkout links and WebPage metadata without a software offer. Updated About, Privacy, Terms, footer, FAQ, sitemap, README.md, CLAUDE.md and IMPROVE.md. Free engines unchanged.
+- Before deployment, the existing Worker had only ASSETS. The available token could read Worker settings but D1 discovery returned 401. The public release requires no D1 provisioning. No real Google or Paddle operations, account configuration, paid subscriptions or customer data were requested for this release. The live root and health returned 200 and /bulk-image-processor returned 404.
+- Ubuntu-22.04 offline lockfile dry run, npm run typecheck, npm run lint, npm run test -- --maxWorkers=2 (136 tests in 21 files), focused billing tests (12) and npm run build — PASS.
+- npm run dev on 3179 — PASS. All 24 public pages returned 200. Both guides, FAQ/footer and approved disclosure updates checked. Sign-in displayed the unavailable notice. Account, sign-out and both workspaces redirected to sign-in. Access 401, six disabled auth and billing POSTs 503 with no-store, no cookies or redirects. Healthy API, sitemap and PDF worker 200 application/javascript, legacy redirects 301. No unexpected server errors.
+- Automated Edge on dev — PASS. 27 routes at both 375 and 1280 px, dark OS preference, no horizontal overflow, no account or checkout links, two anonymous image results and no observed browser errors, uploads or ads. External scripts stubbed.
+- First Worker preview — all free tools exported synthetic samples. Reopened JPG/PNG/WebP and 14 other exports using Sharp and pdf-lib. The initial file scan hit a directory with a file extension. Corrected scanning to read files only. Found local deployment credentials in the generated server environment module, absent from public assets. Stopped before upload. The current token differs from the historical tracked module. Owner approved removing only that module from the index and ignoring it. Historical revocation remains unverified.
+- Updated scripts/static-pages.mjs to clear compiled environment values before preview and deployment. Repeated typecheck, lint, all 136 tests, build and npm run preview — PASS. Generated module contains three empty exports. No configured Cloudflare credential matches across 1,538 generated files or three dry-run outputs. No client secret markers. Compressed Worker 2,175.13 KiB.
+- Final preview on 8819 — PASS. 24 public pages matched the packaged HTML and sitemap. All 32 static references loaded. PDF worker 200 text/javascript. Same private redirects and disabled POSTs as dev. Repeated both Edge widths and compressor downloads, AVIF, preset, compare, reset, oversized recovery and KB landing pages. No unexpected preview server errors.
+- Full working-tree git diff --check failed only on generated handler.mjs whitespace. Excluded remaining generated changes and preserved both stashes and the release bundle.
+- NOT RUN by scope: real Google, Paddle, D1 provisioning, live payments, physical devices, print and comprehensive manual checks. Deployment verification follows separately.
+
 ## 2026-12-27 — Phase 6 account and billing privacy review
 
 Status: TESTED locally. Internal review complete. Disclosure and provider decisions remain open. Public copy unchanged.

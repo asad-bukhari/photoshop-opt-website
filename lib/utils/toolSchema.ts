@@ -6,14 +6,16 @@ export function buildToolSchema(tool: ToolEntry): object[] {
   return [
     {
       '@context': 'https://schema.org',
-      '@type': 'WebApplication',
+      '@type': tool.pro ? 'WebPage' : 'WebApplication',
       name: tool.name,
       url: `${BASE_URL}/${tool.slug}`,
-      applicationCategory: 'MultimediaApplication',
-      operatingSystem: 'Any',
       description: tool.metaDescription,
-      isAccessibleForFree: !tool.pro,
-      ...(!tool.pro && { offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } })
+      ...(!tool.pro && {
+        isAccessibleForFree: true,
+        applicationCategory: 'MultimediaApplication',
+        operatingSystem: 'Any',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      })
     },
     {
       '@context': 'https://schema.org',

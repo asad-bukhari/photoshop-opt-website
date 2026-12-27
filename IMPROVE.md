@@ -28,6 +28,10 @@ The compressor now checks strict decimal KB limits. Test on Android Chrome and i
 
 ## P1 — fix before promoting claims
 
+- [ ] Confirm that any historical deployment token in previously tracked build output has been revoked. The public release stops tracking the generated environment module and removes compiled environment values before upload. No Git history rewrite or token rotation was performed.
+
+- [x] Clarify public availability across guides, navigation, FAQ, About, Privacy and Terms. All 15 free tools remain available. Account and billing disclosures still need review before any provider launch.
+
 - [ ] **Review the [Phase 6 account data inventory](docs/account-data-review.md) before provider activation.** Approve changes for Privacy, About, Terms and checkout, plus a verified support channel. Define retention, account deletion, subscription cancellation and backup handling. Confirm which provider tokens need storage and how they are protected.
 - [ ] **Check callback logging at ingress.** A synthetic OAuth error request exposed its query marker in the local dev log even though the browser received a generic redirect. Verify production redaction, access and retention before real sign-in. Use disposable markers only.
 - [ ] **Decide analytics coverage on account and editor pages.** Both scripts were requested on private routes. Determine whether to exclude them or review their actual payloads in an approved isolated environment. Stubbed script requests do not establish vendor behavior.

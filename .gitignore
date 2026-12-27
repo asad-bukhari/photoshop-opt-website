@@ -21,6 +21,7 @@ yarn-error.log*
 .dev.vars
 .dev.vars.*
 .wrangler/state/v3/d1/
+.open-next/cloudflare/next-env.mjs
 .env
 .env.local
 .env*.local

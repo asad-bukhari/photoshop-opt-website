@@ -99,7 +99,8 @@ it('cancels between records without publishing partial output', async () => {
 
 it('keeps free offers off Pro metadata', () => {
   const [schema] = buildToolSchema(requireTool('bulk-pdf-generator'));
-  expect(schema).toMatchObject({ isAccessibleForFree: false });
+  expect(schema).toMatchObject({ '@type': 'WebPage' });
+  expect(schema).not.toHaveProperty('isAccessibleForFree');
   expect(schema).not.toHaveProperty('offers');
   expect(buildToolSchema(requireTool('merge-pdf'))[0]).toMatchObject({ isAccessibleForFree: true });
 });

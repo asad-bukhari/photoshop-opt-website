@@ -5,7 +5,7 @@ import { applyEvent, parseEvent, validSignature } from '@/lib/billing/events';
 export async function POST(request: Request) {
   const { env } = getCloudflareContext();
   const config = sandbox(env);
-  if (!config) return new Response(null, { status: 503 });
+  if (!env.DB || !config) return new Response(null, { status: 503, headers: { 'Cache-Control': 'private, no-store' } });
   const raw = new Uint8Array(await request.arrayBuffer());
   if (!await validSignature(raw, request.headers.get('paddle-signature') ?? '', config.secret)) {
     return new Response(null, { status: 401 });

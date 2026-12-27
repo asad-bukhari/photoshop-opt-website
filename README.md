@@ -1,5 +1,9 @@
 # Zaibi Tools — Browser Image, Photo and CNIC Tools
 
+## Public availability
+
+The 15 free tools are available without accounts. Both Pro guides describe unavailable features. The public Worker has no D1 binding. Authentication accepts only a localhost origin, checkout requires a verified session and the webhook requires D1. Real sign-in and payments are disabled. The Pro instructions below describe local development only.
+
 ## Mobile workflows
 
 Choose a photo to process it automatically where defaults are sufficient. Tap Download to save. Editors keep required choices visible, and multi-page workflows allow ordering or range selection before generation. Expand help or optional settings as needed. The compressor uses decimal KB and checks the actual encoded bytes. A photo under 20 KB must be at most 19,999 bytes. Oversized results carry a warning.
@@ -71,7 +75,7 @@ The server checks access at workspace entry and again before generating via a bo
 
 Public documents remain static. The Worker handles health, Google authentication and optional Paddle sandbox billing. Account records, sessions and billing state use local Cloudflare D1. No tool sends files to D1. No live payment integration is enabled.
 
-1. Use Node 22.23 or later in the same Linux environment as the dependencies. Run `npm ci` and `npx wrangler d1 migrations apply DB --local` from the repository root. A repeat run should find no pending migrations. Keep the all-zero database ID local.
+1. Use Node 22.23 or later in the same Linux environment as the dependencies. Run `npm ci` and `npx wrangler d1 migrations apply DB --env local --local` from the repository root. A repeat run should find no pending migrations. Keep the all-zero database ID local.
 2. Configure a Google OAuth Web application, consent screen and test users. Register `http://localhost:3000/api/auth/callback/google` for development and `http://localhost:8787/api/auth/callback/google` for preview. Match the exact port, host and scheme in the browser, Google configuration and BETTER_AUTH_URL.
 3. Check `git check-ignore .dev.vars .dev.vars.local`. Put real values only in an ignored local `.dev.vars` file. Generate a private random secret of at least 32 bytes. These examples are placeholders.
 
@@ -82,8 +86,8 @@ GOOGLE_CLIENT_ID=<web-client-id>
 GOOGLE_CLIENT_SECRET=<web-client-secret>
 ```
 
-4. Run `npm run dev`. Open `/account`, sign in with a Google test user, confirm Free, then use `/sign-out`. Revisit `/account` to confirm the redirect. For `npm run preview`, change the origin to `http://localhost:8787` and restart. Without configuration, sign-in is unavailable and all free tools remain accessible.
-5. Before any production release, obtain owner approval for privacy and retention disclosures, a real D1 binding and migrations, and separate Worker secrets. Register `https://zaibitools.com/api/auth/callback/google` and use `https://zaibitools.com` as the production origin. Never use local credentials in production.
+4. For the optional local account environment run `NEXT_DEV_WRANGLER_ENV=local npm run dev`. Open `/account`, sign in with a Google test user, confirm Free, then use `/sign-out`. Revisit `/account` to confirm the redirect. For `npm run preview -- --env local`, change the origin to `http://localhost:8787` and restart. Without configuration, sign-in is unavailable and all free tools remain accessible.
+5. The public build must use the default environment. Never deploy the local environment. Before enabling any provider, resolve the open questions in [the privacy review](docs/account-data-review.md), obtain owner approval, configure and test production infrastructure, and separately review the localhost restriction.
 
 ## Pro billing in Paddle sandbox
 
@@ -265,7 +269,7 @@ CLOUDFLARE_API_TOKEN=...
 CLOUDFLARE_ACCOUNT_ID=...
 ```
 
-This lets `npm run deploy` run non-interactively without `wrangler login`.
+Use deployment credentials only for Wrangler. OpenNext can compile local environment files into its generated server module. The mandatory `scripts/static-pages.mjs` packaging step replaces those exports with empty objects for this public-only Worker. Never upload raw build output before that step. Keep the generated environment module out of Git. Runtime bindings must be reviewed separately.
 
 The pdf.js worker is copied to `public/pdf.worker.min.mjs` by `predev` and `prebuild`; it is generated and gitignored.
 

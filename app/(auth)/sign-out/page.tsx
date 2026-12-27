@@ -1,9 +1,12 @@
+import { authConfigured } from '@/lib/auth/server';
+import { redirect } from 'next/navigation';
 import { AuthButton } from '@/components/AuthButton';
 
 export const metadata = { title: 'Sign out' };
 export const dynamic = 'force-dynamic';
 
 export default function SignOut() {
+  if (!authConfigured()) redirect('/sign-in');
   return (
     <>
       <h1 className="font-display text-3xl font-bold">Sign out?</h1>

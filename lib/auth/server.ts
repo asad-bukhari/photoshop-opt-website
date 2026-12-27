@@ -19,7 +19,7 @@ function config() {
   const { DB, BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: secret,
     GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = getCloudflareContext().env;
   if (!DB || !secret || secret.length < 32 || !clientId || !clientSecret || !origin) return null;
-  if (origin !== 'https://zaibitools.com' && !/^http:\/\/localhost:\d{1,5}$/.test(origin)) return null;
+  if (!/^http:\/\/localhost:\d{1,5}$/.test(origin)) return null;
   return { DB, origin, secret, clientId, clientSecret };
 }
 

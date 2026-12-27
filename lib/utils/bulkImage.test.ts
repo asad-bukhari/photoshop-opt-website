@@ -93,5 +93,8 @@ it('retains completed files and never publishes a canceled encoding', async () =
 
 it('leaves free compressor metadata intact and distinguishes the Pro workspace', () => {
   expect(buildToolSchema(requireTool('image-compressor'))[0]).toMatchObject({ isAccessibleForFree: true });
-  expect(buildToolSchema(requireTool('bulk-image-processor'))[0]).toMatchObject({ isAccessibleForFree: false });
+  const [preview] = buildToolSchema(requireTool('bulk-image-processor'));
+  expect(preview).toMatchObject({ '@type': 'WebPage' });
+  expect(preview).not.toHaveProperty('offers');
+  expect(preview).not.toHaveProperty('isAccessibleForFree');
 });

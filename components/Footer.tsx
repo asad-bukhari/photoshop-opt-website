@@ -46,9 +46,6 @@ export function Footer({ onOpenSecurity }: FooterProps) {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-ink">Site</h2>
             <ul className="mt-2">
               <li>
-                <a href="/account" className="flex min-h-11 items-center text-sm font-medium text-ink-soft hover:text-doc">Account</a>
-              </li>
-              <li>
                 <a href={CREATOR.aboutPath} className="flex min-h-11 items-center text-sm font-medium text-ink-soft transition-colors hover:text-doc">About the creator</a>
               </li>
               <li>
@@ -81,7 +78,7 @@ export function Footer({ onOpenSecurity }: FooterProps) {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-line pt-4 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Zaibi Tools. 15 free tools · Optional Pro workspace.</p>
+          <p>© 2026 Zaibi Tools. 15 free tools · Pro currently unavailable.</p>
           <p>Designed &amp; developed by <a href={CREATOR.aboutPath} className="inline-flex min-h-11 items-center font-semibold text-doc hover:underline">{CREATOR.name}</a>.</p>
           <p>Your selected files are processed in your browser.</p>
         </div>
