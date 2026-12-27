@@ -88,7 +88,7 @@ it('requires a paid checkout and active subscription and ignores duplicates', as
   expect(allowed(31)).toBe(false);
 });
 
-it.fails('preserves an explicit revocation when a completed payment is redelivered', async () => {
+it('preserves an explicit revocation when a completed payment is redelivered', async () => {
   link();
   await send(1, 'active');
   await send(2, 'completed');
@@ -97,6 +97,56 @@ it.fails('preserves an explicit revocation when a completed payment is redeliver
   const revoked = allowed(5);
   await send(2, 'completed');
   expect({ before, revoked, replayed: allowed(6) }).toEqual({ before: true, revoked: false, replayed: false });
+  expect(db.prepare('SELECT revokedAt FROM entitlement WHERE subscriptionId = ?').get('sub_a')?.revokedAt).toBe(4 * 86400000);
+  expect(db.prepare('SELECT COUNT(*) AS n FROM paddle_event').get()?.n).toBe(2);
+});
+
+it('keeps the original revocation through recovery, cancellation and a new paid period', async () => {
+  link();
+  await send(1, 'active');
+  await send(2, 'completed');
+  const revokedAt = 3 * 86400000;
+  db.prepare('UPDATE entitlement SET revokedAt = ? WHERE subscriptionId = ?').run(revokedAt, 'sub_a');
+  const denied = (day: number) => {
+    expect(db.prepare('SELECT revokedAt FROM entitlement WHERE subscriptionId = ?').get('sub_a')?.revokedAt).toBe(revokedAt);
+    expect(allowed(day)).toBe(false);
+  };
+  await send(5, 'payment_failed');
+  denied(5);
+  await send(6, 'completed', 1, 31, { id: 'txn_retry' });
+  denied(6);
+  await send(8, 'canceled');
+  await send(7, 'active');
+  denied(9);
+  await send(10, 'active');
+  denied(10);
+  await send(31, 'active', 31, 60);
+  denied(31);
+  await send(32, 'completed', 31, 60, { id: 'txn_renew' });
+  denied(33);
+  db.exec("UPDATE entitlement SET revokedAt=NULL WHERE subscriptionId='sub_a'");
+  expect(allowed(30)).toBe(false);
+  expect(allowed(33)).toBe(true);
+  expect(allowed(60)).toBe(false);
+});
+
+it('isolates a revoked subscription from another paying account', async () => {
+  link();
+  await send(1, 'active');
+  await send(2, 'completed');
+  db.exec(`UPDATE entitlement SET revokedAt=1 WHERE subscriptionId='sub_a';
+    INSERT INTO user(id,name,email,createdAt,updatedAt) VALUES ('b','B','b@example.test',0,0);
+    INSERT INTO paddle_customer VALUES ('b','ctm_b');
+    INSERT INTO paddle_checkout VALUES ('txn_b','ctm_b','pri_month',0)`);
+  try {
+    await send(3, 'active', 1, 31, { customer_id: 'ctm_b', id: 'sub_b' });
+    await send(4, 'completed', 1, 31, { customer_id: 'ctm_b', subscription_id: 'sub_b', id: 'txn_b' });
+    await send(5, 'active');
+    expect(allowed(6)).toBe(false);
+    expect(db.prepare(proQuery).get({ '1': 'b', '2': 6 * 86400000 })).toBeTruthy();
+  } finally {
+    db.exec("DELETE FROM user WHERE id='b'");
+  }
 });
 
 it('extends only on paid renewal and rejects late payment and lifecycle events', async () => {

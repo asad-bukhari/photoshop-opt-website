@@ -76,12 +76,14 @@ export function statements(e: Event): [string, (string | number | null)[]][] {
       ON CONFLICT(id) DO UPDATE SET status=excluded.status,periodEnd=excluded.periodEnd,
         priceId=excluded.priceId,lastEventAt=excluded.lastEventAt
       WHERE subscription.userId=excluded.userId AND subscription.customerId=excluded.customerId`, [e.subscription, e.customer]],
-    [`DELETE FROM entitlement WHERE subscriptionId = ? AND EXISTS
+    [`DELETE FROM entitlement WHERE subscriptionId = ? AND revokedAt IS NULL AND EXISTS
       (SELECT 1 FROM subscription WHERE id = ? AND customerId = ?)`, [e.subscription, e.subscription, e.customer]],
     [`INSERT INTO entitlement(userId,subscriptionId,plan,startsAt,expiresAt)
       SELECT s.userId,s.id,'pro',p.startsAt,p.endsAt FROM subscription s JOIN paddle_state p
       ON p.subscriptionId=s.id AND p.customerId=s.customerId
-      WHERE s.id = ? AND s.customerId = ? AND s.status='active' AND p.endsAt > p.startsAt`, [e.subscription, e.customer]]
+      WHERE s.id = ? AND s.customerId = ? AND s.status='active' AND p.endsAt > p.startsAt
+      ON CONFLICT(userId,subscriptionId,plan) DO UPDATE SET
+        startsAt=excluded.startsAt, expiresAt=excluded.expiresAt`, [e.subscription, e.customer]]
   ];
 }
 

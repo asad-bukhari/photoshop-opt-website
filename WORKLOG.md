@@ -4,6 +4,48 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-27 — Preserve explicit Pro revocations during billing updates
+
+Status: TESTED locally. Phase 5 revocation blocker resolved on this branch. No merge or deployment.
+Branch: `fix/preserve-pro-revocations` from Phase 5 `feature/pro-phase-5` at `10c878b` (PR #49).
+
+Goal:
+- Keep an explicit revocation in effect for the same user, subscription and Pro plan until deliberately cleared by an authorized action. Preserve ordinary billing recovery for unrevoked subscriptions and independence of other subscriptions.
+
+Cause and scope:
+- Phase 5 observed 403 becoming 200 after duplicate payment delivery. In lib/billing/events.ts the event insert ignores a duplicate ID, but the remaining D1 batch still deletes the entitlement and inserts a fresh row without revokedAt. Filtering duplicates alone would leave the same issue on renewals and stale events with distinct IDs.
+- Use the existing entitlement key and revokedAt column in migrations/0002_access.sql. Keep lib/auth/access.ts, the billing state view, provider validation and account UI unchanged. No new migration, dependency, reinstatement endpoint or production data changes.
+
+Implementation after approval:
+1. In lib/billing/billing.test.ts convert the Phase 5 it.fails case to an ordinary test. Verify it fails on the baseline for the observed access change. Assert the original timestamp survives and duplicate delivery does not increase event count.
+2. In lib/billing/events.ts keep reconciliation in one DB.batch. Restrict entitlement cleanup to unrevoked rows for the matching subscription and customer. On a valid active paid period, use a conflict handler on (userId, subscriptionId, plan) that updates only startsAt and expiresAt. Never reset revokedAt. Keep revoked rows through inactive periods so cancellation, failed payment and later recovery cannot erase the decision.
+3. Test stale and distinct events, renewal, payment failure and retry, cancellation and reactivation, expiry, cross-account isolation and ordinary unrevoked recovery. Simulate explicit reinstatement only in test fixtures. Verify access still requires an active paid period and correct ownership after clearing the flag.
+4. Repeat the Phase 5 signed synthetic delivery against local D1 on dev and Worker preview. Verify the original timestamp, 403 from /api/pro/access and denied editor access in both Pro workspaces after replay and renewal. Check a valid control account and anonymous free tools. Keep real Google OAuth and Paddle testing deferred.
+5. Update WORKLOG.md, IMPROVE.md and CLAUDE.md with results and the billing invariant. Close the blocker only after reproduction and regression checks pass. Target Phase 5 for the draft fix PR. No merge, deployment or live payments.
+
+Risks and checks:
+- Already erased timestamps cannot be inferred from provider events. Do not invent or backfill revocations. Verify inactive rows cannot grant access and refreshed period dates do not override revocation.
+- Run npm run typecheck, npm run lint, focused billing and full Vitest suites, npm run build, npm run dev and npm run preview in Ubuntu-22.04. Check public routes, redirects, health, worker assets, private cache headers, 375/1280 px layouts, logs and network using synthetic data only. Record failures and skipped checks. Exclude generated artifacts and the existing bundle. Check staged and branch diffs.
+
+What changed:
+- Changed lib/billing/events.ts to remove only unrevoked entitlements during reconciliation. A valid paid period now updates only startsAt and expiresAt on a conflicting user/subscription/plan key. Existing D1 batch, subscription ownership checks, payment logic and access query are unchanged. No migration or new reinstatement path.
+- Converted the expected failure to an ordinary regression and added lifecycle and two-account cases in lib/billing/billing.test.ts. Recorded the invariant in CLAUDE.md. Previously erased timestamps cannot be reconstructed by this change.
+
+Checks:
+- Before the fix, npm run test -- lib/billing/billing.test.ts reproduced the issue (8 passed, 1 failed). The replay assertion expected false and received true. Baseline typecheck passed.
+- After the fix, offline lockfile dry run, typecheck and all 11 focused billing tests passed. Tests cover duplicate event count, timestamp preservation, failed payment, retry, stale events, cancellation, reactivation, renewal, account isolation and paid-period boundaries after synthetic reinstatement.
+- npm run lint, npm run test -- --maxWorkers=2 and npm run build — PASS in Ubuntu-22.04. 134 tests in 20 files with no expected failures. A syntax-only check of the temporary harness initially parsed imports as CommonJS. Checking as a module succeeded.
+- npm run dev (3179) — PASS. All 24 public documents returned 200. Anonymous account and both workspaces redirected to sign-in, access 401 private no-store. Healthy API, sitemap 200, PDF worker 200 application/javascript, two legacy redirects 301 and unsupported auth GETs 404. No detected server errors or synthetic secret markers in dev logs.
+- Local D1 dev — PASS. Signed synthetic webhook replay left two unique events and the original revokedAt. After replay, cancellation, stale delivery, reactivation and paid renewal the API returned 403 and both workspace pages showed Pro access required without file inputs. The new period end was stored. Explicit fixture-only clearing restored eligible access. Failure, recovery, expiry, renewal, cancellation, anonymous and foreign-origin rejection, altered signature rejection, sign-out and session replay passed. Final count 15 unique events.
+- Automated Edge on dev — PASS. 27 routes each at 375 and 1280 px with OS dark preference, anonymous multi-file inputs, picker/drop, AVIF, preset, comparison, format downloads, recovery, reset and 20/50/100 KB pages. No observed uploads, ads, browser errors or Pro requests from free compression. External requests stubbed.
+
+- npm run preview (8819) — PASS. Repeated the signed local D1 sequence including 15 unique events, exact timestamp preservation, 403 and denied editor checks after replay and renewal. Repeated HTTP and Edge checks successfully. All 24 public URLs matched sitemap and packaged HTML. All 32 referenced static assets returned 200. PDF worker returned text/javascript. Anonymous private responses were no-store. Repeated guide, sitemap and access header checks three times.
+- No matches for checked synthetic markers or server error patterns in dev, build and preview log scans. No checked secret identifiers or fixture markers found in public JS. Removed disposable accounts and temporary test configuration. Stopped local servers. Marked the specific blocker resolved in IMPROVE.md.
+- Full git diff --check — FAIL only on generated .open-next/server-functions/default/handler.mjs whitespace. Excluded generated files and the existing bundle. Both stashes preserved.
+
+Not tested:
+- Real Google OAuth and Paddle transactions — NOT RUN by owner request. Local synthetic sessions and signatures do not validate provider setup. Physical devices, print and full manual tool checklist — NOT RUN for this billing-only change. Production verification — NOT RUN. No merge or deploy.
+
 ## 2026-12-27 — Phase 5 integration and release readiness checks
 
 Status: TESTED locally. Release blocked by loss of explicit revocation during duplicate billing delivery.

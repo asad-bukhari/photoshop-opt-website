@@ -28,7 +28,7 @@ The compressor now checks strict decimal KB limits. Test on Android Chrome and i
 
 ## P1 — fix before promoting claims
 
-- [ ] **Preserve explicit Pro revocations during billing reconciliation.** Phase 5 local Worker preview reproduced a denied account regaining access after duplicate payment delivery. In lib/billing/events.ts, the event insert deduplicates but subsequent statements replace the entitlement without its revokedAt value. Preserve the revocation until an authorized reinstatement, including across stale events and renewals. Convert the expected failure in lib/billing/billing.test.ts to a normal test with the fix. Recheck signed duplicate delivery, expiry, cancellation, recovery and both editors against local D1 before release.
+- [x] **Preserve explicit Pro revocations during billing reconciliation.** Fixed and verified locally on 2026-12-27. Signed synthetic replay, cancellation, stale events, reactivation and renewal preserved revokedAt and denied both editors on dev and Worker preview. The former expected failure is a normal regression. This change cannot recover a timestamp lost before the fix.
 
 - [ ] **Validate Paddle sandbox end to end before release.** Confirm hosted checkout and customer portal URL formats, both USD intervals, renewals, failed payments and cancellations with a real sandbox account and signed deliveries. Review billing disclosures, customer email sharing, retention, refunds, disputes, price changes, abandoned checkouts and customer recovery with the owner before any live integration. The sandbox implementation has no production payment mode.
 

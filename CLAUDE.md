@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+## Billing revocations
+
+An explicit entitlement.revokedAt belongs to the user, subscription and plan. Preserve that timestamp during all webhook reconciliation, including inactive periods, retries and renewals. Only update the corresponding paid dates when a valid period returns. Clearing a revocation still requires an active paid period for access. Keep duplicate delivery and lifecycle regression coverage in lib/billing/billing.test.ts.
+
 ## Bulk image processing
 
 Keep the static Pro guide at `/bulk-image-processor` separate from the dynamic `/account/bulk-image-processor` workspace. Check Pro access on entry and before each run via `/api/pro/access`. Access checks cannot retract code already delivered to a browser. Keep source files, names, settings, Canvas work and ZIP generation local. Use `lib/utils/bulkImage.ts` for validation and geometry and `lib/utils/bulkImageCanvas.ts` for processing and lazy ZIP export. Keep the free compressor and KB pages independent of these limits and checks.
