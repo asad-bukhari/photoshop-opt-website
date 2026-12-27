@@ -4,6 +4,31 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-27 - Local account and Pro navigation
+
+Status: TESTED locally (no merge or deployment; full manual regression still pending)
+Branch: `feature/pro-account-navigation` stacked on public-main checkout fix `de67242`.
+
+Goal:
+- Make account management and the correct Pro editor links discoverable after local sign-in, while preserving the public-only production release.
+
+Plan:
+- Use a local-only, status-only no-store navigation check based on existing server entitlement logic. Never send profile fields or use browser state as authorization. Non-local origins do not fetch account status; production stays unavailable.
+- Share a client navigation state across the existing SiteShell, header, directory and footer. Show Sign in / My Account as appropriate; paid tool cards/menu/footer reach private editors only for verified Pro, free accounts reach account upgrade, public preview links stay unchanged.
+- Add local context to the two guide notices/links; keep public static notices, metadata and existing free tools unchanged. Existing account page remains the profile/membership/billing/sign-out destination.
+- Test localhost/production state mapping, link decisions and status-only response, existing authorization and public disabled behavior, typecheck/unit/build/local preview and browser where available. No keys, actual billing, new dependency, merge or deploy.
+
+Risks:
+- Avoid public dynamic rendering, personal data leakage, stale membership navigation, and use of UI state for access. Keep all server checks unchanged.
+
+Changes and checks:
+- Added local-origin-only navigation provider and status-only dynamic API route, server configured-auth guard, conditional account entry, correct private workspace links in tool directory/header/footer, and local guide actions. No profile information or token returned. Existing workspace and per-batch authorization unchanged. Updated README.
+- Typecheck PASS; Vitest PASS: 141 tests across 22 files including local/foreign origins, Free/Pro/anonymous mappings, no-store status-only route and default disabled behavior.
+- Restarted Next dev with local environment after HMR did not recognize new endpoint. Local anonymous navigation returned 401. Owner confirmed My Account is visible but reported fast flickering; dev logs showed repeated successful navigation requests interleaved with recompiles. Follow-up plan: limit Tailwind source detection to app/components/lib to avoid runtime database/output files, make the navigation-only session check non-refreshing, and only refresh on persisted pageshow (back/forward cache). Verify typecheck, unit tests, local status and owner visual stability before release checks.
+- Flicker follow-up: restricted Tailwind detection to actual app/components/lib source, requested non-refreshing session lookup for the navigation endpoint, and limited pageshow rechecks to restored pages. Typecheck and all 141 tests/22 files passed again. Restarted local dev; homepage returned 200. Owner confirmed the blinking stopped. In the restarted dev log, successful authenticated status checks appeared without the previous recompilation loop. All 24 required public/health routes returned 200 and anonymous navigation returned 401. Stopped dev for build verification.
+- npm run build PASS; all public tools and guides remain static; private account and navigation endpoints remain dynamic. npm run preview PASS: OpenNext bundle built and local Wrangler started. Homepage, compressor, both guides, About, Privacy, Terms and health returned 200; account and both private workspaces returned 307; Pro access 401; account navigation 503 with private, no-store. Public homepage has no account CTA and retains unavailable Pro preview; PDF guide retains public notice and has no workspace CTA. Stopped preview. No live resource changed. Full mobile and all-tool manual functionality checks remain NOT RUN.
+
+---
 ## 2026-12-27 - Accept Paddle sandbox hosted checkout root path
 
 Status: TESTED locally (production build/preview not run, no merge or deploy)

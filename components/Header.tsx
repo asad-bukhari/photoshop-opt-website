@@ -2,10 +2,12 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, LayoutGrid, ShieldCheck, X } from 'lucide-react';
-import { getLiveToolCategories, getToolById, toolHref } from '@/lib/data/tools';
+import { ChevronDown, LayoutGrid, ShieldCheck, UserRound, X } from 'lucide-react';
+import { getLiveToolCategories, getToolById } from '@/lib/data/tools';
 import { ToolIcon } from './tool/ToolIcon';
 import { BrandLogo } from './BrandLogo';
+import { useAccountNavigation } from './AccountNavigation';
+import { accountNavigationLink, accountToolNavigation } from '@/lib/auth/navigation';
 
 const GROUPS = getLiveToolCategories();
 const QUICK_TOOLS = ['image-compressor', 'photo-signature-resizer', 'cnic-photocopy']
@@ -18,6 +20,8 @@ interface HeaderProps {
 
 export function Header({ onOpenSecurity }: HeaderProps) {
   const pathname = usePathname();
+  const navigation = useAccountNavigation();
+  const accountLink = accountNavigationLink(navigation);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -55,12 +59,19 @@ export function Header({ onOpenSecurity }: HeaderProps) {
         </a>
         <nav aria-label="Quick links" className="hidden items-center gap-1 lg:flex">
           {QUICK_TOOLS.map((tool) => (
-            <a key={tool.id} href={toolHref(tool)} aria-current={isActive(toolHref(tool)) ? 'page' : undefined} className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors ${isActive(toolHref(tool)) ? 'bg-doc-soft text-doc' : 'text-ink-soft hover:bg-paper-3 hover:text-ink'}`}>
-              {tool.name}
+            <a key={tool.id} href={accountToolNavigation(tool, navigation).href} aria-current={isActive(accountToolNavigation(tool, navigation).href) ? 'page' : undefined} className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors ${isActive(accountToolNavigation(tool, navigation).href) ? 'bg-doc-soft text-doc' : 'text-ink-soft hover:bg-paper-3 hover:text-ink'}`}>
+              {accountToolNavigation(tool, navigation).name}
             </a>
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1.5">
+          {accountLink && (
+            <a href={accountLink.href} onClick={closeMenu} aria-label={accountLink.label} title={accountLink.label}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-rule px-2.5 text-sm font-semibold text-doc hover:bg-doc-soft">
+              <UserRound aria-hidden className="h-5 w-5 shrink-0" />
+              <span className="hidden sm:inline">{accountLink.label}</span>
+            </a>
+          )}
           <button type="button" onClick={onOpenSecurity} aria-label="How we handle files" className="hidden min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-paper-3 xl:flex">
             <ShieldCheck className="h-4 w-4 text-doc" /> How we handle files
           </button>
@@ -82,9 +93,9 @@ export function Header({ onOpenSecurity }: HeaderProps) {
                 <ul className="mt-1 space-y-0.5">
                   {group.tools.map((tool) => (
                     <li key={tool.id}>
-                      <a href={toolHref(tool)} onClick={closeMenu} aria-current={isActive(toolHref(tool)) ? 'page' : undefined} className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-medium leading-snug ${isActive(toolHref(tool)) ? 'bg-doc-soft text-doc' : 'text-ink hover:bg-paper-3'}`}>
+                      <a href={accountToolNavigation(tool, navigation).href} onClick={closeMenu} aria-current={isActive(accountToolNavigation(tool, navigation).href) ? 'page' : undefined} className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-medium leading-snug ${isActive(accountToolNavigation(tool, navigation).href) ? 'bg-doc-soft text-doc' : 'text-ink hover:bg-paper-3'}`}>
                         <ToolIcon name={tool.icon} className="h-4 w-4 shrink-0 text-doc" />
-                        {tool.name}
+                        {accountToolNavigation(tool, navigation).name}
                       </a>
                     </li>
                   ))}

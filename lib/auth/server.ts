@@ -48,14 +48,14 @@ export function createAuth() {
   return { auth, DB, origin };
 }
 
-export async function getProAccess() {
+export async function getProAccess(options: { disableRefresh?: boolean } = {}) {
   const requestHeaders = await headers();
   if (!requestHeaders.has('cookie')) return { status: 401 } as const;
   const context = createAuth();
   if (!context) return { status: 401 } as const;
   const { auth, DB } = context;
   return checkAccess(async () => {
-    const session = await auth.api.getSession({ headers: requestHeaders });
+    const session = await auth.api.getSession({ headers: requestHeaders, query: { disableRefresh: options.disableRefresh } });
     return session?.user ?? null;
   }, async id => {
     const { results } = await DB.prepare(proQuery).bind(id, Date.now()).all<{ allowed: number }>();

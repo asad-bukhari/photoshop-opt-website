@@ -87,6 +87,8 @@ GOOGLE_CLIENT_SECRET=<web-client-secret>
 ```
 
 4. For the optional local account environment run `NEXT_DEV_WRANGLER_ENV=local npm run dev`. Open `/account`, sign in with a Google test user, confirm Free, then use `/sign-out`. Revisit `/account` to confirm the redirect. For `npm run preview -- --env local`, change the origin to `http://localhost:8787` and restart. Without configuration, sign-in is unavailable and all free tools remain accessible.
+In configured local development, the header shows Sign in or My Account. The home directory, menu, footer and the two guides link verified Pro members to the private workspaces, and signed-in Free accounts to their account. Navigation checks only a no-store server status at localhost; the public site retains its unavailable previews and never makes this account request. Workspace and batch authorization still run on the server.
+
 5. The public build must use the default environment. Never deploy the local environment. Before enabling any provider, resolve the open questions in [the privacy review](docs/account-data-review.md), obtain owner approval, configure and test production infrastructure, and separately review the localhost restriction.
 
 ## Pro billing in Paddle sandbox

@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
-import { getLiveToolCategories, toolHref } from '@/lib/data/tools';
+import { getLiveToolCategories } from '@/lib/data/tools';
 import type { ToolCategory } from '@/lib/types';
 import { ToolIcon } from './tool/ToolIcon';
+import { useAccountNavigation } from './AccountNavigation';
+import { accountToolNavigation } from '@/lib/auth/navigation';
 
 const TASK_TERMS: Record<string, string> = {
   'image-compressor': 'reduce photo size smaller kb too large',
@@ -24,6 +26,7 @@ const CATEGORY_STYLE: Record<ToolCategory, string> = {
 };
 
 export function ToolDirectory() {
+  const navigation = useAccountNavigation();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<ToolCategory | 'all'>('all');
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -32,7 +35,7 @@ export function ToolDirectory() {
     .map((group) => ({
       ...group,
       tools: group.tools.filter((tool) => {
-        const haystack = [group.label, TASK_TERMS[tool.id], tool.name, tool.h1, tool.description, ...tool.keywords, ...tool.features].join(' ').toLowerCase();
+        const haystack = [group.label, TASK_TERMS[tool.id], accountToolNavigation(tool, navigation).name, tool.h1, tool.description, ...tool.keywords, ...tool.features].join(' ').toLowerCase();
         return terms.every((term) => haystack.includes(term));
       })
     }))
@@ -88,16 +91,16 @@ export function ToolDirectory() {
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
             {group.tools.map((tool) => (
               <article key={tool.id} className="group relative flex min-w-0 flex-col rounded-2xl border border-line bg-paper-2 p-3.5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-doc/55 hover:shadow-md sm:p-5">
-                <a href={toolHref(tool)} className="flex min-w-0 flex-1 flex-col gap-3 rounded-lg after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-3 focus-visible:after:outline-doc">
+                <a href={accountToolNavigation(tool, navigation).href} className="flex min-w-0 flex-1 flex-col gap-3 rounded-lg after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-3 focus-visible:after:outline-doc">
                   <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[0.9rem] sm:h-12 sm:w-12 ${CATEGORY_STYLE[group.category]}`}>
                     <ToolIcon name={tool.icon} className="h-5 w-5 sm:h-6 sm:w-6" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-display text-[0.95rem] font-bold leading-snug text-ink sm:text-lg">{tool.name}</span>
+                    <span className="block font-display text-[0.95rem] font-bold leading-snug text-ink sm:text-lg">{accountToolNavigation(tool, navigation).name}</span>
                     {NEW_TOOLS.has(tool.id) && <span className="mt-1 inline-block rounded-md bg-doc-soft px-2 py-0.5 text-xs font-bold text-doc">New</span>}
                     <span className="sr-only sm:not-sr-only sm:mt-1 sm:block sm:text-sm sm:leading-relaxed sm:text-ink-soft">{tool.description}</span>
                     <span className="sr-only sm:not-sr-only sm:mt-3 sm:block sm:text-xs sm:font-medium sm:text-doc">{tool.features.join(' · ')}</span>
-                    <span className="sr-only">{tool.h1}. {tool.actionLabel}</span>
+                    <span className="sr-only">{tool.h1}. {accountToolNavigation(tool, navigation).actionLabel}</span>
                   </span>
                   <span aria-hidden className="absolute right-3.5 top-4 rounded-full bg-paper p-1.5 text-ink-soft transition-colors group-hover:bg-doc-soft group-hover:text-doc sm:right-5 sm:top-5">
                     <ArrowRight className="h-3.5 w-3.5" />

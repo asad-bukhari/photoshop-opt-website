@@ -1,5 +1,6 @@
 import { ArrowRight, Files } from 'lucide-react';
 import { ToolPage } from '@/components/tool/ToolPage';
+import { ProGuideStatus, ProGuideAction } from '@/components/AccountNavigation';
 import { requireTool } from '@/lib/data/tools';
 import { buildToolMetadata } from '@/lib/utils/toolMetadata';
 import { buildToolSchema } from '@/lib/utils/toolSchema';
@@ -14,10 +15,10 @@ export default function BulkPdfPage() {
       <ToolPage toolId={tool.id}>
         <section className="grid items-center gap-6 rounded-2xl border border-line bg-paper-2 p-5 shadow-sm sm:grid-cols-2 sm:p-8">
           <div className="space-y-4">
-            <p className="font-mono text-xs font-bold uppercase tracking-widest text-gold">Pro currently unavailable</p>
+            <ProGuideStatus />
             <h2 className="font-display text-2xl font-bold">One template, one PDF per row</h2>
             <p className="text-ink-soft">Match CSV columns to text fields or tap a page to place text. Preview your records, then save a ZIP or a combined PDF.</p>
-            <p className="text-sm text-ink-soft">This is a feature preview. Sign-in and checkout are disabled.</p>
+            <ProGuideAction slug="bulk-pdf-generator" />
             <a className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-doc px-5 py-3 font-bold text-white hover:bg-doc-bright" href="/merge-pdf">
               Merge existing PDFs for free <ArrowRight size={18} />
             </a>
