@@ -46,6 +46,9 @@ Checks:
 Not tested:
 - Real Google OAuth and Paddle transactions — NOT RUN by owner request. Local synthetic sessions and signatures do not validate provider setup. Physical devices, print and full manual tool checklist — NOT RUN for this billing-only change. Production verification — NOT RUN. No merge or deploy.
 
+Commit/PR:
+- Staged whitespace check passed. Fix 26fc1a3, [draft PR #50](https://github.com/asad-bukhari/photoshop-opt-website/pull/50) targets Phase 5. GitHub CLI returned the PR URL despite a WSL systemd user session startup warning.
+
 ## 2026-12-27 — Phase 5 integration and release readiness checks
 
 Status: TESTED locally. Release blocked by loss of explicit revocation during duplicate billing delivery.
