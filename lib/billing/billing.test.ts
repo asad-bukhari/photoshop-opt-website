@@ -88,6 +88,17 @@ it('requires a paid checkout and active subscription and ignores duplicates', as
   expect(allowed(31)).toBe(false);
 });
 
+it.fails('preserves an explicit revocation when a completed payment is redelivered', async () => {
+  link();
+  await send(1, 'active');
+  await send(2, 'completed');
+  const before = allowed(3);
+  db.prepare('UPDATE entitlement SET revokedAt = ? WHERE subscriptionId = ?').run(4 * 86400000, 'sub_a');
+  const revoked = allowed(5);
+  await send(2, 'completed');
+  expect({ before, revoked, replayed: allowed(6) }).toEqual({ before: true, revoked: false, replayed: false });
+});
+
 it('extends only on paid renewal and rejects late payment and lifecycle events', async () => {
   link();
   await send(1, 'active');

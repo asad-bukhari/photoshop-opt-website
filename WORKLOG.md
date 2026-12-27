@@ -4,6 +4,54 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-27 — Phase 5 integration and release readiness checks
+
+Status: TESTED locally. Release blocked by loss of explicit revocation during duplicate billing delivery.
+Branch: `feature/pro-phase-5` from `feature/pro-bulk-image-processor` at `ec3e586` (PR #48).
+
+Goal:
+- Verify the combined authentication, sandbox billing and two Pro workflows without changing anonymous tools. Produce a list of reproducible issues and remaining release blockers. No merge, deployment, live payments, provider configuration, XLSX work or new dependencies.
+
+Plan after approval:
+1. Review package.json, scripts/static-pages.mjs, lib/data/tools.ts and app/sitemap.ts. List expected static pages, redirects, private routes and assets. Compare both dev and Worker preview against the list. Check health, PDF worker MIME, metadata, no private static content, public pages without session cookies and private no-store responses.
+2. Use isolated local D1 migrations and synthetic users. Exercise lib/auth/server.ts, app/api/pro/access/route.ts and both account workspaces with anonymous, Free, active, expired and revoked access. Verify sign-out and loss of entitlement between loading and starting a batch. Test local billing handlers with signed synthetic events for duplicate delivery, out-of-order updates, renewal, failure, cancellation and expiry. Confirm a checkout redirect alone grants nothing.
+3. Exercise both Pro components using synthetic CSV, PDF and image files. Check mappings, missing values, duplicate names, previews, individual and combined PDFs, image dimensions, alpha, size limits, marks, corrupt inputs, cancellation and ZIP contents. Reopen downloads independently. Verify files and settings stay local.
+4. Check all free tools signed out, including multi-image compression and the 20/50/100 KB pages. Inspect 375 and 1280 px layouts, light mode, network requests, console, logs and client bundles for regressions, uploads, ads and leaked test markers. Distinguish automated coverage from physical-device and manual checks.
+5. Add focused tests alongside affected modules for coverage gaps. Record reproduction steps, severity, expected and observed results in WORKLOG.md and track outstanding issues in IMPROVE.md. Update README.md and CLAUDE.md if verification instructions change. Seek approval for product changes or broader fixes.
+
+Checks and risks:
+- Run npm run typecheck, npm run lint, npm run test, npm run build, npm run dev and npm run preview using existing Ubuntu-22.04 dependencies. Record exact results, failures and skipped checks. Keep temporary fixtures outside shipped code. Preserve generated output, the release bundle and stashes. Check staged and branch diffs against Phase 4.
+- Synthetic tests cannot establish real Google OAuth or Paddle sandbox behavior. Both remain deferred. Report missing configuration by name only. Desktop emulation cannot establish physical device memory limits.
+
+What changed:
+- Added lib/auth/accessRoute.test.ts. Mocked successive decisions on the same endpoint and asserted empty private no-store responses for 401, 200, 403 and 503. No runtime changes, new packages, external provider calls or production configuration.
+
+Results:
+- Used Ubuntu-22.04 with existing Linux dependencies. Corrected a duplicate shell separator before setup. Offline npm ci dry run passed. Applied all four migrations to fresh isolated local D1 storage with Wrangler. App exercises used disposable synthetic records in the development binding. No production D1 operations.
+- npm run typecheck, npm run lint, npm run test -- --maxWorkers=2 and npm run build — PASS. 131 tests in 20 files. Includes paid renewal, scheduled cancellation, entitlement expiry, failed payment and out-of-order handling.
+- npm run dev (3179) — PASS for 24 public pages, account and both private workspace redirects, 401 private no-store access, sign-in/out, health, sitemap, PDF worker (200 application/javascript), two legacy 301 redirects and 404 on unsupported auth GETs. No detected server errors or synthetic secret markers in the dev log.
+- Dev billing integration — PASS for the original sequence. First harness launch forced ESM on a Wrangler worker using require. Reran with Node automatic module detection. Synthetic account saw both prices. All three billing actions rejected anonymous and foreign-origin requests. Altered webhook rejected (401). Seven unique events after duplicate delivery. Payment without active subscription stayed Free, paired state granted Pro, failure denied access despite stale payment, recovery restored access and cancellation survived stale activation. Forged checkout parameters did not grant Pro. Sign-out rejected a foreign origin, succeeded locally and invalidated the replayed session cookie.
+- Automated Edge on dev with external requests stubbed — 27 routes at each of 375 and 1280 px, dark OS preference and no observed horizontal overflow. Both workspaces also fit 320 px. No observed uploads, ads or browser errors. Free, expired and revoked fixtures denied editor access and active Pro opened each editor. Both stopped generation on a simulated denied recheck.
+- Signed-out dev exports — PASS for all 15 free tools. Compressor demo, picker, drop, add, multiple files, AVIF input, compare, preset, JPG/PNG/WebP outputs, missed-target recovery, reset and two downloads on each 20/50/100 KB page with no Pro requests. Reopened the other 14 sample exports with Sharp or pdf-lib, including passport and CNIC PNGs, merged 6-page PDF, 2-page extraction, single-page scan, JPG-to-PDF and rendered JPG.
+- Pro dev downloads — PASS. Checked corrupt PDF, duplicate headers, field and manual mapping, preview, duplicate output names, cancellation and retry. Reopened two 2-page PDFs, a 4-page combined file and 100 single-page ZIP entries. Individual output matched ZIP bytes. Image checks included invalid input isolation, preset validation, rotation, duplicate names, text pixels, logo, transparency, 13,927-byte JPG under 20 KB, over-target recovery and partial ZIP (5 of 18 completed). Reopened outputs with Sharp and fflate.
+
+Worker preview:
+- npm run preview (8819) — OpenNext built and started locally. Sitemap URLs, public routes and packaged HTML matched exactly (24). All returned 200 without Set-Cookie and all 32 distinct referenced Next static assets returned 200. PDF worker 200 text/javascript. Both legacy redirects 301. Health healthy. Account and workspace redirects private no-store. Access 401 private no-store. Guide canonical, paid schema, private route exclusion and response headers passed three times.
+- Local signed billing checks repeated with expiry and renewal. An expired period denied access and a new paid period restored it. Ten unique events after replay. Failure, recovery, cancellation, stale delivery, origin checks, sign-out and session replay behaved as expected. The script logged the revocation mismatch separately, so its successful exit does not mean every check passed.
+
+Release blocker (P1):
+- Reproduced in local Worker preview with a disposable D1 account. Link a synthetic checkout, deliver signed active and completed events and verify /api/pro/access returns 200. Set revokedAt on that entitlement and confirm 403. Redeliver the identical valid completed event within the signature window. Expected 403 with the revocation retained. Observed 200 and a cleared revocation. The event count did not increase.
+- lib/billing/events.ts deduplicates the insert but still deletes and recreates the entitlement without revokedAt. Added a focused expected failure in lib/billing/billing.test.ts and tracked the fix in IMPROVE.md. Remove the .fails marker with the fix. Recheck duplicate and stale deliveries, renewal, expiry, recovery and both editors. No change to billing logic under this testing scope.
+
+Final checks:
+- Repeated the Edge workflows on Worker preview, including 27 routes at 375 and 1280 px, both workspaces down to 320 px, all free sample downloads and both Pro batches. Reopened all outputs checked on dev, including the 100 PDFs and partial ZIP (2 of 18 completed before cancellation). No observed uploads, ads or browser errors. No matches for checked fixture markers in dev/build/preview logs or public JS, checked secret identifiers in public JS, or preview server errors. Stopped local servers and removed temporary test configuration.
+- After adding the test-only billing reproduction, repeated typecheck and lint successfully. Vitest reported 131 passed and 1 expected failure in 20 files. Focused billing suite confirmed 8 passed and 1 expected failure. This is a known defect despite exit code 0. Updated README.md and CLAUDE.md to describe actual coverage.
+- Full git diff --check — FAIL only in generated .open-next/server-functions/default/handler.mjs. Excluded generated output and the pre-existing release bundle.
+
+Not tested and remaining gates:
+- Real Google OAuth, hosted Paddle sandbox checkout, portal and provider deliveries — NOT RUN per owner deferral. Synthetic sessions and local signatures cannot validate those integrations. Review account data disclosures, retention and billing terms before enabling providers. See IMPROVE.md.
+- Full human checklist, physical Android/iOS, print, external CDN-dependent CNIC PDF and every free-tool option — NOT RUN. Automated Edge checks used local files and stubbed external requests. Production, merge, deployment and live payments — NOT RUN by request.
+
 ## 2026-12-27 — Phase 4 Bulk Image Processor Pro
 
 Status: TESTED locally. No merge or deployment.

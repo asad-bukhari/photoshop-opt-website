@@ -40,7 +40,7 @@ All processing happens **entirely in the browser** using the HTML5 Canvas API. F
 | PDF export (CNIC) | `jsPDF`, loaded on demand from a CDN |
 | PDF build (new tools) | `pdf-lib` 1.17.1 (MIT), dynamic import on `/jpg-to-pdf`, `/merge-pdf`, `/split-pdf`, `/photo-to-scanned-pdf` and `/passport-photo-maker` |
 | PDF rendering | `pdfjs-dist` 6.4.299 (Apache-2.0), dynamic import on `/pdf-to-jpg`; worker served from `public/` |
-| Tests | Vitest (pure functions only) |
+| Tests | Vitest for helpers, access decisions, the Pro access route and local billing state |
 
 ## Bulk Image Processor (Pro)
 
@@ -137,7 +137,7 @@ Open http://localhost:3000.
 | `npm run build` | Production build (`next build`) |
 | `npm run preview` | Build the Cloudflare worker and run it locally with `wrangler dev` |
 | `npm run deploy` | Build with OpenNext and deploy to Cloudflare Workers |
-| `npm run test` | Run the Vitest pure-function tests |
+| `npm run test` | Run Vitest with synthetic fixtures and in-memory SQLite for billing. No provider credentials required. |
 | `npm run lint` / `npm run typecheck` | Type-check only (`tsc --noEmit`) |
 
 ---

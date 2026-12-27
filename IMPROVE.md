@@ -28,6 +28,8 @@ The compressor now checks strict decimal KB limits. Test on Android Chrome and i
 
 ## P1 — fix before promoting claims
 
+- [ ] **Preserve explicit Pro revocations during billing reconciliation.** Phase 5 local Worker preview reproduced a denied account regaining access after duplicate payment delivery. In lib/billing/events.ts, the event insert deduplicates but subsequent statements replace the entitlement without its revokedAt value. Preserve the revocation until an authorized reinstatement, including across stale events and renewals. Convert the expected failure in lib/billing/billing.test.ts to a normal test with the fix. Recheck signed duplicate delivery, expiry, cancellation, recovery and both editors against local D1 before release.
+
 - [ ] **Validate Paddle sandbox end to end before release.** Confirm hosted checkout and customer portal URL formats, both USD intervals, renewals, failed payments and cancellations with a real sandbox account and signed deliveries. Review billing disclosures, customer email sharing, retention, refunds, disputes, price changes, abandoned checkouts and customer recovery with the owner before any live integration. The sandbox implementation has no production payment mode.
 
 - [ ] **Approve account disclosures before enabling Google sign-in.** The privacy page currently says the site does not collect names. Optional Google authentication stores profile and session data in D1. Review retention, account deletion, Google data use, analytics on account pages and callback logging with the owner. Keep production auth disabled until the disclosures and production configuration are approved.
