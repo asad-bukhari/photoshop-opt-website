@@ -1,5 +1,9 @@
 import { copyFile, readFile, writeFile } from 'node:fs/promises';
 
+const emptyEnvironment = ['production', 'development', 'test']
+  .map(mode => `export const ${mode} = {};\n`).join('');
+await writeFile('.open-next/cloudflare/next-env.mjs', emptyEnvironment);
+
 const assets = '.open-next/assets';
 const manifest = async name => JSON.parse(await readFile(`.next/${name}-manifest.json`, 'utf8'));
 const { routes } = await manifest('prerender');

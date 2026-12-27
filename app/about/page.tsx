@@ -80,7 +80,7 @@ export default function AboutPage() {
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-doc">Featured project</p>
           <h2 id="project-title" className="mt-2 font-display text-2xl font-bold text-ink">Zaibi Tools</h2>
-          <p className="mt-2 max-w-2xl text-ink-soft">{getNavTools().length} practical utilities for photographs, PDFs, signatures and print-ready documents. No account required, and file processing takes place in your browser.</p>
+          <p className="mt-2 max-w-2xl text-ink-soft">{getNavTools().filter(tool => !tool.pro).length} practical utilities for photographs, PDFs, signatures and print-ready documents. These free tools process files in your browser without an account. The two Pro workspaces are currently unavailable.</p>
           <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-doc"><ShieldCheck aria-hidden className="h-4 w-4" /> Files stay on your device</span>
         </div>
         <a href="/#tools" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-doc px-5 text-sm font-semibold text-white hover:bg-doc-bright">Explore the tools <ArrowRight aria-hidden className="h-4 w-4" /></a>

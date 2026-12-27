@@ -2,6 +2,15 @@
 
 ## Public page delivery
 
+### Bulk image follow-ups
+
+- Profile peak memory on physical low-memory Android devices during large image decoding, cancellation and ZIP export. Desktop viewport tests cannot measure device memory pressure. Revisit the Pro batch limits using those results.
+
+### Bulk PDF follow-ups
+
+- [ ] Verify larger image-heavy templates on physical Android and iOS devices before increasing batch limits. Test regional scripts separately before promising support beyond the standard PDF font.
+- [ ] XLSX import is deferred. Keep CSV as the supported source until the owner approves an XLSX dependency and import requirements.
+
 Preview and deploy package prerendered pages using scripts/static-pages.mjs. Keep document navigation on native anchors. Monitor HTTP status and static asset delivery across public pages after each release. Health alone missed intermittent Worker CPU failures on PR #41.
 
 Prioritized backlog for Zaibi Tools. Based on `main` at `da3222a` (2026-10-29). Uncommitted work is out of scope.
@@ -18,6 +27,20 @@ The compressor now checks strict decimal KB limits. Test on Android Chrome and i
 ---
 
 ## P1 — fix before promoting claims
+
+- [ ] Confirm that any historical deployment token in previously tracked build output has been revoked. The public release stops tracking the generated environment module and removes compiled environment values before upload. No Git history rewrite or token rotation was performed.
+
+- [x] Clarify public availability across guides, navigation, FAQ, About, Privacy and Terms. All 15 free tools remain available. Account and billing disclosures still need review before any provider launch.
+
+- [ ] **Review the [Phase 6 account data inventory](docs/account-data-review.md) before provider activation.** Approve changes for Privacy, About, Terms and checkout, plus a verified support channel. Define retention, account deletion, subscription cancellation and backup handling. Confirm which provider tokens need storage and how they are protected.
+- [ ] **Check callback logging at ingress.** A synthetic OAuth error request exposed its query marker in the local dev log even though the browser received a generic redirect. Verify production redaction, access and retention before real sign-in. Use disposable markers only.
+- [ ] **Decide analytics coverage on account and editor pages.** Both scripts were requested on private routes. Determine whether to exclude them or review their actual payloads in an approved isolated environment. Stubbed script requests do not establish vendor behavior.
+
+- [x] **Preserve explicit Pro revocations during billing reconciliation.** Fixed and verified locally on 2026-12-27. Signed synthetic replay, cancellation, stale events, reactivation and renewal preserved revokedAt and denied both editors on dev and Worker preview. The former expected failure is a normal regression. This change cannot recover a timestamp lost before the fix.
+
+- [ ] **Validate Paddle sandbox end to end before release.** Confirm hosted checkout and customer portal URL formats, both USD intervals, renewals, failed payments and cancellations with a real sandbox account and signed deliveries. Review billing disclosures, customer email sharing, retention, refunds, disputes, price changes, abandoned checkouts and customer recovery with the owner before any live integration. The sandbox implementation has no production payment mode.
+
+- [ ] **Approve account disclosures before enabling Google sign-in.** The privacy page currently says the site does not collect names. Optional Google authentication stores profile and session data in D1. Review retention, account deletion, Google data use, analytics on account pages and callback logging with the owner. Keep production auth disabled until the disclosures and production configuration are approved.
 
 - [ ] **I-08 — Replace stale deployment docs and verify Workers Builds.** `README.md:118` still says deployment is manual; this branch corrects the old `CLAUDE.md` line. The project rule is Workers Builds auto-deploy on merge to `main` with no GitHub Actions. The repo has no proof of the dashboard setting. Manual `npm run deploy` succeeded on 2026-10-31 and the live routes were verified, but Workers Builds still did not publish the merges. Confirm the setting in Cloudflare, record it in `WORKLOG.md`, and update `README.md`. No Pages references were found.
 

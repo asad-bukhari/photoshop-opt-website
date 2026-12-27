@@ -1,10 +1,14 @@
 # Zaibi Tools — Browser Image, Photo and CNIC Tools
 
+## Public availability
+
+The 15 free tools are available without accounts. Both Pro guides describe unavailable features. The public Worker has no D1 binding. Authentication accepts only a localhost origin, checkout requires a verified session and the webhook requires D1. Real sign-in and payments are disabled. The Pro instructions below describe local development only.
+
 ## Mobile workflows
 
 Choose a photo to process it automatically where defaults are sufficient. Tap Download to save. Editors keep required choices visible, and multi-page workflows allow ordering or range selection before generation. Expand help or optional settings as needed. The compressor uses decimal KB and checks the actual encoded bytes. A photo under 20 KB must be at most 19,999 bytes. Oversized results carry a warning.
 
-A browser-only, zero-server web portal hosting fifteen document utilities plus focused KB-target pages:
+The fifteen free browser tools and focused KB pages work without an account:
 
 - **Photo & Signature Resizer** (`/photo-signature-resizer`) — resize a photo or signature to exact pixels or mm at a chosen DPI, set a maximum and minimum KB, crop, add an optional name/date strip, and download JPG, PNG or WebP.
 - **Crop & Rotate Image** (`/crop-rotate-image`) — trim edges with sliders, rotate in 90-degree steps and download JPG, PNG or WebP.
@@ -40,9 +44,74 @@ All processing happens **entirely in the browser** using the HTML5 Canvas API. F
 | PDF export (CNIC) | `jsPDF`, loaded on demand from a CDN |
 | PDF build (new tools) | `pdf-lib` 1.17.1 (MIT), dynamic import on `/jpg-to-pdf`, `/merge-pdf`, `/split-pdf`, `/photo-to-scanned-pdf` and `/passport-photo-maker` |
 | PDF rendering | `pdfjs-dist` 6.4.299 (Apache-2.0), dynamic import on `/pdf-to-jpg`; worker served from `public/` |
-| Tests | Vitest (pure functions only) |
+| Tests | Vitest for helpers, access decisions, the Pro access route and local billing state |
 
-No database, no backend API beyond a health check. Vitest covers pure functions; Canvas and print flows are checked by hand.
+## Bulk Image Processor (Pro)
+
+Open `/bulk-image-processor` for the guide or `/account/bulk-image-processor` for the Pro workspace. The free `/image-compressor` still handles multiple files without sign-in.
+
+1. Select up to 50 JPG, PNG, WebP or browser-supported AVIF files. Each source is limited to 20 MB and 32 megapixels.
+2. Keep original dimensions, fit within bounds or center-crop to exact dimensions. Outputs are limited to 6,000 pixels per side and 16 megapixels. Optionally add text or a logo (5 MB and 4 megapixels maximum).
+3. Select JPG (white background), WebP or PNG. JPG and WebP support fixed quality or a strict size target in decimal KB. PNG preserves transparency and has no size target. Name results with `{name}`, `{index}`, `{width}` and `{height}`. Duplicate names get numeric suffixes.
+4. Review each result. Processing runs sequentially in the browser and retains up to 50 MB of outputs. Cancel to keep completed files. The ZIP contains only successful results within target. Oversized results remain available individually at the requested dimensions.
+
+Save a JSON preset to reuse options and the naming pattern. The preset excludes images, logo, watermark text and account data. Supply private inputs again after loading it.
+
+## Bulk PDF Generator (Pro)
+
+Open `/bulk-pdf-generator` for the public guide. The editor at `/account/bulk-pdf-generator` requires an active Pro entitlement. Google and Paddle configuration is described below. The 15 free tools remain available anonymously.
+
+1. Export one worksheet as comma-separated UTF-8 CSV with unique column headers. Keep IDs as text to preserve leading zeros. XLSX import is deferred.
+2. Choose a PDF with editable text fields or a flat page. Matching headers are selected automatically, ignoring case. Change the dropdowns to override them. Unmapped optional fields retain the template value, so start with a clean template.
+3. For flat pages choose the page, add text, select its column and tap the preview. Adjust left and top as percentages of the visible page and size in points. Inspect several records and pages before generating.
+4. Use a pattern such as `award-{ID}-{row}`. Column names in patterns are case sensitive. The reserved `{row}` token counts from one. The editor replaces unsafe characters and rejects duplicate filenames. Mapped values must be present on every record.
+5. Choose whether to combine pages, generate, then download the ZIP, individual PDFs or the combined PDF in CSV order. Cancel between records to discard an unfinished batch. Save completed files before changing settings or leaving the page.
+
+The browser processes a single CSV (up to 1 MB, 100 data rows, 100 columns, 4,096 characters per cell) and a single PDF (up to 5 MB, 10 pages and 100 editable text fields). Up to 50 manual placements, 200 output pages and 30 MB of individual PDFs per batch. Split large batches on devices with limited memory. PDF forms are flattened. Mapped text must be single-line and supported by standard Helvetica. No OCR, XFA, protected files or digital signature preservation. Preview checks cannot guarantee every unusual PDF layout.
+
+The server checks access at workspace entry and again before generating via a bodyless `GET /api/pro/access`. No document or CSV content is needed for that request. The check controls access to the workspace and cannot recall client code or files already downloaded. No server-side generation or document storage is involved.
+
+## Optional accounts (local development)
+
+Public documents remain static. The Worker handles health, Google authentication and optional Paddle sandbox billing. Account records, sessions and billing state use local Cloudflare D1. No tool sends files to D1. No live payment integration is enabled.
+
+1. Use Node 22.23 or later in the same Linux environment as the dependencies. Run `npm ci` and `npx wrangler d1 migrations apply DB --env local --local` from the repository root. A repeat run should find no pending migrations. Keep the all-zero database ID local.
+2. Configure a Google OAuth Web application, consent screen and test users. Register `http://localhost:3000/api/auth/callback/google` for development and `http://localhost:8787/api/auth/callback/google` for preview. Match the exact port, host and scheme in the browser, Google configuration and BETTER_AUTH_URL.
+3. Check `git check-ignore .dev.vars .dev.vars.local`. Put real values only in an ignored local `.dev.vars` file. Generate a private random secret of at least 32 bytes. These examples are placeholders.
+
+```text
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=<random-secret>
+GOOGLE_CLIENT_ID=<web-client-id>
+GOOGLE_CLIENT_SECRET=<web-client-secret>
+```
+
+4. For the optional local account environment run `NEXT_DEV_WRANGLER_ENV=local npm run dev`. Open `/account`, sign in with a Google test user, confirm Free, then use `/sign-out`. Revisit `/account` to confirm the redirect. For `npm run preview -- --env local`, change the origin to `http://localhost:8787` and restart. Without configuration, sign-in is unavailable and all free tools remain accessible.
+5. The public build must use the default environment. Never deploy the local environment. Before enabling any provider, resolve the open questions in [the privacy review](docs/account-data-review.md), obtain owner approval, configure and test production infrastructure, and separately review the localhost restriction.
+
+## Pro billing in Paddle sandbox
+
+Use the [Paddle sandbox](https://developer.paddle.com/build/tools/sandbox/) only. Run all local migrations above, including 0003 and 0004. The free tools require neither billing nor login. The account page shows a disabled sandbox message until configuration is complete.
+
+1. In the sandbox catalog create one Pro product with two recurring USD prices, quantity one, no trial. Set monthly to $7.99 and annual to $59.00. The Worker checks price amount, USD currency and interval before starting checkout.
+2. Configure the sandbox [default payment link](https://developer.paddle.com/build/transactions/default-payment-link/) required to create transactions. Create a [hosted checkout](https://developer.paddle.com/paddle-js/about/hosted-checkout/) with a sandbox launch URL on a Paddle sandbox subdomain such as `<name>.sandbox.paddle.io`. Use a bare `/checkout/hsc_...` link with no query or fragment. Set the return destination to the account page. This app passes a server-created transaction ID to Paddle. It never reads card details or accepts a return URL as proof of payment.
+3. Create a sandbox API key with permissions to read prices and create customers, transactions and customer portal sessions. Configure a sandbox webhook notification destination for `POST /api/billing/webhook`. Delivery from Paddle requires an owner-approved reachable HTTPS endpoint. Localhost alone cannot receive external notifications. Do not expose the whole development server. No tunnel or deployment is configured here.
+4. Subscribe to `transaction.completed`, `transaction.payment_failed`, `transaction.past_due` and subscription events for created, activated, updated, resumed, paused, past_due, canceled and trialing. Store the destination signing secret separately from the API key. Keep the server clock synchronized.
+5. Add these placeholders with real **sandbox** values to the ignored local `.dev.vars` alongside the Google settings. Restart the local server. Price amounts default to the values shown. Update the catalog IDs and cents together when changing prices.
+
+```text
+PADDLE_SANDBOX_API_KEY=<sandbox-api-key>
+PADDLE_SANDBOX_WEBHOOK_SECRET=<destination-signing-secret>
+PADDLE_SANDBOX_CHECKOUT_URL=https://<name>.sandbox.paddle.io/checkout/<hosted-checkout-id>
+PADDLE_MONTHLY_PRICE_ID=<monthly-price-id>
+PADDLE_ANNUAL_PRICE_ID=<annual-price-id>
+PADDLE_MONTHLY_CENTS=799
+PADDLE_ANNUAL_CENTS=5900
+```
+
+Use a verified Google test account with a fresh email in the sandbox. The Worker creates a customer for that user and never adopts an existing customer by email. A pending checkout reuses the same transaction for 30 minutes and blocks switching intervals during that window. Recheck the account after webhook delivery. The portal button creates a new short-lived link for the signed-in customer's billing account. Never share or log the portal URL.
+
+Test both intervals with sandbox payment methods only. Verify that an abandoned checkout stays Free, payment plus active subscription shows Pro, paid renewal extends access, failed payment removes access, and scheduled cancellation keeps access until period end. Confirm immediate cancellation, expiry, bad signatures, duplicate and stale deliveries, and portal isolation. Use local synthetic fixtures for tests without credentials. There is no test bypass in the app.
 
 ---
 
@@ -72,7 +141,7 @@ Open http://localhost:3000.
 | `npm run build` | Production build (`next build`) |
 | `npm run preview` | Build the Cloudflare worker and run it locally with `wrangler dev` |
 | `npm run deploy` | Build with OpenNext and deploy to Cloudflare Workers |
-| `npm run test` | Run the Vitest pure-function tests |
+| `npm run test` | Run Vitest with synthetic fixtures and in-memory SQLite for billing. No provider credentials required. |
 | `npm run lint` / `npm run typecheck` | Type-check only (`tsc --noEmit`) |
 
 ---
@@ -200,7 +269,7 @@ CLOUDFLARE_API_TOKEN=...
 CLOUDFLARE_ACCOUNT_ID=...
 ```
 
-This lets `npm run deploy` run non-interactively without `wrangler login`.
+Use deployment credentials only for Wrangler. OpenNext can compile local environment files into its generated server module. The mandatory `scripts/static-pages.mjs` packaging step replaces those exports with empty objects for this public-only Worker. Never upload raw build output before that step. Keep the generated environment module out of Git. Runtime bindings must be reviewed separately.
 
 The pdf.js worker is copied to `public/pdf.worker.min.mjs` by `predev` and `prebuild`; it is generated and gitignored.
 
@@ -224,7 +293,7 @@ Check Workers Builds after merge. Verify that public pages are served as assets.
 
 ## Privacy & security
 
-- **Zero-server:** all image and document processing runs client-side; nothing is uploaded.
+- All image and document processing runs client-side. Account requests contain no tool files.
 - **Metadata stripping:** re-encoding through Canvas drops EXIF/GPS data.
 - **Preview URLs:** file previews use object URLs that are revoked on reset, source change and unmount.
 - **Security headers** (set in `next.config.ts`): `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.

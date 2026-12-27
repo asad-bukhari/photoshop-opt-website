@@ -1036,6 +1036,68 @@ export const TOOLS: ToolEntry[] = [
     kind: 'landing',
     version: '1.0.0',
     status: 'live'
+  },
+  {
+    id: 'bulk-image-processor',
+    slug: 'bulk-image-processor',
+    pro: true,
+    name: 'Bulk Image Processor · Pro unavailable',
+    shortName: 'Batch images · Pro unavailable',
+    category: 'photos',
+    icon: 'image',
+    description: 'Resize, watermark, convert and rename photos together. Save reusable settings and download a ZIP.',
+    metaTitle: 'Bulk Image Processor | Pro',
+    metaDescription: 'Preview bulk image resizing, watermarks and ZIP export. Pro is currently unavailable. Try the free multi-image compressor.',
+    h1: 'Bulk Image Processor',
+    intro: 'Prepare a set of images for a shop, portfolio or publication with matching dimensions, watermarks and filenames.',
+    howToSteps: [
+      { title: 'Choose photos', body: 'Select or drop JPG, PNG, WebP or browser-supported AVIF files.' },
+      { title: 'Set up the batch', body: 'Choose a resize mode, format, quality or size target. Add optional text or a logo and a filename pattern.' },
+      { title: 'Review results', body: 'Check the measured dimensions and bytes. Save images individually or download the successful results together.' }
+    ],
+    faq: [
+      { question: 'Can I compress multiple photos for free?', answer: 'Yes. Image Compressor still processes multiple files without login. The Pro preview describes reusable workflows, watermarks, custom naming and ZIP export.' },
+      { question: 'What does the preset save?', answer: 'It saves settings and the filename pattern in a local JSON file. Add watermark text or select a logo again after importing it.' },
+      { question: 'What if a photo misses the size target?', answer: 'The tool keeps your chosen dimensions and flags the result. Save it individually or change the settings and try again.' }
+    ],
+    relatedIds: ['image-compressor', 'image-converter', 'crop-rotate-image'],
+    keywords: ['batch images', 'watermark', 'ZIP', 'resize photos'],
+    features: ['Reusable presets', 'Per-file results', 'ZIP export'],
+    actionLabel: 'Explore Bulk Image Processor',
+    kind: 'tool',
+    version: '1.0.0',
+    status: 'live'
+  },
+  {
+    id: 'bulk-pdf-generator',
+    slug: 'bulk-pdf-generator',
+    pro: true,
+    name: 'Bulk PDF Generator · Pro unavailable',
+    shortName: 'Bulk PDF · Pro unavailable',
+    category: 'pdf',
+    icon: 'files',
+    description: 'Fill a PDF template for every row in a CSV and save the results as a ZIP.',
+    metaTitle: 'Bulk PDF Generator from CSV | Pro',
+    metaDescription: 'Preview PDF generation from CSV rows. Pro is currently unavailable. Merge existing PDFs for free.',
+    h1: 'Bulk PDF Generator',
+    intro: 'Turn a list of names, order numbers or other CSV data into personalized PDFs with one template.',
+    howToSteps: [
+      { title: 'Choose two files', body: 'Start with a UTF-8 CSV with column headers and a PDF template.' },
+      { title: 'Map and preview', body: 'Match columns to text fields or place text on a page. Check several records before exporting.' },
+      { title: 'Save the batch', body: 'Use a column or row number for unique filenames. Download individual files, a ZIP or one combined PDF.' }
+    ],
+    faq: [
+      { question: 'Can I use an Excel file?', answer: 'Export the worksheet as a UTF-8 CSV first. XLSX files are not supported.' },
+      { question: 'Can I fill a PDF without form fields?', answer: 'Yes. Choose a column and tap the preview to place text. There is no OCR or automatic field detection on flat pages.' },
+      { question: 'Is this a free tool?', answer: 'This Pro workspace is currently unavailable. The existing free PDF tools still work without an account.' }
+    ],
+    relatedIds: ['merge-pdf', 'split-pdf', 'jpg-to-pdf'],
+    keywords: ['mail merge', 'CSV to PDF', 'bulk certificates', 'batch PDF'],
+    features: ['CSV mapping', 'ZIP download'],
+    actionLabel: 'Explore Bulk PDF Generator',
+    kind: 'tool',
+    version: '1.0.0',
+    status: 'live'
   }
 ];
 

@@ -1,0 +1,4 @@
+CREATE TABLE checkout_lock (
+  userId TEXT PRIMARY KEY NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+  expiresAt INTEGER NOT NULL
+);

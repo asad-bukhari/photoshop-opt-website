@@ -15,6 +15,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "better-auth": "^1.7.32",
+    "fflate": "^0.8.2",
     "lucide-react": "^0.546.0",
     "next": "^16.4.3",
     "pdf-lib": "^1.17.1",

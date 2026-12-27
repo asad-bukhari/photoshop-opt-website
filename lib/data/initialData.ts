@@ -17,7 +17,7 @@ export const CNIC_WATERMARK_PRESETS = [
 export const FAQ_ITEMS = [
   {
     question: 'Are the tools free?',
-    answer: 'Yes. Both tools are free and do not require an account.'
+    answer: 'The 15 free tools work without an account. Bulk PDF Generator and Bulk Image Processor are Pro previews. Their workspaces are currently unavailable.'
   },
   {
     question: 'Do my files get uploaded?',

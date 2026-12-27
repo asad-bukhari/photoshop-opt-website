@@ -11,10 +11,10 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="December 15, 2026">
+    <LegalPage title="Privacy Policy" updated="December 27, 2026">
       <p>
         Zaibi Tools (&quot;we&quot;, &quot;us&quot;) operates zaibitools.com. This policy explains what information is
-        processed when you use our browser-based image and CNIC tools.
+        processed when you use our browser-based image, PDF and document tools.
       </p>
 
       <h2>Your files stay in your browser</h2>
@@ -25,7 +25,7 @@ export default function PrivacyPage() {
       </p>
 
       <h2>Information we process</h2>
-      <p>We do not require accounts and do not collect names, addresses, or uploaded content. We may process:</p>
+      <p>All 15 free tools work without an account. Sign-in and checkout are disabled on this site. The Pro pages describe features only. We do not create account or billing records through these pages. We may process:</p>
       <ul>
         <li>
           Aggregated usage analytics (pages viewed, approximate region, device type) through Google Analytics 4 and

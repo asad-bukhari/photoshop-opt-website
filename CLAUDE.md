@@ -1,6 +1,26 @@
 # CLAUDE.md
 
+## Public release boundary
+
+Always run scripts/static-pages.mjs after OpenNext builds and before preview or upload. The public Worker needs no compiled environment values. Verify the generated environment module exports only empty objects and scan the final dry-run package without logging credentials.
+
+The default Worker is public-only. Do not bind a database or enable accounts, checkout or webhooks in production. Pro pages are previews without editor links or offers. The local D1 binding is scoped to the local Wrangler environment. Use NEXT_DEV_WRANGLER_ENV=local for local account development. Never deploy that environment. See README.md for local setup.
+
+## Billing revocations
+
+An explicit entitlement.revokedAt belongs to the user, subscription and plan. Preserve that timestamp during all webhook reconciliation, including inactive periods, retries and renewals. Only update the corresponding paid dates when a valid period returns. Clearing a revocation still requires an active paid period for access. Keep duplicate delivery and lifecycle regression coverage in lib/billing/billing.test.ts.
+
+## Bulk image processing
+
+Keep the static Pro guide at `/bulk-image-processor` separate from the dynamic `/account/bulk-image-processor` workspace. Check Pro access on entry and before each run via `/api/pro/access`. Access checks cannot retract code already delivered to a browser. Keep source files, names, settings, Canvas work and ZIP generation local. Use `lib/utils/bulkImage.ts` for validation and geometry and `lib/utils/bulkImageCanvas.ts` for processing and lazy ZIP export. Keep the free compressor and KB pages independent of these limits and checks.
+
 ## Public page delivery
+
+The 15 original tools remain free. Bulk PDF Generator is a Pro registry entry with a static public guide at /bulk-pdf-generator. Keep /account/bulk-pdf-generator dynamic and noindex. Check getProAccess() there and use /api/pro/access before starting a batch. No filenames, mappings, rows or documents belong in requests or logs. lib/utils/bulkCsv.ts handles parsing and names. lib/utils/bulkPdf.ts uses pdf-lib and fflate on demand. Reuse the same renderer for preview and output. Test only with synthetic data. Never ship session fixtures or a bypass.
+
+Phase 2 uses the sandbox API only. See README for setup. Billing POST actions require the configured origin and a verified Better Auth identity. The webhook verifies Paddle-Signature on unmodified bytes before parsing. D1 batch writes reconcile the latest payment and subscription separately by occurred_at. The server-created customer and original transaction must match. Never grant from query parameters, client metadata or a portal redirect. Keep webhook bodies, portal URLs and keys out of logs. No billing scripts belong in the static layout.
+
+Keep Google authentication in the dynamic account routes and /api/auth/[...all]. Never read sessions in the public layout. Use getProAccess() from lib/auth/server.ts on the server and permit Pro operations only on status 200. Access dates in migrations/0002_access.sql are Unix milliseconds. No public route may write entitlements. Use local D1 only and follow the README setup. The placeholder binding is unsuitable for release.
 
 Preview and deploy package prerendered pages using scripts/static-pages.mjs. Keep document navigation on native anchors. Monitor HTTP status and static asset delivery across public pages after each release. Health alone missed intermittent Worker CPU failures on PR #41.
 
@@ -23,13 +43,13 @@ npm install
 npm run dev          # Next dev server (localhost:3000)
 npm run typecheck    # tsc --noEmit
 npm run lint         # same as typecheck
-npm run test         # vitest run (pure functions only)
+npm run test         # vitest run
 npm run build        # next build (with the required NODE_OPTIONS prefix)
 npm run preview      # OpenNext build + wrangler dev
 npm run deploy       # manual fallback only
 ```
 
-Vitest covers pure functions (`npm run test`, config in `vitest.config.mts`). Use `npm run dev` for changed routes, then `typecheck`, `test`, `build`, `preview`, and the manual checklist in `AGENTS.md`. Never claim a check passed unless it was run. The owner performs the final production deploy.
+Vitest covers helpers, access decisions, the mocked Pro access route and local billing state (`npm run test`, config in `vitest.config.mts`). Use synthetic data for local D1 and browser checks. Record provider tests separately. Use `npm run dev` for changed routes, then `typecheck`, `test`, `build`, `preview`, and the manual checklist in `AGENTS.md`. Never claim a check passed unless it was run. The owner performs the final production deploy.
 
 ## Technical gotchas
 

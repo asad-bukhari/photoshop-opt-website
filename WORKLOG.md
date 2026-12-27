@@ -4,6 +4,343 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-27 — Public release with accounts and payments disabled
+
+Status: TESTED locally. Owner approved factual disclosures and deployment of the public update only. Phase 7 skipped.
+Branch: `feature/public-release` from Phase 6 at `7149766`. Release together against main to avoid intermediate deployments.
+
+Plan:
+- Keep all 15 free tools and both public guides. Mark Pro unavailable in navigation, metadata and guides. Update About, FAQ, Privacy and Terms to describe current availability. Provide free alternatives. No signup, checkout, billing or real provider use.
+- Isolate local D1 in wrangler.jsonc, keep the existing production Worker asset binding and fail closed on private routes in the public release. Check auth, billing and access handlers and cover disabled paths with tests. No Phase 7 analytics changes.
+- Verify typecheck, lint, tests, build, dev, Worker preview and bundle size. Exercise all public routes, private endpoints, redirects, static assets, mobile/desktop and anonymous downloads with synthetic files. Verify no credentials or generated changes staged. Merge only a tested release, monitor Workers Builds, use authorized fallback if necessary and verify live. Preserve both stashes and release bundle.
+- Risks include accidental enabling of account flows, local D1 config reaching production, stale static documents, Worker size, and unintended changes to free features. Record actual results, including any failed checks.
+
+Changes and checks:
+- Isolated D1 in the local Wrangler environment and restricted authentication configuration to localhost. Added disabled auth and billing endpoint coverage. The default Worker has no DB binding. Both Pro guides are marked unavailable with free alternatives, no checkout links and WebPage metadata without a software offer. Updated About, Privacy, Terms, footer, FAQ, sitemap, README.md, CLAUDE.md and IMPROVE.md. Free engines unchanged.
+- Before deployment, the existing Worker had only ASSETS. The available token could read Worker settings but D1 discovery returned 401. The public release requires no D1 provisioning. No real Google or Paddle operations, account configuration, paid subscriptions or customer data were requested for this release. The live root and health returned 200 and /bulk-image-processor returned 404.
+- Ubuntu-22.04 offline lockfile dry run, npm run typecheck, npm run lint, npm run test -- --maxWorkers=2 (136 tests in 21 files), focused billing tests (12) and npm run build — PASS.
+- npm run dev on 3179 — PASS. All 24 public pages returned 200. Both guides, FAQ/footer and approved disclosure updates checked. Sign-in displayed the unavailable notice. Account, sign-out and both workspaces redirected to sign-in. Access 401, six disabled auth and billing POSTs 503 with no-store, no cookies or redirects. Healthy API, sitemap and PDF worker 200 application/javascript, legacy redirects 301. No unexpected server errors.
+- Automated Edge on dev — PASS. 27 routes at both 375 and 1280 px, dark OS preference, no horizontal overflow, no account or checkout links, two anonymous image results and no observed browser errors, uploads or ads. External scripts stubbed.
+- First Worker preview — all free tools exported synthetic samples. Reopened JPG/PNG/WebP and 14 other exports using Sharp and pdf-lib. The initial file scan hit a directory with a file extension. Corrected scanning to read files only. Found local deployment credentials in the generated server environment module, absent from public assets. Stopped before upload. The current token differs from the historical tracked module. Owner approved removing only that module from the index and ignoring it. Historical revocation remains unverified.
+- Updated scripts/static-pages.mjs to clear compiled environment values before preview and deployment. Repeated typecheck, lint, all 136 tests, build and npm run preview — PASS. Generated module contains three empty exports. No configured Cloudflare credential matches across 1,538 generated files or three dry-run outputs. No client secret markers. Compressed Worker 2,175.13 KiB.
+- Final preview on 8819 — PASS. 24 public pages matched the packaged HTML and sitemap. All 32 static references loaded. PDF worker 200 text/javascript. Same private redirects and disabled POSTs as dev. Repeated both Edge widths and compressor downloads, AVIF, preset, compare, reset, oversized recovery and KB landing pages. No unexpected preview server errors.
+- Full working-tree git diff --check failed only on generated handler.mjs whitespace. Excluded remaining generated changes and preserved both stashes and the release bundle.
+- NOT RUN by scope: real Google, Paddle, D1 provisioning, live payments, physical devices, print and comprehensive manual checks. Deployment verification follows separately.
+
+## 2026-12-27 — Phase 6 account and billing privacy review
+
+Status: TESTED locally. Internal review complete. Disclosure and provider decisions remain open. Public copy unchanged.
+Branch: `feature/pro-phase-6` from `fix/preserve-pro-revocations` at `7a433ee` (draft PR #50).
+
+Goal:
+- Resolve the evidence gap behind the open account disclosure item in IMPROVE.md. The privacy page says names are not collected. Optional accounts store profile data, and lib/billing/paddle.ts sends an email when creating a sandbox customer. Prepare an owner review of what the app stores and shares. Preserve anonymous free tools and on-device file processing.
+
+Plan after approval:
+1. Trace account, session, billing and entitlement fields through migrations/0001–0004, lib/auth/server.ts, lib/billing, app/api/auth, app/api/billing and app/api/pro/access. Record each source, purpose, destination, storage location, expiry and deletion behavior. Distinguish observed behavior from configuration-dependent or unknown behavior.
+2. Inspect app/layout.tsx, account and workspace pages, callback redirects, cache headers and logs. Use synthetic local D1 accounts and stubbed network requests to check whether profile fields, session data, billing identifiers, filenames or document contents reach public HTML, analytics requests, URLs or logs. Record only redacted findings. Document what stubs cannot verify.
+3. Compare findings with app/privacy/page.tsx, app/terms/page.tsx, lib/data/initialData.ts and account copy. Prepare an internal docs/account-data-review.md with file references, discrepancies, draft wording and questions on retention, deletion, analytics, billing disclosures and support. Keep public copy unchanged until separately approved.
+4. Add focused regression tests under lib/auth or lib/billing for confirmed gaps where feasible. Document reproducible issues and proposed fixes in IMPROVE.md and results in WORKLOG.md. Update README.md and CLAUDE.md only if verification instructions change. Seek approval before runtime changes, new services, legal text or product policy decisions.
+
+Risks and checks:
+- Avoid confusing local processing of tool files with storage of account data. A synthetic test cannot establish provider retention or real OAuth and checkout behavior. Keep real Google OAuth and Paddle testing deferred. No live payments, secrets, production data, configuration changes, merge or deployment.
+- Verify documentation against source, run git diff --check on intended files and compare the branch with PR #50. For tests or code changes run npm run typecheck, npm run lint, npm run test and npm run build in Ubuntu-22.04. Run local dev and Worker preview for route checks with synthetic fixtures. Verify anonymous access, private no-store responses, both Pro gates, revoked access after replay, public assets, 375/1280 px layouts and network and log checks. Explicitly list unverified items.
+
+What changed:
+- Added [the internal review](docs/account-data-review.md), including the D1 inventory, lifecycle, recipients, local evidence, unverified provider behavior, owner decisions and draft language. Recorded follow-ups in IMPROVE.md. No changes to public wording, routes, runtime behavior, dependencies, provider settings or deployment. git diff --exit-code against the billing fix for app, components, lib/data and public returned 0.
+- Extended lib/billing/billing.test.ts to check the exact mocked checkout and portal paths and JSON bodies plus the normalized fields retained from a synthetic event with unrelated personal data. No real provider traffic. Existing verification commands remain unchanged.
+
+Findings:
+- Account profile and billing records need disclosure separately from on-device file processing. Privacy omits optional name collection, sessions and billing email sharing. About counts Pro tools in its no-account claim. Terms omits subscriptions. Retention, deletion, provider token handling, support, callback logging and analytics scope need owner decisions. See the internal review for source references and limits.
+
+Checks:
+- Ubuntu-22.04 offline lockfile dry run, npm run typecheck, npm run lint, npm run test -- lib/billing/billing.test.ts (12 passed), npm run test -- --maxWorkers=2 (135 passed in 20 files), npm run build — PASS.
+- npm run dev (3179) — 24 public pages returned 200 both anonymously and with a synthetic account. No tested session, profile or billing markers and no Set-Cookie on authenticated public HTML. Healthy API, sitemap 200, PDF worker 200 application/javascript, both legacy redirects 301, private workspace/account redirects 307, empty access 401 and unsupported auth GETs 404.
+- Synthetic D1 on dev — first concurrent harness encountered SQLITE_BUSY during sign-out/cleanup. Reran separately after the other fixtures exited. Confirmed no previous matching account remained. Signed billing lifecycle, denial after replay and renewal, origin rejection, logout, session replay and dependent row cleanup passed. The callback error simulation returned 302 to a generic sign-in error with no-store. Its incoming synthetic state marker appeared in the development log. No tested identity, session or secret marker matched the scanned log.
+- Automated Edge on dev — 27 routes at 375 and 1280 px, logged-in account at both widths, both editors also at 320 px. Synthetic image and PDF batches, cancellation and downloads completed. Both analytics script hosts requested. Stubbed external responses. No observed upload, external cookie, private-path referrer, selected markers in URLs/bodies/referrers or console, ads or browser errors. This cannot establish actual analytics payloads.
+
+- npm run preview (8819) — PASS. Repeated signed and anonymous route checks, D1 lifecycle, logout and dependent-row cleanup, privacy probes and automated Edge checks above. Both workspaces denied revoked access after duplicate payment and renewal. No selected request or console markers or uploads observed. A generic 302 callback error returned no-store. The state marker was absent in local Worker logs (two dev matches, zero preview). Matched all 24 packaged pages to sitemap, fetched 32 static references, verified PDF worker 200 text/javascript and repeated guide/header checks three times.
+- Scans found none of the checked secret identifiers or synthetic markers in public JS/HTML. No tested secret, profile or document markers or server error patterns in dev, build and preview scans apart from the separately checked dev callback marker. Stopped servers and removed temporary synthetic configuration. All 27 local links checked in the review resolved.
+- Full git diff --check — FAIL only on generated .open-next/server-functions/default/handler.mjs whitespace. Excluded generated files and the existing bundle.
+
+Not tested:
+- Real Google OAuth, Paddle sandbox and live payments — NOT RUN by owner request. Production logs, provider retention, actual analytics scripts, physical devices, print and full manual checklist — NOT RUN. Local simulated errors cannot verify successful provider callbacks or production logging. No merge or deployment.
+
+Commit/PR:
+- Staged whitespace check passed. Review 99387ac, [draft PR #51](https://github.com/asad-bukhari/photoshop-opt-website/pull/51) targets the billing fix. GitHub CLI returned the PR URL despite a WSL systemd user session startup warning.
+
+## 2026-12-27 — Preserve explicit Pro revocations during billing updates
+
+Status: TESTED locally. Phase 5 revocation blocker resolved on this branch. No merge or deployment.
+Branch: `fix/preserve-pro-revocations` from Phase 5 `feature/pro-phase-5` at `10c878b` (PR #49).
+
+Goal:
+- Keep an explicit revocation in effect for the same user, subscription and Pro plan until deliberately cleared by an authorized action. Preserve ordinary billing recovery for unrevoked subscriptions and independence of other subscriptions.
+
+Cause and scope:
+- Phase 5 observed 403 becoming 200 after duplicate payment delivery. In lib/billing/events.ts the event insert ignores a duplicate ID, but the remaining D1 batch still deletes the entitlement and inserts a fresh row without revokedAt. Filtering duplicates alone would leave the same issue on renewals and stale events with distinct IDs.
+- Use the existing entitlement key and revokedAt column in migrations/0002_access.sql. Keep lib/auth/access.ts, the billing state view, provider validation and account UI unchanged. No new migration, dependency, reinstatement endpoint or production data changes.
+
+Implementation after approval:
+1. In lib/billing/billing.test.ts convert the Phase 5 it.fails case to an ordinary test. Verify it fails on the baseline for the observed access change. Assert the original timestamp survives and duplicate delivery does not increase event count.
+2. In lib/billing/events.ts keep reconciliation in one DB.batch. Restrict entitlement cleanup to unrevoked rows for the matching subscription and customer. On a valid active paid period, use a conflict handler on (userId, subscriptionId, plan) that updates only startsAt and expiresAt. Never reset revokedAt. Keep revoked rows through inactive periods so cancellation, failed payment and later recovery cannot erase the decision.
+3. Test stale and distinct events, renewal, payment failure and retry, cancellation and reactivation, expiry, cross-account isolation and ordinary unrevoked recovery. Simulate explicit reinstatement only in test fixtures. Verify access still requires an active paid period and correct ownership after clearing the flag.
+4. Repeat the Phase 5 signed synthetic delivery against local D1 on dev and Worker preview. Verify the original timestamp, 403 from /api/pro/access and denied editor access in both Pro workspaces after replay and renewal. Check a valid control account and anonymous free tools. Keep real Google OAuth and Paddle testing deferred.
+5. Update WORKLOG.md, IMPROVE.md and CLAUDE.md with results and the billing invariant. Close the blocker only after reproduction and regression checks pass. Target Phase 5 for the draft fix PR. No merge, deployment or live payments.
+
+Risks and checks:
+- Already erased timestamps cannot be inferred from provider events. Do not invent or backfill revocations. Verify inactive rows cannot grant access and refreshed period dates do not override revocation.
+- Run npm run typecheck, npm run lint, focused billing and full Vitest suites, npm run build, npm run dev and npm run preview in Ubuntu-22.04. Check public routes, redirects, health, worker assets, private cache headers, 375/1280 px layouts, logs and network using synthetic data only. Record failures and skipped checks. Exclude generated artifacts and the existing bundle. Check staged and branch diffs.
+
+What changed:
+- Changed lib/billing/events.ts to remove only unrevoked entitlements during reconciliation. A valid paid period now updates only startsAt and expiresAt on a conflicting user/subscription/plan key. Existing D1 batch, subscription ownership checks, payment logic and access query are unchanged. No migration or new reinstatement path.
+- Converted the expected failure to an ordinary regression and added lifecycle and two-account cases in lib/billing/billing.test.ts. Recorded the invariant in CLAUDE.md. Previously erased timestamps cannot be reconstructed by this change.
+
+Checks:
+- Before the fix, npm run test -- lib/billing/billing.test.ts reproduced the issue (8 passed, 1 failed). The replay assertion expected false and received true. Baseline typecheck passed.
+- After the fix, offline lockfile dry run, typecheck and all 11 focused billing tests passed. Tests cover duplicate event count, timestamp preservation, failed payment, retry, stale events, cancellation, reactivation, renewal, account isolation and paid-period boundaries after synthetic reinstatement.
+- npm run lint, npm run test -- --maxWorkers=2 and npm run build — PASS in Ubuntu-22.04. 134 tests in 20 files with no expected failures. A syntax-only check of the temporary harness initially parsed imports as CommonJS. Checking as a module succeeded.
+- npm run dev (3179) — PASS. All 24 public documents returned 200. Anonymous account and both workspaces redirected to sign-in, access 401 private no-store. Healthy API, sitemap 200, PDF worker 200 application/javascript, two legacy redirects 301 and unsupported auth GETs 404. No detected server errors or synthetic secret markers in dev logs.
+- Local D1 dev — PASS. Signed synthetic webhook replay left two unique events and the original revokedAt. After replay, cancellation, stale delivery, reactivation and paid renewal the API returned 403 and both workspace pages showed Pro access required without file inputs. The new period end was stored. Explicit fixture-only clearing restored eligible access. Failure, recovery, expiry, renewal, cancellation, anonymous and foreign-origin rejection, altered signature rejection, sign-out and session replay passed. Final count 15 unique events.
+- Automated Edge on dev — PASS. 27 routes each at 375 and 1280 px with OS dark preference, anonymous multi-file inputs, picker/drop, AVIF, preset, comparison, format downloads, recovery, reset and 20/50/100 KB pages. No observed uploads, ads, browser errors or Pro requests from free compression. External requests stubbed.
+
+- npm run preview (8819) — PASS. Repeated the signed local D1 sequence including 15 unique events, exact timestamp preservation, 403 and denied editor checks after replay and renewal. Repeated HTTP and Edge checks successfully. All 24 public URLs matched sitemap and packaged HTML. All 32 referenced static assets returned 200. PDF worker returned text/javascript. Anonymous private responses were no-store. Repeated guide, sitemap and access header checks three times.
+- No matches for checked synthetic markers or server error patterns in dev, build and preview log scans. No checked secret identifiers or fixture markers found in public JS. Removed disposable accounts and temporary test configuration. Stopped local servers. Marked the specific blocker resolved in IMPROVE.md.
+- Full git diff --check — FAIL only on generated .open-next/server-functions/default/handler.mjs whitespace. Excluded generated files and the existing bundle. Both stashes preserved.
+
+Not tested:
+- Real Google OAuth and Paddle transactions — NOT RUN by owner request. Local synthetic sessions and signatures do not validate provider setup. Physical devices, print and full manual tool checklist — NOT RUN for this billing-only change. Production verification — NOT RUN. No merge or deploy.
+
+Commit/PR:
+- Staged whitespace check passed. Fix 26fc1a3, [draft PR #50](https://github.com/asad-bukhari/photoshop-opt-website/pull/50) targets Phase 5. GitHub CLI returned the PR URL despite a WSL systemd user session startup warning.
+
+## 2026-12-27 — Phase 5 integration and release readiness checks
+
+Status: TESTED locally. Release blocked by loss of explicit revocation during duplicate billing delivery.
+Branch: `feature/pro-phase-5` from `feature/pro-bulk-image-processor` at `ec3e586` (PR #48).
+
+Goal:
+- Verify the combined authentication, sandbox billing and two Pro workflows without changing anonymous tools. Produce a list of reproducible issues and remaining release blockers. No merge, deployment, live payments, provider configuration, XLSX work or new dependencies.
+
+Plan after approval:
+1. Review package.json, scripts/static-pages.mjs, lib/data/tools.ts and app/sitemap.ts. List expected static pages, redirects, private routes and assets. Compare both dev and Worker preview against the list. Check health, PDF worker MIME, metadata, no private static content, public pages without session cookies and private no-store responses.
+2. Use isolated local D1 migrations and synthetic users. Exercise lib/auth/server.ts, app/api/pro/access/route.ts and both account workspaces with anonymous, Free, active, expired and revoked access. Verify sign-out and loss of entitlement between loading and starting a batch. Test local billing handlers with signed synthetic events for duplicate delivery, out-of-order updates, renewal, failure, cancellation and expiry. Confirm a checkout redirect alone grants nothing.
+3. Exercise both Pro components using synthetic CSV, PDF and image files. Check mappings, missing values, duplicate names, previews, individual and combined PDFs, image dimensions, alpha, size limits, marks, corrupt inputs, cancellation and ZIP contents. Reopen downloads independently. Verify files and settings stay local.
+4. Check all free tools signed out, including multi-image compression and the 20/50/100 KB pages. Inspect 375 and 1280 px layouts, light mode, network requests, console, logs and client bundles for regressions, uploads, ads and leaked test markers. Distinguish automated coverage from physical-device and manual checks.
+5. Add focused tests alongside affected modules for coverage gaps. Record reproduction steps, severity, expected and observed results in WORKLOG.md and track outstanding issues in IMPROVE.md. Update README.md and CLAUDE.md if verification instructions change. Seek approval for product changes or broader fixes.
+
+Checks and risks:
+- Run npm run typecheck, npm run lint, npm run test, npm run build, npm run dev and npm run preview using existing Ubuntu-22.04 dependencies. Record exact results, failures and skipped checks. Keep temporary fixtures outside shipped code. Preserve generated output, the release bundle and stashes. Check staged and branch diffs against Phase 4.
+- Synthetic tests cannot establish real Google OAuth or Paddle sandbox behavior. Both remain deferred. Report missing configuration by name only. Desktop emulation cannot establish physical device memory limits.
+
+What changed:
+- Added lib/auth/accessRoute.test.ts. Mocked successive decisions on the same endpoint and asserted empty private no-store responses for 401, 200, 403 and 503. No runtime changes, new packages, external provider calls or production configuration.
+
+Results:
+- Used Ubuntu-22.04 with existing Linux dependencies. Corrected a duplicate shell separator before setup. Offline npm ci dry run passed. Applied all four migrations to fresh isolated local D1 storage with Wrangler. App exercises used disposable synthetic records in the development binding. No production D1 operations.
+- npm run typecheck, npm run lint, npm run test -- --maxWorkers=2 and npm run build — PASS. 131 tests in 20 files. Includes paid renewal, scheduled cancellation, entitlement expiry, failed payment and out-of-order handling.
+- npm run dev (3179) — PASS for 24 public pages, account and both private workspace redirects, 401 private no-store access, sign-in/out, health, sitemap, PDF worker (200 application/javascript), two legacy 301 redirects and 404 on unsupported auth GETs. No detected server errors or synthetic secret markers in the dev log.
+- Dev billing integration — PASS for the original sequence. First harness launch forced ESM on a Wrangler worker using require. Reran with Node automatic module detection. Synthetic account saw both prices. All three billing actions rejected anonymous and foreign-origin requests. Altered webhook rejected (401). Seven unique events after duplicate delivery. Payment without active subscription stayed Free, paired state granted Pro, failure denied access despite stale payment, recovery restored access and cancellation survived stale activation. Forged checkout parameters did not grant Pro. Sign-out rejected a foreign origin, succeeded locally and invalidated the replayed session cookie.
+- Automated Edge on dev with external requests stubbed — 27 routes at each of 375 and 1280 px, dark OS preference and no observed horizontal overflow. Both workspaces also fit 320 px. No observed uploads, ads or browser errors. Free, expired and revoked fixtures denied editor access and active Pro opened each editor. Both stopped generation on a simulated denied recheck.
+- Signed-out dev exports — PASS for all 15 free tools. Compressor demo, picker, drop, add, multiple files, AVIF input, compare, preset, JPG/PNG/WebP outputs, missed-target recovery, reset and two downloads on each 20/50/100 KB page with no Pro requests. Reopened the other 14 sample exports with Sharp or pdf-lib, including passport and CNIC PNGs, merged 6-page PDF, 2-page extraction, single-page scan, JPG-to-PDF and rendered JPG.
+- Pro dev downloads — PASS. Checked corrupt PDF, duplicate headers, field and manual mapping, preview, duplicate output names, cancellation and retry. Reopened two 2-page PDFs, a 4-page combined file and 100 single-page ZIP entries. Individual output matched ZIP bytes. Image checks included invalid input isolation, preset validation, rotation, duplicate names, text pixels, logo, transparency, 13,927-byte JPG under 20 KB, over-target recovery and partial ZIP (5 of 18 completed). Reopened outputs with Sharp and fflate.
+
+Worker preview:
+- npm run preview (8819) — OpenNext built and started locally. Sitemap URLs, public routes and packaged HTML matched exactly (24). All returned 200 without Set-Cookie and all 32 distinct referenced Next static assets returned 200. PDF worker 200 text/javascript. Both legacy redirects 301. Health healthy. Account and workspace redirects private no-store. Access 401 private no-store. Guide canonical, paid schema, private route exclusion and response headers passed three times.
+- Local signed billing checks repeated with expiry and renewal. An expired period denied access and a new paid period restored it. Ten unique events after replay. Failure, recovery, cancellation, stale delivery, origin checks, sign-out and session replay behaved as expected. The script logged the revocation mismatch separately, so its successful exit does not mean every check passed.
+
+Release blocker (P1):
+- Reproduced in local Worker preview with a disposable D1 account. Link a synthetic checkout, deliver signed active and completed events and verify /api/pro/access returns 200. Set revokedAt on that entitlement and confirm 403. Redeliver the identical valid completed event within the signature window. Expected 403 with the revocation retained. Observed 200 and a cleared revocation. The event count did not increase.
+- lib/billing/events.ts deduplicates the insert but still deletes and recreates the entitlement without revokedAt. Added a focused expected failure in lib/billing/billing.test.ts and tracked the fix in IMPROVE.md. Remove the .fails marker with the fix. Recheck duplicate and stale deliveries, renewal, expiry, recovery and both editors. No change to billing logic under this testing scope.
+
+Final checks:
+- Repeated the Edge workflows on Worker preview, including 27 routes at 375 and 1280 px, both workspaces down to 320 px, all free sample downloads and both Pro batches. Reopened all outputs checked on dev, including the 100 PDFs and partial ZIP (2 of 18 completed before cancellation). No observed uploads, ads or browser errors. No matches for checked fixture markers in dev/build/preview logs or public JS, checked secret identifiers in public JS, or preview server errors. Stopped local servers and removed temporary test configuration.
+- After adding the test-only billing reproduction, repeated typecheck and lint successfully. Vitest reported 131 passed and 1 expected failure in 20 files. Focused billing suite confirmed 8 passed and 1 expected failure. This is a known defect despite exit code 0. Updated README.md and CLAUDE.md to describe actual coverage.
+- Full git diff --check — FAIL only in generated .open-next/server-functions/default/handler.mjs. Excluded generated output and the pre-existing release bundle.
+
+Not tested and remaining gates:
+- Real Google OAuth, hosted Paddle sandbox checkout, portal and provider deliveries — NOT RUN per owner deferral. Synthetic sessions and local signatures cannot validate those integrations. Review account data disclosures, retention and billing terms before enabling providers. See IMPROVE.md.
+- Full human checklist, physical Android/iOS, print, external CDN-dependent CNIC PDF and every free-tool option — NOT RUN. Automated Edge checks used local files and stubbed external requests. Production, merge, deployment and live payments — NOT RUN by request.
+
+Commit/PR:
+- Staged whitespace check passed. Tests and report b34cb25, [draft PR #49](https://github.com/asad-bukhari/photoshop-opt-website/pull/49) targets Phase 4. GitHub CLI returned the PR URL despite a WSL systemd user session startup warning.
+
+## 2026-12-27 — Phase 4 Bulk Image Processor Pro
+
+Status: TESTED locally. No merge or deployment.
+Branch: `feature/pro-bulk-image-processor` from Phase 3 `feature/pro-bulk-pdf-generator` at `2a4fc55`. Target Phase 3 for the draft PR.
+
+Goal:
+- Apply reusable resize, watermark, compression and conversion settings to multiple images on device. Provide accurate per-file results, custom names, individual downloads and a ZIP. No uploads or new dependencies.
+
+Free features to preserve:
+- Leave components/ImageOptTool.tsx, its defaults, lib/utils/imageOptimizer.ts and the existing free routes ungated. Multi-file selection, drag/drop, adding files, demo, automatic processing, presets, target KB, JPG/PNG/WebP, browser-supported AVIF input, comparison slider, oversized recovery, individual downloads and reset stay anonymous. No new file-count limits or access checks on free tools. Keep the 20/50/100 KB pages and AVIF fallback.
+
+Implementation after approval:
+1. Add a clearly labeled Pro registry entry in lib/data/tools.ts, static guide in app/bulk-image-processor/page.tsx, metadata, JSON-LD, sitemap date and account link. Audit shared copy and free-schema assumptions. Link to the existing free compressor for basic multi-image compression. Keep the public layout session-free.
+2. Follow the Phase 3 pattern for a dynamic, noindex /account/bulk-image-processor. Require getProAccess() on entry and recheck via GET /api/pro/access before every batch. Deny anonymous, Free, expired, revoked and unavailable states. Send no names, images or settings in access requests. Keep the private route out of static assets and sitemap.
+3. Add components/BulkImageProcessorTool.tsx, typed settings and results in lib/types.ts and focused helpers in lib/utils/bulkImage*.ts. Reuse ToolWorkspace, FileDropzone, PrimaryAction, loadImage, photoResizer crop math, imageConvert format helpers, canvasEncode, object URL cleanup, downloadBlob and dynamically loaded fflate. Keep new code separate from the free processing path.
+4. Support JPG, PNG, WebP and browser-decodable AVIF inputs. Preview selected files. Offer original size, proportional fit within bounds, or centered crop to exact dimensions. Apply optional text or local logo watermark with position, scale and opacity at final size before encoding. Preserve alpha for PNG/WebP and use a white background for JPG. Offer quality or strict decimal KB targets for JPG/WebP. Explain PNG limits and never silently change requested dimensions to meet a target.
+5. Let users reuse settings across batches and explicitly save or load a versioned settings-only preset file. Validate imported options. Exclude file contents, logo, watermark text, paths and account data. Require reselecting private inputs. No automatic persistence. Support {name}, {index}, {width} and {height} filename tokens, output-derived extensions and deterministic duplicate suffixes after sanitization.
+6. Process sequentially with progress and mobile-accessible cancellation. Isolate invalid files, verify Blob size and MIME and decode finished dimensions. Show original and final sizes, dimensions, status and reason per file. Flag oversized results, allow explicit individual recovery and exclude failed or oversized outputs from the standard ZIP with a visible count. Keep completed results on cancellation, label incomplete batches and invalidate stale outputs on settings or file changes. Release URLs and Canvas buffers on removal, replacement, reset and unmount.
+
+Risks and checks:
+- Bound decoded pixels, batch size and accumulated output after synthetic memory tests. Check unsupported encoders, alpha loss, large images, orientation, corrupt files, watermark clipping, duplicate names, failed targets and cancellation during encoding. No inherited limits on free compression.
+- Vitest for geometry, names, preset validation, strict byte boundaries, result classification and cancellation. Run npm run typecheck, npm run test, npm run build, npm run dev and npm run preview in Ubuntu-22.04. Verify all 23 existing public documents, new guide, account, workspace, access states, health, sitemap, PDF worker MIME, redirects, static assets, headers and no private caching.
+- Use synthetic local D1 sessions and generated images only. Check 320, 375 and 1280 px, light mode, 44 px controls, preview, per-file errors, cancellation, retry, reset and ZIP. Reopen downloads to compare bytes, pixels, dimensions, transparency, names and ZIP contents. Exercise the full anonymous compressor workflow and KB pages with multiple files and no session or Pro API request. Inspect network, console, logs and public bundles for uploads, ads, errors and secret or fixture markers.
+- Update WORKLOG.md, README.md, CLAUDE.md and IMPROVE.md. Check staged and branch diffs, preserve stashes and bundle, exclude generated .open-next/.wrangler output. No merge, deployment or live billing.
+
+What changed:
+- Added the public guide, registry and account links, server-gated workspace, browser processor and focused tests. Reused fflate on ZIP request. No package changes. Compared the free compressor, engine and three KB pages against Phase 3 with git diff --exit-code (exit 0).
+- Added original, fit and center crop modes, text/logo marks, versioned local settings, safe names and per-file output verification. Limited Pro batches to 50 files, 20 MB and 32 MP per source, 5 MB and 4 MP per logo, 6,000 px per side and 16 MP per output, 50 MB retained output. Failed and oversized results stay out of ZIPs. Cancellation keeps completed results.
+- Updated README.md, CLAUDE.md and IMPROVE.md with usage, architecture and device testing follow-up.
+
+Tests run:
+- Ubuntu-22.04 with existing dependencies. Offline npm ci dry run, npm run typecheck and npm run test -- --maxWorkers=2 — PASS (130 tests in 19 files, including 8 new tests).
+- npm run dev (3179) — PASS. All 24 public pages returned 200. Both workspaces and account redirected anonymous requests to sign-in. Access returned private no-store 401. Health healthy, PDF worker 200 application/javascript, both legacy redirects 301. No server errors in the dev log.
+- Automated Edge on dev — PASS. Checked 375 and 1280 px with OS dark preference and the image workspace down to 320 px. Synthetic local D1 Free, expired and revoked cases denied access, active Pro opened the tool and a simulated denied recheck blocked processing. First test harness mixed paths and buffers. Corrected fixture input and reran successfully.
+- Signed out, exercised demo, picker, drop, adding files, multiple images including AVIF, comparison, passport preset, JPG/WebP/PNG downloads, recovery from a missed 1 KB target, reset and two downloads each on the 20/50/100 KB pages. No Pro requests from free compression.
+- Pro tests used synthetic images, including corrupt data and EXIF rotation. Tested preset round-trip and rejection, watermark text exclusion, text/logo placement, duplicate names, cancel, reset and downloads. Independent Sharp and fflate checks verified four PNGs and individual download bytes, 320 x 200 fit with transparency and text, 120 x 60 oriented image, 320 square WebP with transparent edge and red logo, white-backed 640 x 400 JPEG under 20,000 bytes, over-target noise excluded and a partial ZIP with 9 of 18 files on dev.
+
+- npm run build and npm run preview (8819) — PASS. OpenNext published 24 local static documents and sitemap. Only the public image guide was emitted for this tool. All 24 returned 200. Health healthy, PDF worker 200 text/javascript, both legacy redirects 301. Three repeated metadata checks confirmed canonical, paid schema, public sitemap inclusion, private route exclusion, no public cookies, anonymous workspace 307 and access 401 with no-store.
+- Preview Edge — PASS. Repeated the free and Pro workflows, 27 pages at each of 375 and 1280 px and Pro at 320 px. Verified downloads again including 13,927-byte JPG under 20 KB and partial ZIP with 4 of 18 results. Rejected 51 inputs. Of 23 noisy PNGs, 18 fit and 5 were excluded by the 50 MB cap. No detected uploads, ads or browser errors. External requests stubbed. No matching test markers in logs or public JS, no checked secret identifiers in public JS or preview server errors. Cleaned synthetic accounts and temporary test configuration.
+- Full git diff --check — FAIL on generated .open-next/server-functions/default/handler.mjs whitespace only. Exclude generated OpenNext and Wrangler output and the existing release bundle from commits.
+
+Not tested:
+- Manual end-to-end checklist, physical device memory, unrelated tool exports and print — NOT RUN. Browser coverage above was automated with synthetic images. Real Google OAuth and Paddle transactions — NOT RUN per owner deferral. Local fixtures exercised access without provider credentials. Production verification — NOT RUN by request.
+
+Commit/PR:
+- Staged git diff --cached --check passed. Implementation d63060a, [draft PR #48](https://github.com/asad-bukhari/photoshop-opt-website/pull/48) targets Phase 3.
+
+## 2026-12-27 — Phase 3 Bulk PDF Generator
+
+Status: TESTED locally. Owner approved CSV and fflate, with XLSX deferred.
+Branch: `feature/pro-bulk-pdf-generator` from Phase 2 `feature/pro-paddle-billing` at `b2b5dc5`. Target Phase 2 for the draft PR.
+
+Goal:
+- Turn a CSV and one existing PDF template into a named PDF per record, a ZIP of individual PDFs and an optional combined PDF. Keep rows, filenames, templates, previews and outputs on the device. Preserve every anonymous workflow. Real Paddle and Google testing remain deferred.
+
+Proposed scope and approvals:
+- Start with UTF-8 CSV and standard PDF text fields. Support manual text placement for flat PDFs. Defer XLSX to a separately approved dependency decision. Approved dependency fflate loads on demand for ZIP export. No new external scripts or services.
+- Use synthetic local sessions and D1 entitlement fixtures. No production credentials, billing changes, public bypass or test-only access route.
+
+Implementation sequence:
+1. Register the Pro tool in lib/data/tools.ts and lib/types.ts. Audit registry consumers, metadata and JSON-LD helpers for free-only pricing claims. Keep /bulk-pdf-generator a static Server Component with canonical metadata, accurate Pro labeling, limits, instructions and a native link to /account/bulk-pdf-generator. Keep the private workspace out of the sitemap, prerendered assets and search indexing. Add an account link and leave app/layout.tsx session-free.
+2. On the dynamic workspace use lib/auth/server.ts getProAccess(). Redirect anonymous visitors to sign-in, show account options for Free or expired users and fail closed when storage is unavailable. Recheck before each generation request using a private, no-store access endpoint that accepts no document content. Only status 200 enables generation. Explain that the server gates access to the app and cannot control code already downloaded to a browser.
+3. Build components/BulkPdfGeneratorTool.tsx using components/tool/ where applicable. Add typed helpers in lib/utils/ for CSV parsing, mapping, safe names and PDF generation. Handle BOM, CRLF, quoted commas, escaped quotes, embedded newlines and leading zeros. Treat data as text. Report missing or duplicate headers, uneven rows, empty required values and filename collisions after sanitization with row numbers. Block generation until errors are fixed.
+4. Dynamically import existing pdf-lib for template inspection and output. Detect standard editable text fields, suggest exact header matches and allow overrides. For flat pages support page selection, click or tap placement, numeric position and font size controls. Account for page rotation, crop boxes and preview scaling. Reject corrupt, encrypted or unsupported templates clearly. Flag unsupported glyphs and text overflow before export. No OCR, signature preservation or automatic font substitution promises.
+5. Reuse the local pdf.js worker and lib/utils/pdfToJpg.ts preview pattern. Render generated output for several selectable records and pages using the same mapping as export. Invalidate stale results on edits. Keep values out of URLs, server logs, analytics payloads and browser storage.
+6. Generate sequentially from a clean template per row. Flatten populated fields before combining to avoid shared form values. Support filename patterns such as invoice-{ID}-{row}.pdf, individual downloads, ZIP and optional merged output in input order. Show progress, cancellation and row-level failures. Avoid silently incomplete exports. Set and document file, row, page and output limits based on synthetic memory checks. Release object URLs, PDF workers and buffers on replacement, cancellation, reset and unmount.
+
+Risks and checks:
+- Vitest for CSV syntax, row validation, path traversal and duplicate names, coordinates, access states and cancellation. Reopen synthetic output PDFs and ZIP entries to verify page counts, ordering, filenames and per-row isolation. Check glyph and layout limits visually.
+- Run npm run typecheck after code edits, npm run test, npm run build, npm run dev and npm run preview sequentially in Ubuntu-22.04. Check all 22 existing public pages, new overview, workspace, account, access endpoint, auth, health, sitemap, redirects, headers and PDF worker MIME. Verify anonymous, Free, active, expired, revoked and unavailable D1 states. Confirm static packaging excludes private routes.
+- At 375 and 1280 px check both mapping modes, preview, exports, reset, cancellation, invalid inputs, light-only appearance, no ads, no console errors and no data uploads using synthetic files only. Check 320 px fit and touch targets. Scan public bundles and logs for secret and synthetic data markers.
+- Update README.md, CLAUDE.md, IMPROVE.md and WORKLOG.md with actual limits, results and gaps. Check staged and branch diffs. Keep generated .open-next/.wrangler output, existing stashes and zaibi-redesign-release.bundle out of the PR.
+
+What changed:
+- Added a static Pro guide, registry entry, sitemap and metadata, account link, protected workspace and status-only access endpoint. Updated free/Pro labeling and kept existing tools anonymous.
+- Added CSV parsing, form mapping, manual placement, PDF preview, filename and layout checks, cancellation, individual downloads, ZIP via fflate 0.8.2 and optional combined output. No new storage or document processing on the server.
+- README, CLAUDE and IMPROVE document limits, setup, access boundaries and follow-ups. No XLSX, Phase 4, production changes, merge or deployment.
+
+Tests run:
+- npm run dev on 3179 — PASS in Ubuntu-22.04. 23 public HTML documents returned 200, healthy API, sitemap 200, both legacy redirects 301, PDF worker application/javascript. Sign-in/out 200, anonymous account and workspace 307 to sign-in, anonymous access API 401 private no-store.
+- Local synthetic Better Auth sessions and D1 — PASS. Access API 403 and no editor for Free, expired and revoked users. Active grant returned 200 with editor. Simulated 403 on generation prevented download. No public test route.
+- Automated Edge on dev with dark OS preference and external requests stubbed — 26 routes at 375 and 1280 px, two-file free compression, no observed uploads, ads or browser errors. Pro workspace fit 320, 375 and 1280 px. Reviewed mobile and desktop screenshots. Tested bad headers, duplicate filenames, automatic form matching, switching records and pages, manual placement on a rotated second page, cancellation, reset and invalidation after edits.
+- Synthetic exports — downloaded individual, ZIP and combined PDFs plus a 100-record flat-template ZIP. Reopened with fflate and pdf.js. Confirmed individual bytes matched the ZIP, four combined pages contained the correct text in CSV order with isolated names and IDs, and first, middle and last files in the 100-record ZIP contained their expected text.
+- npm ci --dry-run --offline --ignore-scripts --no-audit --no-fund, npm run typecheck, npm run test -- --maxWorkers=2 (122/122 in 18 files), npm run build — PASS. Added 10 tests covering CSV, mapping, filenames, positioning, export, validation, cancellation and Pro metadata.
+- npm run preview on 8819 — PASS after a mobile fix. Initial Edge run timed out clicking Cancel during smooth scrolling. Moved Cancel to the mobile action bar. Repeated dev and preview checks successfully, including cancel and restart at 375 px, downloads, invalid PDF and CSV, Free/expired/revoked/active access, blocked generation on denied recheck, all 26 browser routes at 375 and 1280 and editor fit at 320. Rejected 101 records and a synthetic batch over 30 MB without publishing partial files.
+- OpenNext published 23 static documents including the guide. The workspace and access endpoint were dynamic. Three preview checks passed for canonical, Pro schema, sitemap inclusion and exclusions, SAMEORIGIN, redirect and private no-store responses. Health, public routes and redirects passed as on dev. PDF worker 200 text/javascript. No tested credential or fixture markers in public JavaScript or final dev, build and preview logs. Removed temporary local Worker vars and test users.
+- Whole-tree git diff --check — FAIL only in generated .open-next/server-functions/default/handler.mjs. Kept generated output outside the PR. Preserved both stashes and the untracked release bundle.
+
+Not tested:
+- Full manual regression checklist for all free tools, physical devices and print — NOT RUN. Browser checks used desktop Edge with emulated widths and third-party requests stubbed. D1 outage handling was covered by guard unit tests, not an induced Worker storage outage. Real Google and Paddle transactions remain deferred by owner. No production verification.
+
+Commit/PR:
+- `630bf4f` Add Pro CSV-to-PDF batch generation with local previews, ZIP and combined exports. [Draft PR #47](https://github.com/asad-bukhari/photoshop-opt-website/pull/47) targets Phase 2. Staged git diff --check passed for the 20 intended files.
+
+## 2026-12-26 — Phase 2 Paddle sandbox
+
+Status: TESTED locally with synthetic sessions and signed events. Real Paddle sandbox and Google checks pending credentials.
+Branch: `feature/pro-paddle-billing` from Phase 1 `82dd603`. Target the authentication branch for review.
+
+Goal:
+- Offer a single Pro plan in Paddle sandbox at USD 7.99 monthly or 59 annually. Preserve anonymous tools. No live billing, production changes, deployment or merge.
+
+Plan:
+- Add migrations/0003_billing.sql and lib/billing helpers for server-created customer and transaction links, deduplicated signed events, subscription state and paid access periods. Keep the Phase 1 guard authoritative.
+- Add origin-checked account POST actions for hosted checkout and portal, and a raw-body verified webhook under app/api/billing. Restrict Paddle endpoints to sandbox. Add account controls, no shared scripts or new dependencies.
+- Guard against replay, stale renewals, customer or price mismatches, overlapping checkout and access from redirects. Test paid activation, renewal, failed payments, scheduled and immediate cancellation and expiry with synthetic data.
+- Run local migrations twice, typecheck, Vitest, build, dev and Worker preview, route and Edge checks at 375/1280, secret and diff checks. Document credential gaps, setup and risks in README, CLAUDE, IMPROVE and WORKLOG. Exclude prior generated files, stash and release bundle.
+
+What changed:
+- Added sandbox-only price validation, customer creation, pending checkout reuse, checkout locking (migration 0004), portal sessions and account controls. No new packages or shared scripts. A verified user and matching origin are required for billing actions.
+- Added raw-byte signature verification and a D1 event ledger. D1 batches reconcile subscription and payment separately using event timestamps. Access requires a linked completed checkout and the intersection of paid and active periods. Return destinations do not grant access.
+- README and CLAUDE cover setup and boundaries. IMPROVE records external validation and disclosure work.
+
+Tests run:
+- Local D1 — PASS. Applied 0003 and 0004 and confirmed repeat runs found no pending migrations. npm run typecheck — PASS. npm run test -- --maxWorkers=2 — PASS, 112 tests across 17 files including 8 billing tests with mocked Paddle and in-memory SQLite. npm run build — PASS.
+- npm run dev on 3179 and npm run preview on 8819 — PASS in Ubuntu-22.04. Both served all 22 public documents, healthy API, sitemap, PDF worker with JavaScript MIME, both 301 redirects, sign-in and sign-out. Anonymous account redirected to sign-in. Preview packaged 22 static documents and sitemap.
+- Both servers with synthetic Better Auth and D1 — PASS. Account rendered both prices with no-store. Monthly, annual and portal rejected anonymous requests (401) and foreign origins (403). Altered webhook returned 401. Signed sequence returned 200, seven unique records after duplicate delivery. Observed Free before subscription, Pro on matched payment, Free after failure despite older payment, Pro after recovery and Free after cancellation despite stale active event.
+- Automated Edge — PASS on dev and preview at 375 and 1280 with OS dark preference. All 25 routes fit. Two synthetic PNGs produced two free download actions. External requests stubbed, no observed uploads, ad requests or browser errors. Checked a sanitized account fragment from preview at both widths and reviewed its mobile screenshot. No server errors or tested synthetic secret patterns in logs, no tested key names or markers in public JS. Removed temporary synthetic vars.
+- Full working-tree git diff --check — FAIL only in generated .open-next/server-functions/default/handler.mjs. Excluded generated output. Original stash and bundle preserved.
+
+Not tested:
+- Real Google login deferred by owner. Paddle-hosted checkout, portal, real notification deliveries and sandbox payments — NOT RUN. No owner sandbox credentials, catalog, hosted checkout or reachable notification destination. Full manual editing, printing and physical-device checklist — NOT RUN. Automated coverage above is limited to changed flows and public regressions.
+- No merge, deployment, live billing, or production verification. Keep the billing PR in draft.
+
+Commit/PR:
+- `e9c6647` Add Paddle sandbox checkout, customer portal and verified D1 entitlements. [Draft PR #46](https://github.com/asad-bukhari/photoshop-opt-website/pull/46) targets Phase 1. Staged git diff --check passed for all 13 files.
+
+## 2026-12-26 — Pro Phase 1 authentication and access control
+
+Status: TESTED locally with synthetic sessions. Google consent and callback pending owner credentials.
+Branch: `feature/pro-auth-foundation` from fetched `origin/main` at `bd11773`
+
+Goal:
+- Add optional Google accounts and server-verified Pro access while keeping every free workflow anonymous, including multi-image compression. All file processing stays in the browser. Defer billing and both bulk tools until authentication passes.
+
+Plan after owner approval:
+1. Update `.gitignore` first for `.dev.vars` and `.dev.vars.*`. Verify both with git check-ignore before local setup. Put placeholders only in README.md. Add better-auth to package.json and package-lock.json using the existing Node environment. Confirm native D1 support and Worker compatibility. No ORM, passwords or extra services.
+2. Configure a local DB binding in wrangler.jsonc and type the environment. Enable local OpenNext bindings in next.config.ts for dev as needed. Keep ASSETS first, standalone output, DNS flags and existing headers. Never target remote D1. Verify dev and preview use the intended local database.
+3. Add numbered SQL under migrations/ matching the installed Better Auth user, account, session and verification schema, including constraints and indexes. Add a separate migration for subscription and entitlement records keyed to user IDs with status, validity bounds and revocation. No default grants or public grant endpoint.
+4. In lib/auth/ create server-only Better Auth instances from request-scoped Worker bindings to avoid cross-request state. Pass DB directly. Use explicit base URL and trusted origins, Google only, HTTP-only SameSite=Lax session cookies with Secure on HTTPS, origin and OAuth state validation and local return destinations. Mount dynamic GET/POST in app/api/auth/[...all]/route.ts. Keep credentials, tokens and callback parameters out of logs.
+5. Add /sign-in, /sign-out and /account under app/ with the existing light design and native links. Require POST for sign-out. Keep account data dynamic, private and uncached. Show only necessary profile and access fields. Keep app/layout.tsx session-free and avoid global middleware. Verify scripts/static-pages.mjs never packages personalized output.
+6. Implement a reusable server guard in lib/auth/ that validates the session against D1 and checks current access by session user ID. Deny missing or expired sessions (401), free, expired or revoked access (403) and fail closed on storage errors. Ignore client roles, local storage, redirects and KV. Test with local synthetic records only. No real Pro grants in this phase.
+7. Update README.md, CLAUDE.md and WORKLOG.md with setup, schema, routes, checks and limitations. Review account data collection, analytics exposure and retention with owner before changing legal or privacy copy or releasing. Stage only intended source and docs for one Phase 1 PR.
+
+Manual configuration:
+- Owner to configure Google OAuth consent, test users and a Web application client. Register http://localhost:3000/api/auth/callback/google and the exact preview equivalent (proposed http://localhost:8787/api/auth/callback/google). Use matching localhost origins and set BETTER_AUTH_URL to the active origin.
+- After ignore checks, set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and a strong random BETTER_AUTH_SECRET privately in local Worker vars. Never send values in chat. Keep production credentials separate.
+- Future release requires separate approval for production D1 provisioning, binding and migrations, Worker secrets, https://zaibitools.com as base origin and https://zaibitools.com/api/auth/callback/google as Google redirect. No production actions in Phase 1.
+
+Checks planned:
+- Apply migrations locally on a fresh database, repeat for no pending migrations and inspect schema. Exercise Google login, rejected callback/origin, logout, expired and revoked sessions, cross-user isolation, forged client claims, free denial, active and expired fixtures and D1 failure. Check cookies and cache headers. Record OAuth gaps if credentials are unavailable.
+- Run npm run typecheck after code changes, npm run test including guard cases, npm run build, npm run dev and npm run preview. Check all 22 existing documents including 15 tools, new routes, health, redirects, headers, sitemap and PDF worker MIME. Repeat preview requests signed in and anonymous to catch Worker errors and static delivery regressions.
+- Check 375 and 1280 px, light-only UI, existing manual tool checklist with synthetic files, no uploads or ads, console and server errors, and no secrets in browser output or logs. Review git diff --check and exclude generated output.
+
+What changed:
+- Original checkout switched from docs/record-remove-ads-deploy. Preserved the named pre-Pro stash and untracked zaibi-redesign-release.bundle.
+- Ignored Worker vars and local D1 state before creating synthetic configuration. Added Better Auth 1.7.32 with request-scoped D1, Google-only POST sign-in, GET callback, POST logout and fixed destinations. Other auth endpoints return 404. Added two SQL migrations and a server guard with Vitest coverage.
+- Added dynamic sign-in, account and sign-out pages and a native footer link. Public layout has no session lookup. README and CLAUDE document setup and boundaries. IMPROVE records the privacy discrepancy. No legal text changed.
+
+Tests run:
+- `git diff --check` — PASS for the plan. HEAD, FETCH_HEAD and origin/main matched bd11773.
+- Local Wrangler D1 — PASS. Applied 0001_auth and 0002_access. Repeat returned "No migrations to apply!".
+- npm run typecheck — PASS after installation and final route changes. Earlier TS2307 occurred while better-auth was still installing. Restored existing peer packages with normal offline npm install after initial registry delays.
+- npm run test — PASS, 104 tests in 16 files, including 3 access tests using synthetic identities and in-memory SQLite.
+- npm run dev — PASS in Ubuntu-22.04 on 3179 (3165 occupied). All 22 public documents returned 200 including all 15 tools. Health healthy, sitemap 200, PDF worker 200 application/javascript, both legacy redirects 301. Sign-in/out 200, anonymous account 307 to sign-in, GET sign-out API and get-session 404. Final dev log had no server errors.
+- Local synthetic Better Auth sessions through D1 — PASS. Account rendered Free, Pro then Free after revocation, no session token in HTML, no-store responses. Logout 200 and expired session both resulted in 307 to sign-in. Foreign origin 403. Google initiation returned accounts.google.com and HttpOnly cookie. Invalid state redirected to sign-in.
+- Automated Edge with external requests stubbed — PASS at 375 and 1280 px with dark OS preference on 22 public and 3 account routes. No horizontal overflow, dark class, console errors, observed uploads or ad requests. Two synthetic PNGs produced two download controls without login. Reviewed sign-in and sign-out screenshots.
+- npm run build — PASS on a separate retry limited to two CPUs. Interrupted the first concurrent build when WSL stopped responding. npm ci --dry-run --offline --ignore-scripts --no-audit --no-fund completed successfully.
+- npm run preview — PASS on localhost:8819. OpenNext packaged 22 documents and sitemap. Repeated the dev route, synthetic auth and Edge checks successfully. PDF worker 200 text/javascript. Signed-in requests to /, /about and /image-compressor had ETags, SAMEORIGIN, no user email and no Set-Cookie. Account replies private and no-store.
+- No matches for tested secret identifiers or synthetic secret marker in client JavaScript. No synthetic secret marker or 96-character hex string in final dev, build or preview logs. Removed temporary local Worker vars.
+- Full git diff --check after preview — FAIL on generated OpenNext whitespace (including .open-next/server-functions/default/handler.mjs). Generated .open-next and .wrangler changes left unstaged. git diff --cached --check — PASS for all 21 intended files.
+- Manual checklist — NOT RUN in full. Automated checks do not cover all editing, download, physical device and print scenarios. Real Google consent, callback and account creation — NOT RUN because owner OAuth configuration was unavailable.
+
+Commit/PR and follow-ups:
+- `31ae95e` Add optional Google authentication and server-side Pro access with local D1. [Draft PR #45](https://github.com/asad-bukhari/photoshop-opt-website/pull/45).
+- No merge or deployment. Production unverified. Before release resolve the privacy disclosure, configure real OAuth and test Google sign-in. No billing or bulk tools started.
+
 ## 2026-12-26 — Static delivery for public pages
 
 Status: TESTED on fix/static-tool-pages. Owner approved implementation and deployment.

@@ -4,14 +4,14 @@ import { LegalPage } from '@/components/LegalPage';
 export const metadata: Metadata = {
   title: 'Terms of Use',
   description:
-    'Terms for using Zaibi Tools, the free browser-based image compressor and CNIC print tool.',
+    'Terms for using Zaibi Tools, a collection of free browser-based image and PDF tools.',
   alternates: { canonical: '/terms' },
   robots: { index: true, follow: true }
 };
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Use" updated="December 15, 2026">
+    <LegalPage title="Terms of Use" updated="December 27, 2026">
       <p>
         By accessing or using zaibitools.com (the &quot;Service&quot;), you agree to these terms. If you do not agree,
         do not use the Service.
@@ -19,7 +19,7 @@ export default function TermsPage() {
 
       <h2>Use of the Service</h2>
       <p>
-        The Service provides browser-based tools for image compression and identity-document print layout. You may use
+        The Service provides 15 free browser tools for images, PDFs and documents. The Pro pages are previews. Pro access, subscriptions and payments are currently unavailable. You may use
         it for lawful personal or business purposes. You are responsible for the files you process and for ensuring you
         have the right to use them.
       </p>
