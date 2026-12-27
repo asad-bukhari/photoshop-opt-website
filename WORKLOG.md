@@ -42,6 +42,9 @@ Checks:
 Not tested:
 - Real Google OAuth, Paddle sandbox and live payments — NOT RUN by owner request. Production logs, provider retention, actual analytics scripts, physical devices, print and full manual checklist — NOT RUN. Local simulated errors cannot verify successful provider callbacks or production logging. No merge or deployment.
 
+Commit/PR:
+- Staged whitespace check passed. Review 99387ac, [draft PR #51](https://github.com/asad-bukhari/photoshop-opt-website/pull/51) targets the billing fix. GitHub CLI returned the PR URL despite a WSL systemd user session startup warning.
+
 ## 2026-12-27 — Preserve explicit Pro revocations during billing updates
 
 Status: TESTED locally. Phase 5 revocation blocker resolved on this branch. No merge or deployment.
