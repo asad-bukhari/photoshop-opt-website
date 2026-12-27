@@ -4,6 +4,37 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-27 - Paddle domain review preparation
+
+Status: TESTED locally (no merge or deployment; support contact and owner review pending)
+Branch: feature/paddle-approval-pages from public main.
+
+Goal:
+- Publish-ready information for Paddle domain review: planned Pro pricing, actual feature limits and accessible refund information. Owner approved $7.99/month and $59/year and explicitly wants payment disabled until approval.
+
+Plan:
+- Add static /pricing with Free (15 existing tools), the two planned Pro subscription prices from the existing billing defaults, feature and batch-limit descriptions, and a clear pre-launch notice. Link to the existing guides and free tools, not checkout or account routes.
+- Add static /refund-policy using the existing LegalPage pattern. No purchases or charges today; for future Paddle purchases, explain its published refund policy and cancellation/support process without inventing guarantees or limiting statutory rights. Link official Paddle policy and support. Link both pages from footer; pricing from the home page; both from Terms; add canonical metadata and sitemap entries.
+- Keep Terms and Privacy accurate about current public-only mode. Do not expose authentication, D1, sandbox or live payments; no offer schema, payment buttons, provider scripts, keys or new dependencies. Release requires owner review of wording and separate merge/deployment approval.
+- Verify planned prices and scope against README and existing code, official Paddle domain-review and refund guidance; run typecheck/tests, default dev route smoke, production build and Worker preview; record actual visual and manual limitations.
+- Risks: avoid misrepresenting availability, legal guarantees, incomplete paid workflows, publication or review approval. Site must accurately state it is pre-launch; approval is Paddle's decision.
+
+Sources:
+- https://www.paddle.com/help/start/account-verification/what-is-domain-verification
+- https://www.paddle.com/legal/refund-policy
+- https://developer.paddle.com/build/go-live-checklist/
+
+Changes and checks:
+- Plan recorded before implementation; separate branch from public main.
+- Added two static pages, canonical metadata and sitemap, footer links, pricing entry on homepage, Terms cross-links, README and CLAUDE launch boundaries. Prices come from default billing values without environment configuration. No change to any payment/auth endpoint, provider config, data storage or existing tool engine.
+- Initial typecheck hit stale generated route types from the previous feature branch; regenerated via next typegen and typecheck PASS. Vitest PASS (136 tests in 21 files). Default dev: all 26 public pages plus health and sitemap (28 requests) returned 200; /account 307. HTML verified both prices, planned notice, official refund/support URLs and no account/checkout links on pricing. Browser availability probe timed out; full visual/manual checks not run. Owner received local preview links. npm run preview invoked npm run build and PASS: both routes prerendered static; packaged 26 static pages plus sitemap. Worker preview returned 200 on pricing, refund, home, Terms, Privacy, About, compressor, both Pro guides, sitemap, health. Account redirected 307, Pro access 401, all five auth/billing POSTs 503. Verified rendered planned prices, unavailable notice, nav links, official policy, sitemap, new HTML files, empty environment exports and no credential-like Google/Paddle API values in generated package. Preview left running locally for owner review.
+- Additional go-live checklist finding: a reachable public contact email or contact form is required. Existing About links are not sufficient evidence of customer support; owner asked to confirm a real support address before domain submission. Do not publish a personal email or invent an address. Paddle live account remains unverified, domain not submitted here.
+
+---
+
+
+---
+
 ## 2026-12-27 — Public release with accounts and payments disabled
 
 Status: TESTED locally. Owner approved factual disclosures and deployment of the public update only. Phase 7 skipped.

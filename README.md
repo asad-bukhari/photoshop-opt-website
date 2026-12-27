@@ -2,7 +2,7 @@
 
 ## Public availability
 
-The 15 free tools are available without accounts. Both Pro guides describe unavailable features. The public Worker has no D1 binding. Authentication accepts only a localhost origin, checkout requires a verified session and the webhook requires D1. Real sign-in and payments are disabled. The Pro instructions below describe local development only.
+The 15 free tools are available without accounts. Both Pro guides describe unavailable features. The public Worker has no D1 binding. Authentication accepts only a localhost origin, checkout requires a verified session and the webhook requires D1. Real sign-in and payments are disabled. The Pro instructions below describe local development only. The public static /pricing and /refund-policy pages explain planned monthly and annual subscriptions and the intended Paddle refund process; they do not enable offers or payment. Review and approve the account and billing disclosures before activating any real service.
 
 ## Mobile workflows
 

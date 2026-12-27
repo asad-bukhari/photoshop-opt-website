@@ -34,6 +34,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3
     },
     {
+      url: `${BASE_URL}/pricing`,
+      lastModified: RELEASE_DATE,
+      changeFrequency: 'monthly',
+      priority: 0.5
+    },
+    {
+      url: `${BASE_URL}/refund-policy`,
+      lastModified: RELEASE_DATE,
+      changeFrequency: 'yearly',
+      priority: 0.3
+    },
+    {
       url: `${BASE_URL}/terms`,
       lastModified: RELEASE_DATE,
       changeFrequency: 'yearly',

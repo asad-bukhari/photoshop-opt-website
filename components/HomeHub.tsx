@@ -61,7 +61,7 @@ export function HomeHub() {
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-white sm:text-sm">
               <span className="inline-flex items-center gap-1.5"><ShieldCheck aria-hidden className="h-4 w-4 text-white" /> Files stay on your device</span>
-              <span className="inline-flex items-center rounded-full border border-white/20 px-2.5 py-1">Free to use</span>
+              <span className="inline-flex items-center rounded-full border border-white/20 px-2.5 py-1">Free to use</span><a href="/pricing" className="inline-flex min-h-11 items-center gap-1 font-semibold text-white underline underline-offset-2">View planned Pro pricing <ArrowRight aria-hidden className="h-4 w-4" /></a>
             </div>
           </div>
           <div className="hidden rounded-2xl border border-white/20 bg-white/10 p-5 lg:block">
