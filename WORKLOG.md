@@ -52,6 +52,9 @@ Not tested and remaining gates:
 - Real Google OAuth, hosted Paddle sandbox checkout, portal and provider deliveries — NOT RUN per owner deferral. Synthetic sessions and local signatures cannot validate those integrations. Review account data disclosures, retention and billing terms before enabling providers. See IMPROVE.md.
 - Full human checklist, physical Android/iOS, print, external CDN-dependent CNIC PDF and every free-tool option — NOT RUN. Automated Edge checks used local files and stubbed external requests. Production, merge, deployment and live payments — NOT RUN by request.
 
+Commit/PR:
+- Staged whitespace check passed. Tests and report b34cb25, [draft PR #49](https://github.com/asad-bukhari/photoshop-opt-website/pull/49) targets Phase 4. GitHub CLI returned the PR URL despite a WSL systemd user session startup warning.
+
 ## 2026-12-27 — Phase 4 Bulk Image Processor Pro
 
 Status: TESTED locally. No merge or deployment.
