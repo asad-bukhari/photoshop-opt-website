@@ -24,6 +24,9 @@ export default function TermsPage() {
         have the right to use them.
       </p>
 
+      <h2>Planned subscriptions and refunds</h2>
+      <p>Pro is not yet available for purchase. The <a href="/pricing">pricing page</a> describes the planned membership and its features. See the <a href="/refund-policy">Refund Policy</a> for current availability and the intended process for future Paddle payments.</p>
+
       <h2>Acceptable use</h2>
       <ul>
         <li>Do not use the Service to forge, alter, or misuse identity documents or to commit fraud.</li>

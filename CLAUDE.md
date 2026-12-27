@@ -4,7 +4,7 @@
 
 Always run scripts/static-pages.mjs after OpenNext builds and before preview or upload. The public Worker needs no compiled environment values. Verify the generated environment module exports only empty objects and scan the final dry-run package without logging credentials.
 
-The default Worker is public-only. Do not bind a database or enable accounts, checkout or webhooks in production. Pro pages are previews without editor links or offers. The local D1 binding is scoped to the local Wrangler environment. Use NEXT_DEV_WRANGLER_ENV=local for local account development. Never deploy that environment. See README.md for local setup.
+The default Worker is public-only. Do not bind a database or enable accounts, checkout or webhooks in production. Pro pages are previews without editor links or active offers. The static /pricing page may show planned prices and /refund-policy may describe the planned Paddle process, but neither may enable checkout or imply that Pro is available. The local D1 binding is scoped to the local Wrangler environment. Use NEXT_DEV_WRANGLER_ENV=local for local account development. Never deploy that environment. See README.md for local setup.
 
 ## Billing revocations
 

@@ -46,6 +46,12 @@ export function Footer({ onOpenSecurity }: FooterProps) {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-ink">Site</h2>
             <ul className="mt-2">
               <li>
+                <a href="/pricing" className="flex min-h-11 items-center text-sm font-medium text-ink-soft transition-colors hover:text-doc">Pricing</a>
+              </li>
+              <li>
+                <a href="/refund-policy" className="flex min-h-11 items-center text-sm text-ink-soft transition-colors hover:text-doc">Refund Policy</a>
+              </li>
+              <li>
                 <a href={CREATOR.aboutPath} className="flex min-h-11 items-center text-sm font-medium text-ink-soft transition-colors hover:text-doc">About the creator</a>
               </li>
               <li>
