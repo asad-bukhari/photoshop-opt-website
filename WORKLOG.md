@@ -48,6 +48,9 @@ Tests run:
 Not tested:
 - Full manual regression checklist for all free tools, physical devices and print — NOT RUN. Browser checks used desktop Edge with emulated widths and third-party requests stubbed. D1 outage handling was covered by guard unit tests, not an induced Worker storage outage. Real Google and Paddle transactions remain deferred by owner. No production verification.
 
+Commit/PR:
+- `630bf4f` Add Pro CSV-to-PDF batch generation with local previews, ZIP and combined exports. [Draft PR #47](https://github.com/asad-bukhari/photoshop-opt-website/pull/47) targets Phase 2. Staged git diff --check passed for the 20 intended files.
+
 ## 2026-12-26 — Phase 2 Paddle sandbox
 
 Status: TESTED locally with synthetic sessions and signed events. Real Paddle sandbox and Google checks pending credentials.
