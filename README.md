@@ -42,6 +42,17 @@ All processing happens **entirely in the browser** using the HTML5 Canvas API. F
 | PDF rendering | `pdfjs-dist` 6.4.299 (Apache-2.0), dynamic import on `/pdf-to-jpg`; worker served from `public/` |
 | Tests | Vitest (pure functions only) |
 
+## Bulk Image Processor (Pro)
+
+Open `/bulk-image-processor` for the guide or `/account/bulk-image-processor` for the Pro workspace. The free `/image-compressor` still handles multiple files without sign-in.
+
+1. Select up to 50 JPG, PNG, WebP or browser-supported AVIF files. Each source is limited to 20 MB and 32 megapixels.
+2. Keep original dimensions, fit within bounds or center-crop to exact dimensions. Outputs are limited to 6,000 pixels per side and 16 megapixels. Optionally add text or a logo (5 MB and 4 megapixels maximum).
+3. Select JPG (white background), WebP or PNG. JPG and WebP support fixed quality or a strict size target in decimal KB. PNG preserves transparency and has no size target. Name results with `{name}`, `{index}`, `{width}` and `{height}`. Duplicate names get numeric suffixes.
+4. Review each result. Processing runs sequentially in the browser and retains up to 50 MB of outputs. Cancel to keep completed files. The ZIP contains only successful results within target. Oversized results remain available individually at the requested dimensions.
+
+Save a JSON preset to reuse options and the naming pattern. The preset excludes images, logo, watermark text and account data. Supply private inputs again after loading it.
+
 ## Bulk PDF Generator (Pro)
 
 Open `/bulk-pdf-generator` for the public guide. The editor at `/account/bulk-pdf-generator` requires an active Pro entitlement. Google and Paddle configuration is described below. The 15 free tools remain available anonymously.

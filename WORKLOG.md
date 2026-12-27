@@ -4,6 +4,50 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-27 — Phase 4 Bulk Image Processor Pro
+
+Status: TESTED locally. No merge or deployment.
+Branch: `feature/pro-bulk-image-processor` from Phase 3 `feature/pro-bulk-pdf-generator` at `2a4fc55`. Target Phase 3 for the draft PR.
+
+Goal:
+- Apply reusable resize, watermark, compression and conversion settings to multiple images on device. Provide accurate per-file results, custom names, individual downloads and a ZIP. No uploads or new dependencies.
+
+Free features to preserve:
+- Leave components/ImageOptTool.tsx, its defaults, lib/utils/imageOptimizer.ts and the existing free routes ungated. Multi-file selection, drag/drop, adding files, demo, automatic processing, presets, target KB, JPG/PNG/WebP, browser-supported AVIF input, comparison slider, oversized recovery, individual downloads and reset stay anonymous. No new file-count limits or access checks on free tools. Keep the 20/50/100 KB pages and AVIF fallback.
+
+Implementation after approval:
+1. Add a clearly labeled Pro registry entry in lib/data/tools.ts, static guide in app/bulk-image-processor/page.tsx, metadata, JSON-LD, sitemap date and account link. Audit shared copy and free-schema assumptions. Link to the existing free compressor for basic multi-image compression. Keep the public layout session-free.
+2. Follow the Phase 3 pattern for a dynamic, noindex /account/bulk-image-processor. Require getProAccess() on entry and recheck via GET /api/pro/access before every batch. Deny anonymous, Free, expired, revoked and unavailable states. Send no names, images or settings in access requests. Keep the private route out of static assets and sitemap.
+3. Add components/BulkImageProcessorTool.tsx, typed settings and results in lib/types.ts and focused helpers in lib/utils/bulkImage*.ts. Reuse ToolWorkspace, FileDropzone, PrimaryAction, loadImage, photoResizer crop math, imageConvert format helpers, canvasEncode, object URL cleanup, downloadBlob and dynamically loaded fflate. Keep new code separate from the free processing path.
+4. Support JPG, PNG, WebP and browser-decodable AVIF inputs. Preview selected files. Offer original size, proportional fit within bounds, or centered crop to exact dimensions. Apply optional text or local logo watermark with position, scale and opacity at final size before encoding. Preserve alpha for PNG/WebP and use a white background for JPG. Offer quality or strict decimal KB targets for JPG/WebP. Explain PNG limits and never silently change requested dimensions to meet a target.
+5. Let users reuse settings across batches and explicitly save or load a versioned settings-only preset file. Validate imported options. Exclude file contents, logo, watermark text, paths and account data. Require reselecting private inputs. No automatic persistence. Support {name}, {index}, {width} and {height} filename tokens, output-derived extensions and deterministic duplicate suffixes after sanitization.
+6. Process sequentially with progress and mobile-accessible cancellation. Isolate invalid files, verify Blob size and MIME and decode finished dimensions. Show original and final sizes, dimensions, status and reason per file. Flag oversized results, allow explicit individual recovery and exclude failed or oversized outputs from the standard ZIP with a visible count. Keep completed results on cancellation, label incomplete batches and invalidate stale outputs on settings or file changes. Release URLs and Canvas buffers on removal, replacement, reset and unmount.
+
+Risks and checks:
+- Bound decoded pixels, batch size and accumulated output after synthetic memory tests. Check unsupported encoders, alpha loss, large images, orientation, corrupt files, watermark clipping, duplicate names, failed targets and cancellation during encoding. No inherited limits on free compression.
+- Vitest for geometry, names, preset validation, strict byte boundaries, result classification and cancellation. Run npm run typecheck, npm run test, npm run build, npm run dev and npm run preview in Ubuntu-22.04. Verify all 23 existing public documents, new guide, account, workspace, access states, health, sitemap, PDF worker MIME, redirects, static assets, headers and no private caching.
+- Use synthetic local D1 sessions and generated images only. Check 320, 375 and 1280 px, light mode, 44 px controls, preview, per-file errors, cancellation, retry, reset and ZIP. Reopen downloads to compare bytes, pixels, dimensions, transparency, names and ZIP contents. Exercise the full anonymous compressor workflow and KB pages with multiple files and no session or Pro API request. Inspect network, console, logs and public bundles for uploads, ads, errors and secret or fixture markers.
+- Update WORKLOG.md, README.md, CLAUDE.md and IMPROVE.md. Check staged and branch diffs, preserve stashes and bundle, exclude generated .open-next/.wrangler output. No merge, deployment or live billing.
+
+What changed:
+- Added the public guide, registry and account links, server-gated workspace, browser processor and focused tests. Reused fflate on ZIP request. No package changes. Compared the free compressor, engine and three KB pages against Phase 3 with git diff --exit-code (exit 0).
+- Added original, fit and center crop modes, text/logo marks, versioned local settings, safe names and per-file output verification. Limited Pro batches to 50 files, 20 MB and 32 MP per source, 5 MB and 4 MP per logo, 6,000 px per side and 16 MP per output, 50 MB retained output. Failed and oversized results stay out of ZIPs. Cancellation keeps completed results.
+- Updated README.md, CLAUDE.md and IMPROVE.md with usage, architecture and device testing follow-up.
+
+Tests run:
+- Ubuntu-22.04 with existing dependencies. Offline npm ci dry run, npm run typecheck and npm run test -- --maxWorkers=2 — PASS (130 tests in 19 files, including 8 new tests).
+- npm run dev (3179) — PASS. All 24 public pages returned 200. Both workspaces and account redirected anonymous requests to sign-in. Access returned private no-store 401. Health healthy, PDF worker 200 application/javascript, both legacy redirects 301. No server errors in the dev log.
+- Automated Edge on dev — PASS. Checked 375 and 1280 px with OS dark preference and the image workspace down to 320 px. Synthetic local D1 Free, expired and revoked cases denied access, active Pro opened the tool and a simulated denied recheck blocked processing. First test harness mixed paths and buffers. Corrected fixture input and reran successfully.
+- Signed out, exercised demo, picker, drop, adding files, multiple images including AVIF, comparison, passport preset, JPG/WebP/PNG downloads, recovery from a missed 1 KB target, reset and two downloads each on the 20/50/100 KB pages. No Pro requests from free compression.
+- Pro tests used synthetic images, including corrupt data and EXIF rotation. Tested preset round-trip and rejection, watermark text exclusion, text/logo placement, duplicate names, cancel, reset and downloads. Independent Sharp and fflate checks verified four PNGs and individual download bytes, 320 x 200 fit with transparency and text, 120 x 60 oriented image, 320 square WebP with transparent edge and red logo, white-backed 640 x 400 JPEG under 20,000 bytes, over-target noise excluded and a partial ZIP with 9 of 18 files on dev.
+
+- npm run build and npm run preview (8819) — PASS. OpenNext published 24 local static documents and sitemap. Only the public image guide was emitted for this tool. All 24 returned 200. Health healthy, PDF worker 200 text/javascript, both legacy redirects 301. Three repeated metadata checks confirmed canonical, paid schema, public sitemap inclusion, private route exclusion, no public cookies, anonymous workspace 307 and access 401 with no-store.
+- Preview Edge — PASS. Repeated the free and Pro workflows, 27 pages at each of 375 and 1280 px and Pro at 320 px. Verified downloads again including 13,927-byte JPG under 20 KB and partial ZIP with 4 of 18 results. Rejected 51 inputs. Of 23 noisy PNGs, 18 fit and 5 were excluded by the 50 MB cap. No detected uploads, ads or browser errors. External requests stubbed. No matching test markers in logs or public JS, no checked secret identifiers in public JS or preview server errors. Cleaned synthetic accounts and temporary test configuration.
+- Full git diff --check — FAIL on generated .open-next/server-functions/default/handler.mjs whitespace only. Exclude generated OpenNext and Wrangler output and the existing release bundle from commits.
+
+Not tested:
+- Manual end-to-end checklist, physical device memory, unrelated tool exports and print — NOT RUN. Browser coverage above was automated with synthetic images. Real Google OAuth and Paddle transactions — NOT RUN per owner deferral. Local fixtures exercised access without provider credentials. Production verification — NOT RUN by request.
+
 ## 2026-12-27 — Phase 3 Bulk PDF Generator
 
 Status: TESTED locally. Owner approved CSV and fflate, with XLSX deferred.

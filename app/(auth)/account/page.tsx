@@ -28,6 +28,11 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         </dl>
       )}
       {access.status === 200 && (
+        <a href="/account/bulk-image-processor" className="flex min-h-12 items-center justify-center rounded-xl bg-doc px-3 font-semibold text-white">
+          Open Bulk Image Processor
+        </a>
+      )}
+      {access.status === 200 && (
         <a href="/account/bulk-pdf-generator" className="flex min-h-12 items-center justify-center rounded-xl bg-doc px-3 font-semibold text-white">
           Open Bulk PDF Generator
         </a>

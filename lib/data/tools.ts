@@ -1038,6 +1038,37 @@ export const TOOLS: ToolEntry[] = [
     status: 'live'
   },
   {
+    id: 'bulk-image-processor',
+    slug: 'bulk-image-processor',
+    pro: true,
+    name: 'Bulk Image Processor · Pro',
+    shortName: 'Batch images · Pro',
+    category: 'photos',
+    icon: 'image',
+    description: 'Resize, watermark, convert and rename photos together. Save reusable settings and download a ZIP.',
+    metaTitle: 'Bulk Image Processor | Pro',
+    metaDescription: 'Apply a reusable resize, watermark and export preset to multiple photos in your browser. Pro workspace with individual downloads and ZIP export.',
+    h1: 'Bulk Image Processor',
+    intro: 'Prepare a set of images for a shop, portfolio or publication with matching dimensions, watermarks and filenames.',
+    howToSteps: [
+      { title: 'Choose photos', body: 'Select or drop JPG, PNG, WebP or browser-supported AVIF files.' },
+      { title: 'Set up the batch', body: 'Choose a resize mode, format, quality or size target. Add optional text or a logo and a filename pattern.' },
+      { title: 'Review results', body: 'Check the measured dimensions and bytes. Save images individually or download the successful results together.' }
+    ],
+    faq: [
+      { question: 'Can I compress multiple photos for free?', answer: 'Yes. Image Compressor still processes multiple files without login. Pro adds reusable workflows, watermarks, custom naming and ZIP export.' },
+      { question: 'What does the preset save?', answer: 'It saves settings and the filename pattern in a local JSON file. Add watermark text or select a logo again after importing it.' },
+      { question: 'What if a photo misses the size target?', answer: 'The tool keeps your chosen dimensions and flags the result. Save it individually or change the settings and try again.' }
+    ],
+    relatedIds: ['image-compressor', 'image-converter', 'crop-rotate-image'],
+    keywords: ['batch images', 'watermark', 'ZIP', 'resize photos'],
+    features: ['Reusable presets', 'Per-file results', 'ZIP export'],
+    actionLabel: 'Explore Bulk Image Processor',
+    kind: 'tool',
+    version: '1.0.0',
+    status: 'live'
+  },
+  {
     id: 'bulk-pdf-generator',
     slug: 'bulk-pdf-generator',
     pro: true,

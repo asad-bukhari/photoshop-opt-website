@@ -43,6 +43,32 @@ export interface PdfBuildResult {
 
 export type ImageConvertFormat = 'jpeg' | 'png' | 'webp';
 
+export interface BulkImageSettings {
+  resize: 'original' | 'fit' | 'crop';
+  width: number;
+  height: number;
+  format: ImageConvertFormat;
+  compression: 'quality' | 'target';
+  quality: number;
+  target: number;
+  watermark: 'none' | 'text' | 'logo';
+  position: 'top-left' | 'top-right' | 'center' | 'bottom-left' | 'bottom-right';
+  scale: number;
+  opacity: number;
+  pattern: string;
+}
+
+export interface BulkImageOutput {
+  blob: Blob;
+  width: number;
+  height: number;
+  sourceWidth: number;
+  sourceHeight: number;
+  over: boolean;
+}
+
+export type BulkImageResult = (BulkImageOutput & { name: string }) | { error: string };
+
 export type ScanFilterMode = 'original' | 'grayscale' | 'bw' | 'brighten';
 export type ImageRotation = 0 | 90 | 180 | 270;
 export type ScanRotation = ImageRotation;

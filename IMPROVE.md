@@ -2,6 +2,10 @@
 
 ## Public page delivery
 
+### Bulk image follow-ups
+
+- Profile peak memory on physical low-memory Android devices during large image decoding, cancellation and ZIP export. Desktop viewport tests cannot measure device memory pressure. Revisit the Pro batch limits using those results.
+
 ### Bulk PDF follow-ups
 
 - [ ] Verify larger image-heavy templates on physical Android and iOS devices before increasing batch limits. Test regional scripts separately before promising support beyond the standard PDF font.

@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+## Bulk image processing
+
+Keep the static Pro guide at `/bulk-image-processor` separate from the dynamic `/account/bulk-image-processor` workspace. Check Pro access on entry and before each run via `/api/pro/access`. Access checks cannot retract code already delivered to a browser. Keep source files, names, settings, Canvas work and ZIP generation local. Use `lib/utils/bulkImage.ts` for validation and geometry and `lib/utils/bulkImageCanvas.ts` for processing and lazy ZIP export. Keep the free compressor and KB pages independent of these limits and checks.
+
 ## Public page delivery
 
 The 15 original tools remain free. Bulk PDF Generator is a Pro registry entry with a static public guide at /bulk-pdf-generator. Keep /account/bulk-pdf-generator dynamic and noindex. Check getProAccess() there and use /api/pro/access before starting a batch. No filenames, mappings, rows or documents belong in requests or logs. lib/utils/bulkCsv.ts handles parsing and names. lib/utils/bulkPdf.ts uses pdf-lib and fflate on demand. Reuse the same renderer for preview and output. Test only with synthetic data. Never ship session fixtures or a bypass.
