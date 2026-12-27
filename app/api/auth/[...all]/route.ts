@@ -16,7 +16,7 @@ async function handle(request: Request) {
     const context = createAuth();
     if (!context) return failure(503);
     const { auth, origin } = context;
-    if (post && request.headers.get('origin') !== origin) return failure(403);
+    if (new URL(request.url).origin !== origin || (post && request.headers.get('origin') !== origin)) return failure(403);
     const input = post ? new Request(origin + path, {
       method: 'POST',
       headers: {

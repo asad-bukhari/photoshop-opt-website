@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { SecurityModal } from './SecurityModal';
+import { AccountNavigationProvider } from './AccountNavigation';
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const [securityOpen, setSecurityOpen] = useState(false);
@@ -11,6 +12,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const closeSecurity = useCallback(() => setSecurityOpen(false), []);
 
   return (
+    <AccountNavigationProvider>
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
@@ -25,5 +27,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <Footer onOpenSecurity={openSecurity} />
       <SecurityModal isOpen={securityOpen} onClose={closeSecurity} />
     </div>
+    </AccountNavigationProvider>
   );
 }

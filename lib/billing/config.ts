@@ -1,4 +1,6 @@
-export interface BillingEnv {
+import { configuredAuthOrigin, isLocalAuthOrigin, type AuthOriginEnv } from '@/lib/auth/origin';
+
+export interface BillingEnv extends AuthOriginEnv {
   PADDLE_SANDBOX_API_KEY?: string;
   PADDLE_SANDBOX_WEBHOOK_SECRET?: string;
   PADDLE_SANDBOX_CHECKOUT_URL?: string;
@@ -16,11 +18,12 @@ export function plans(env: BillingEnv) {
 }
 
 export function sandbox(env: BillingEnv) {
+  if (!isLocalAuthOrigin(configuredAuthOrigin(env) ?? undefined)) return null;
   const { PADDLE_SANDBOX_API_KEY: key, PADDLE_SANDBOX_CHECKOUT_URL: url,
     PADDLE_SANDBOX_WEBHOOK_SECRET: secret } = env;
   const { monthly, annual } = plans(env);
   if (!key?.startsWith('pdl_sdbx_') || !secret || !url ||
-    !/^https:\/\/(?:sandbox-pay|pay-sandbox|[a-z0-9-]+\.sandbox)\.paddle\.io\/checkout\/hsc_[\w-]+$/.test(url) ||
+    !/^https:\/\/(?:sandbox-pay|pay-sandbox|[a-z0-9-]+\.sandbox)\.paddle\.io\/(?:checkout\/)?hsc_[\w-]+$/.test(url) ||
     !monthly.id || !annual.id || monthly.id === annual.id ||
     ![monthly, annual].every(p => /^pri_[a-z0-9]+$/.test(p.id ?? '') && Number.isSafeInteger(p.cents) && p.cents > 0)) return null;
   return { key, url, secret, prices: [monthly.id, annual.id] };

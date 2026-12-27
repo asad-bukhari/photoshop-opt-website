@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ArrowRight, Code2, Github, Linkedin, Layers3, ShieldCheck, Sparkles } from 'lucide-react';
 import { CREATOR } from '@/lib/data/creator';
+import { SUPPORT_EMAIL, SUPPORT_LINK } from '@/lib/data/support';
 import { getNavTools } from '@/lib/data/tools';
 
 export const metadata: Metadata = {
@@ -84,6 +85,11 @@ export default function AboutPage() {
           <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-doc"><ShieldCheck aria-hidden className="h-4 w-4" /> Files stay on your device</span>
         </div>
         <a href="/#tools" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-doc px-5 text-sm font-semibold text-white hover:bg-doc-bright">Explore the tools <ArrowRight aria-hidden className="h-4 w-4" /></a>
+      </section>
+      <section aria-labelledby="support-title" className="rounded-2xl border border-line bg-paper-2 p-5 sm:p-7">
+        <h2 id="support-title" className="font-display text-2xl font-bold text-ink">Contact Zaibi Tools</h2>
+        <p className="mt-2 text-ink-soft">Questions or feedback? Contact our support email. Please do not attach sensitive documents or payment details.</p>
+        <a href={SUPPORT_LINK} className="inline-flex min-h-11 items-center break-all font-semibold text-doc hover:underline">{SUPPORT_EMAIL}</a>
       </section>
     </div>
   );

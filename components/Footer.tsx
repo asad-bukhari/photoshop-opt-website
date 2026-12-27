@@ -3,14 +3,19 @@
 import { ShieldCheck } from 'lucide-react';
 import { ToolIcon } from './tool/ToolIcon';
 import { BrandLogo } from './BrandLogo';
-import { getNavTools, toolHref } from '@/lib/data/tools';
+import { getNavTools } from '@/lib/data/tools';
 import { CREATOR } from '@/lib/data/creator';
+import { SUPPORT_EMAIL, SUPPORT_LINK } from '@/lib/data/support';
+import { useAccountNavigation } from './AccountNavigation';
+import { accountNavigationLink, accountToolNavigation } from '@/lib/auth/navigation';
 
 interface FooterProps {
   onOpenSecurity: () => void;
 }
 
 export function Footer({ onOpenSecurity }: FooterProps) {
+  const navigation = useAccountNavigation();
+  const accountLink = accountNavigationLink(navigation);
   return (
     <footer className="border-t border-line bg-paper-2 pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto max-w-7xl px-3 py-7 sm:px-6 lg:px-8">
@@ -23,6 +28,10 @@ export function Footer({ onOpenSecurity }: FooterProps) {
               Free browser tools for images, photos, PDFs and CNIC or passport sheets. Your files stay on your device.
             </p>
             <p className="text-xs text-ink-soft">Not affiliated with NADRA.</p>
+            <div className="space-y-1 text-sm">
+              <p className="font-semibold text-ink">Support</p>
+              <a href={SUPPORT_LINK} className="inline-flex min-h-11 items-center break-all font-medium text-doc hover:underline">{SUPPORT_EMAIL}</a>
+            </div>
           </div>
 
           <div>
@@ -31,11 +40,11 @@ export function Footer({ onOpenSecurity }: FooterProps) {
               {getNavTools().map((tool) => (
                 <li key={tool.id}>
                   <a
-                    href={toolHref(tool)}
+                    href={accountToolNavigation(tool, navigation).href}
                     className="flex min-h-11 items-center gap-2 text-sm leading-snug text-ink-soft transition-colors hover:text-doc"
                   >
                     <ToolIcon name={tool.icon} className="h-4 w-4 shrink-0 text-doc" />
-                    {tool.name}
+                    {accountToolNavigation(tool, navigation).name}
                   </a>
                 </li>
               ))}
@@ -45,6 +54,7 @@ export function Footer({ onOpenSecurity }: FooterProps) {
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-ink">Site</h2>
             <ul className="mt-2">
+              {accountLink && <li><a href={accountLink.href} className="flex min-h-11 items-center font-semibold text-doc hover:underline">{accountLink.label}</a></li>}
               <li>
                 <a href="/pricing" className="flex min-h-11 items-center text-sm font-medium text-ink-soft transition-colors hover:text-doc">Pricing</a>
               </li>
@@ -84,7 +94,7 @@ export function Footer({ onOpenSecurity }: FooterProps) {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-line pt-4 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Zaibi Tools. 15 free tools · Pro currently unavailable.</p>
+          <p>© 2026 Zaibi Tools. 15 free tools · {navigation === 'pro' ? 'Pro membership active.' : navigation === 'free' ? 'Pro tools require membership.' : 'Pro currently unavailable.'}</p>
           <p>Designed &amp; developed by <a href={CREATOR.aboutPath} className="inline-flex min-h-11 items-center font-semibold text-doc hover:underline">{CREATOR.name}</a>.</p>
           <p>Your selected files are processed in your browser.</p>
         </div>

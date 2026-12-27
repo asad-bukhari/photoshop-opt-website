@@ -4,11 +4,13 @@ import { betterAuth, type D1Database } from 'better-auth';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { headers } from 'next/headers';
 import { checkAccess, proQuery } from './access';
+import { configuredAuthOrigin } from './origin';
 
 declare global {
   interface CloudflareEnv {
     DB: D1Database;
     BETTER_AUTH_URL?: string;
+    PRODUCTION_AUTH_ENABLED?: string;
     BETTER_AUTH_SECRET?: string;
     GOOGLE_CLIENT_ID?: string;
     GOOGLE_CLIENT_SECRET?: string;
@@ -16,15 +18,16 @@ declare global {
 }
 
 function config() {
-  const { DB, BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: secret,
+  const { DB, BETTER_AUTH_SECRET: secret,
     GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = getCloudflareContext().env;
+  const origin = configuredAuthOrigin(getCloudflareContext().env);
   if (!DB || !secret || secret.length < 32 || !clientId || !clientSecret || !origin) return null;
-  if (!/^http:\/\/localhost:\d{1,5}$/.test(origin)) return null;
   return { DB, origin, secret, clientId, clientSecret };
 }
 
-export function authConfigured() {
-  return Boolean(config());
+export function authConfigured(requestOrigin?: string) {
+  const settings = config();
+  return Boolean(settings && (requestOrigin === undefined || requestOrigin === settings.origin));
 }
 
 export function createAuth() {
@@ -48,14 +51,14 @@ export function createAuth() {
   return { auth, DB, origin };
 }
 
-export async function getProAccess() {
+export async function getProAccess(options: { disableRefresh?: boolean } = {}) {
   const requestHeaders = await headers();
   if (!requestHeaders.has('cookie')) return { status: 401 } as const;
   const context = createAuth();
   if (!context) return { status: 401 } as const;
   const { auth, DB } = context;
   return checkAccess(async () => {
-    const session = await auth.api.getSession({ headers: requestHeaders });
+    const session = await auth.api.getSession({ headers: requestHeaders, query: { disableRefresh: options.disableRefresh } });
     return session?.user ?? null;
   }, async id => {
     const { results } = await DB.prepare(proQuery).bind(id, Date.now()).all<{ allowed: number }>();

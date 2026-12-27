@@ -71,6 +71,10 @@ The browser processes a single CSV (up to 1 MB, 100 data rows, 100 columns, 4,09
 
 The server checks access at workspace entry and again before generating via a bodyless `GET /api/pro/access`. No document or CSV content is needed for that request. The check controls access to the workspace and cannot recall client code or files already downloaded. No server-side generation or document storage is involved.
 
+## Production launch preparation
+
+See [production launch runbook](docs/production-launch.md) for the inactive production-auth candidate, separate D1 and Google configuration, privacy/analytics gates, and Paddle approval. Production remains public-only without the explicit runtime flag and bindings. Live payment integration and activation are separate work. Keep sandbox billing local.
+
 ## Optional accounts (local development)
 
 Public documents remain static. The Worker handles health, Google authentication and optional Paddle sandbox billing. Account records, sessions and billing state use local Cloudflare D1. No tool sends files to D1. No live payment integration is enabled.
@@ -94,7 +98,7 @@ GOOGLE_CLIENT_SECRET=<web-client-secret>
 Use the [Paddle sandbox](https://developer.paddle.com/build/tools/sandbox/) only. Run all local migrations above, including 0003 and 0004. The free tools require neither billing nor login. The account page shows a disabled sandbox message until configuration is complete.
 
 1. In the sandbox catalog create one Pro product with two recurring USD prices, quantity one, no trial. Set monthly to $7.99 and annual to $59.00. The Worker checks price amount, USD currency and interval before starting checkout.
-2. Configure the sandbox [default payment link](https://developer.paddle.com/build/transactions/default-payment-link/) required to create transactions. Create a [hosted checkout](https://developer.paddle.com/paddle-js/about/hosted-checkout/) with a sandbox launch URL on a Paddle sandbox subdomain such as `<name>.sandbox.paddle.io`. Use a bare `/checkout/hsc_...` link with no query or fragment. Set the return destination to the account page. This app passes a server-created transaction ID to Paddle. It never reads card details or accepts a return URL as proof of payment.
+2. Configure the sandbox [default payment link](https://developer.paddle.com/build/transactions/default-payment-link/) required to create transactions. Create a [hosted checkout](https://developer.paddle.com/paddle-js/about/hosted-checkout/) with a sandbox launch URL on a Paddle sandbox subdomain such as `<name>.sandbox.paddle.io`. Use a bare `/hsc_...` or `/checkout/hsc_...` link with no query or fragment. Set the return destination to the account page. This app passes a server-created transaction ID to Paddle. It never reads card details or accepts a return URL as proof of payment.
 3. Create a sandbox API key with permissions to read prices and create customers, transactions and customer portal sessions. Configure a sandbox webhook notification destination for `POST /api/billing/webhook`. Delivery from Paddle requires an owner-approved reachable HTTPS endpoint. Localhost alone cannot receive external notifications. Do not expose the whole development server. No tunnel or deployment is configured here.
 4. Subscribe to `transaction.completed`, `transaction.payment_failed`, `transaction.past_due` and subscription events for created, activated, updated, resumed, paused, past_due, canceled and trialing. Store the destination signing secret separately from the API key. Keep the server clock synchronized.
 5. Add these placeholders with real **sandbox** values to the ignored local `.dev.vars` alongside the Google settings. Restart the local server. Price amounts default to the values shown. Update the catalog IDs and cents together when changing prices.

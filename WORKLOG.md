@@ -4,9 +4,42 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-28 - Production launch preparation (owner approved)
+
+Status: TESTED; candidate release, public signup and real payments stay disabled.
+Branch: feature/production-launch-preparation, from origin/main (876ce5d).
+
+Goal:
+- Bring the tested sandbox checkout and account navigation fixes forward without regressing the public pricing, refund or free tools.
+- Prepare explicit production Google auth configuration for the exact HTTPS origin, disabled until a separately approved launch. Prevent mixed sandbox/production credentials and prevent sandbox checkout or webhook processing on production.
+- Preserve local development. Production D1 must be new and isolated, migrations must run against the approved binding, no test records or local secrets transferred.
+- Document the actual open launch gates (support mailbox receipt, privacy and retention/deletion decisions, private-route analytics/logging, Google consent and fresh credentials, Paddle verification/default payment link, live billing implementation and actual provider tests).
+
+Plan:
+1. Integrate the two local-only commits from feature/pro-account-navigation. Preserve current pricing and refund links. Keep all generated output and unrelated files unstaged.
+2. Add a strictly opt-in production auth origin validator and status-only navigation route consistent with the server gate. Keep auth/checkout disabled by default. Check callback and sign-in origins. Keep production browser navigation requests disabled unless separately enabled by a non-secret build flag, preserving default static behavior. Limit sandbox billing configuration to local auth; no live key or live checkout code gets enabled in this change.
+3. Add regression tests for config separation, origin mismatch, public-only release and existing account/billing behavior. Run typecheck, tests, dev route smoke and production preview; check for secret exposure and document visual limits.
+4. Write deployment runbook (D1 binding/migration, Google redirect URI, Worker secrets, launch gates and rollback). Never bind a placeholder database, deploy local env, move test data or enable real payments. No production merge or deployment while the candidate is unverified. Separate legal and provider decisions require owner review.
+5. Owner confirmed on 2026-12-28 00:14 PKT that a test to support@zaibitools.com arrived in Gmail; public MX records are present. Add only the domain contact to footer, About, refund and privacy pages, no private forwarding address or response-time promise. Verify the raw HTML links and current unpaid status.
+
+What changed:
+- Integrated account navigation and current sandbox hosted URL support from c79fa65/de67242, without regressing Pricing/Refund links. Scoped Tailwind source scanning to app/components/lib, retained status-only no-store navigation and disableRefresh.
+- Auth origin is now exact localhost or explicitly opted-in https://zaibitools.com with the full DB and secret configuration. Production client navigation remains off in default builds. API checks the configured URL origin and same-origin POST; sandbox checkout, portal and webhook remain local-only and fail closed with copied test settings on production. No live billing code, provider resources or runtime switches activated.
+- Added the verified public support address to shared footer, About, refund and privacy questions. No personal forwarding mailbox, refund guarantee or response-time promise. No D1, domain, build settings or Paddle account changes.
+- Added docs/production-launch.md, updated README, CLAUDE, IMPROVE.
+
+Checks so far:
+- Full Vitest suite PASS: 148 tests in 24 files, including production opt-in, exact origin, cookie config, copied-sandbox-secret denial, and status-only account navigation. Final npm run typecheck PASS.
+- Default npm run dev: 38/38 expected HTTP responses; 26 public HTML pages all contain support mailto, no account/sign-in CTA; 28 public routes/health/sitemap 200; 3 account/workspaces 307; access 401; navigation and five auth/billing POSTs 503. Pricing still unavailable with both intended prices.
+- Before the final contact-only and public navigation-flag changes, local D1 dev generated Google Accounts redirect (HTTP 200, not followed), signed-out navigation 401, sign-in page 200, rejected foreign POST origin 403. Provider redirect/session and payment completion were not repeated. No production provider tests.
+- npm run preview (invokes production npm run build): PASS. OpenNext build completed; 26 static pages and sitemap packaged. Worker preview: all 38 expected responses PASS including contact link in all 26 public pages, no sign-in/account CTA, 28 public routes 200, private redirects/access and auth/billing endpoints fail closed. Dry-run upload 10098.03 KiB / gzip 2173.83 KiB, ASSETS only. 99 package and asset files scanned: zero configured value or credential pattern matches, zero Gmail addresses in public HTML, all 26 static pages have support mailto, generated environment exports empty. No production changes during tests. The first packaging process was interrupted by connection loss after Next compilation; restarted and completed successfully.
+- Real mobile/browser UI, private-route analytics/logging and provider/legal gates: NOT RUN / not yet approved. Do not enable customer accounts or live payment functionality from this candidate.
+
+---
+
 ## 2026-12-27 - Paddle domain review preparation
 
-Status: TESTED locally (no merge or deployment; support contact and owner review pending)
+Status: DEPLOYED and verified (public pricing/refund only; support contact, Paddle verification and real accounts/payments pending)
 Branch: feature/paddle-approval-pages from public main.
 
 Goal:
@@ -29,6 +62,10 @@ Changes and checks:
 - Added two static pages, canonical metadata and sitemap, footer links, pricing entry on homepage, Terms cross-links, README and CLAUDE launch boundaries. Prices come from default billing values without environment configuration. No change to any payment/auth endpoint, provider config, data storage or existing tool engine.
 - Initial typecheck hit stale generated route types from the previous feature branch; regenerated via next typegen and typecheck PASS. Vitest PASS (136 tests in 21 files). Default dev: all 26 public pages plus health and sitemap (28 requests) returned 200; /account 307. HTML verified both prices, planned notice, official refund/support URLs and no account/checkout links on pricing. Browser availability probe timed out; full visual/manual checks not run. Owner received local preview links. npm run preview invoked npm run build and PASS: both routes prerendered static; packaged 26 static pages plus sitemap. Worker preview returned 200 on pricing, refund, home, Terms, Privacy, About, compressor, both Pro guides, sitemap, health. Account redirected 307, Pro access 401, all five auth/billing POSTs 503. Verified rendered planned prices, unavailable notice, nav links, official policy, sitemap, new HTML files, empty environment exports and no credential-like Google/Paddle API values in generated package. Preview left running locally for owner review.
 - Additional go-live checklist finding: a reachable public contact email or contact form is required. Existing About links are not sufficient evidence of customer support; owner asked to confirm a real support address before domain submission. Do not publish a personal email or invent an address. Paddle live account remains unverified, domain not submitted here.
+- Owner explicitly approved publishing these two public-information pages. PR #53 merged to main at 876ce5d (feature dd0a67c). Public pricing and refund routes remained 404 after the merge and active Worker was still the old version. Workers Builds history read returned 403; automatic build outcome could not be confirmed.
+- Owner explicitly granted a one-time manual fallback override on 2026-12-27 at 23:41 PKT. Verified branch tree exactly matched merged main, source state clean aside from generated files, default Wrangler config ASSETS only, and the tested package contained the two HTML pages and empty environment exports. Dry-run upload 10069.73 KiB / gzip 2166.74 KiB; scanned 99 package files against five configured private values with zero matches and zero Google/Paddle credential-pattern matches.
+- Manual Wrangler deploy of previously tested package PASS: 30 assets uploaded, Worker version f00488b4-c1f0-485b-bedd-90dbe02ca823. Cloudflare API confirmed 100% active traffic on that version and ASSETS as the only binding. All 26 live public pages plus health and sitemap returned 200; account and both private workspaces returned 307; access 401; five auth/billing POSTs 503. Live homepage links, both prices and unavailable notice, no private checkout CTA, Paddle refund link and both sitemap entries verified. No live signup, webhook, D1 or payment enabled. Support email MX records not found during preflight; do not publish unverified support address. Domain verification remains pending.
+- Documentation-only verification branch is separate from the tested release; no additional deployment initiated.
 
 ---
 

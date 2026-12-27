@@ -28,6 +28,9 @@ The compressor now checks strict decimal KB limits. Test on Android Chrome and i
 
 ## P1 — fix before promoting claims
 
+- [x] Verified support mailbox delivery on 2026-12-28; candidate displays only support@zaibitools.com.
+- [ ] Production Pro launch: follow [production-launch.md](docs/production-launch.md) for dedicated D1, Google and account privacy/analytics gates, plus separate live billing approval and implementation. Both production auth and client navigation flags default off.
+
 - [ ] Confirm that any historical deployment token in previously tracked build output has been revoked. The public release stops tracking the generated environment module and removes compiled environment values before upload. No Git history rewrite or token rotation was performed.
 
 - [x] Clarify public availability across guides, navigation, FAQ, About, Privacy and Terms. All 15 free tools remain available. Account and billing disclosures still need review before any provider launch.
