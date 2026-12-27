@@ -2,6 +2,11 @@
 
 ## Public page delivery
 
+### Bulk PDF follow-ups
+
+- [ ] Verify larger image-heavy templates on physical Android and iOS devices before increasing batch limits. Test regional scripts separately before promising support beyond the standard PDF font.
+- [ ] XLSX import is deferred. Keep CSV as the supported source until the owner approves an XLSX dependency and import requirements.
+
 Preview and deploy package prerendered pages using scripts/static-pages.mjs. Keep document navigation on native anchors. Monitor HTTP status and static asset delivery across public pages after each release. Health alone missed intermittent Worker CPU failures on PR #41.
 
 Prioritized backlog for Zaibi Tools. Based on `main` at `da3222a` (2026-10-29). Uncommitted work is out of scope.

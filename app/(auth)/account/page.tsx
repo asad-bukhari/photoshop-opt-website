@@ -27,6 +27,11 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <dd className="font-semibold">{access.status === 200 ? 'Pro' : 'Free'}</dd>
         </dl>
       )}
+      {access.status === 200 && (
+        <a href="/account/bulk-pdf-generator" className="flex min-h-12 items-center justify-center rounded-xl bg-doc px-3 font-semibold text-white">
+          Open Bulk PDF Generator
+        </a>
+      )}
       {access.status !== 503 && (
         <section className="space-y-3 border-t border-line pt-5">
           <h2 className="font-display text-xl font-bold">Pro · Paddle sandbox</h2>

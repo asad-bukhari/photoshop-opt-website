@@ -42,6 +42,20 @@ All processing happens **entirely in the browser** using the HTML5 Canvas API. F
 | PDF rendering | `pdfjs-dist` 6.4.299 (Apache-2.0), dynamic import on `/pdf-to-jpg`; worker served from `public/` |
 | Tests | Vitest (pure functions only) |
 
+## Bulk PDF Generator (Pro)
+
+Open `/bulk-pdf-generator` for the public guide. The editor at `/account/bulk-pdf-generator` requires an active Pro entitlement. Google and Paddle configuration is described below. The 15 free tools remain available anonymously.
+
+1. Export one worksheet as comma-separated UTF-8 CSV with unique column headers. Keep IDs as text to preserve leading zeros. XLSX import is deferred.
+2. Choose a PDF with editable text fields or a flat page. Matching headers are selected automatically, ignoring case. Change the dropdowns to override them. Unmapped optional fields retain the template value, so start with a clean template.
+3. For flat pages choose the page, add text, select its column and tap the preview. Adjust left and top as percentages of the visible page and size in points. Inspect several records and pages before generating.
+4. Use a pattern such as `award-{ID}-{row}`. Column names in patterns are case sensitive. The reserved `{row}` token counts from one. The editor replaces unsafe characters and rejects duplicate filenames. Mapped values must be present on every record.
+5. Choose whether to combine pages, generate, then download the ZIP, individual PDFs or the combined PDF in CSV order. Cancel between records to discard an unfinished batch. Save completed files before changing settings or leaving the page.
+
+The browser processes a single CSV (up to 1 MB, 100 data rows, 100 columns, 4,096 characters per cell) and a single PDF (up to 5 MB, 10 pages and 100 editable text fields). Up to 50 manual placements, 200 output pages and 30 MB of individual PDFs per batch. Split large batches on devices with limited memory. PDF forms are flattened. Mapped text must be single-line and supported by standard Helvetica. No OCR, XFA, protected files or digital signature preservation. Preview checks cannot guarantee every unusual PDF layout.
+
+The server checks access at workspace entry and again before generating via a bodyless `GET /api/pro/access`. No document or CSV content is needed for that request. The check controls access to the workspace and cannot recall client code or files already downloaded. No server-side generation or document storage is involved.
+
 ## Optional accounts (local development)
 
 Public documents remain static. The Worker handles health, Google authentication and optional Paddle sandbox billing. Account records, sessions and billing state use local Cloudflare D1. No tool sends files to D1. No live payment integration is enabled.

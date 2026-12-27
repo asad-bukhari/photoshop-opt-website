@@ -12,8 +12,8 @@ export function buildToolSchema(tool: ToolEntry): object[] {
       applicationCategory: 'MultimediaApplication',
       operatingSystem: 'Any',
       description: tool.metaDescription,
-      isAccessibleForFree: true,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      isAccessibleForFree: !tool.pro,
+      ...(!tool.pro && { offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } })
     },
     {
       '@context': 'https://schema.org',

@@ -16,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...getLiveTools().map((tool) => ({
       url: `${BASE_URL}${toolHref(tool)}`,
-      lastModified: NEW_TOOLS.has(tool.id) ? NEW_TOOLS_MODIFIED : LAST_MODIFIED,
+      lastModified: tool.pro ? new Date('2026-12-27') : NEW_TOOLS.has(tool.id) ? NEW_TOOLS_MODIFIED : LAST_MODIFIED,
       changeFrequency: 'monthly' as const,
       priority: 0.9
     })),

@@ -1036,6 +1036,37 @@ export const TOOLS: ToolEntry[] = [
     kind: 'landing',
     version: '1.0.0',
     status: 'live'
+  },
+  {
+    id: 'bulk-pdf-generator',
+    slug: 'bulk-pdf-generator',
+    pro: true,
+    name: 'Bulk PDF Generator · Pro',
+    shortName: 'Bulk PDF · Pro',
+    category: 'pdf',
+    icon: 'files',
+    description: 'Fill a PDF template for every row in a CSV and save the results as a ZIP.',
+    metaTitle: 'Bulk PDF Generator from CSV | Pro',
+    metaDescription: 'Create individual or combined PDFs from a CSV and a PDF template in your browser. Requires Pro access.',
+    h1: 'Bulk PDF Generator',
+    intro: 'Turn a list of names, order numbers or other CSV data into personalized PDFs with one template.',
+    howToSteps: [
+      { title: 'Choose two files', body: 'Start with a UTF-8 CSV with column headers and a PDF template.' },
+      { title: 'Map and preview', body: 'Match columns to text fields or place text on a page. Check several records before exporting.' },
+      { title: 'Save the batch', body: 'Use a column or row number for unique filenames. Download individual files, a ZIP or one combined PDF.' }
+    ],
+    faq: [
+      { question: 'Can I use an Excel file?', answer: 'Export the worksheet as a UTF-8 CSV first. XLSX files are not supported.' },
+      { question: 'Can I fill a PDF without form fields?', answer: 'Yes. Choose a column and tap the preview to place text. There is no OCR or automatic field detection on flat pages.' },
+      { question: 'Is this a free tool?', answer: 'This workspace requires Pro access. The existing free PDF tools still work without an account.' }
+    ],
+    relatedIds: ['merge-pdf', 'split-pdf', 'jpg-to-pdf'],
+    keywords: ['mail merge', 'CSV to PDF', 'bulk certificates', 'batch PDF'],
+    features: ['CSV mapping', 'ZIP download'],
+    actionLabel: 'Explore Bulk PDF Generator',
+    kind: 'tool',
+    version: '1.0.0',
+    status: 'live'
   }
 ];
 

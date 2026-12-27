@@ -2,6 +2,8 @@
 
 ## Public page delivery
 
+The 15 original tools remain free. Bulk PDF Generator is a Pro registry entry with a static public guide at /bulk-pdf-generator. Keep /account/bulk-pdf-generator dynamic and noindex. Check getProAccess() there and use /api/pro/access before starting a batch. No filenames, mappings, rows or documents belong in requests or logs. lib/utils/bulkCsv.ts handles parsing and names. lib/utils/bulkPdf.ts uses pdf-lib and fflate on demand. Reuse the same renderer for preview and output. Test only with synthetic data. Never ship session fixtures or a bypass.
+
 Phase 2 uses the sandbox API only. See README for setup. Billing POST actions require the configured origin and a verified Better Auth identity. The webhook verifies Paddle-Signature on unmodified bytes before parsing. D1 batch writes reconcile the latest payment and subscription separately by occurred_at. The server-created customer and original transaction must match. Never grant from query parameters, client metadata or a portal redirect. Keep webhook bodies, portal URLs and keys out of logs. No billing scripts belong in the static layout.
 
 Keep Google authentication in the dynamic account routes and /api/auth/[...all]. Never read sessions in the public layout. Use getProAccess() from lib/auth/server.ts on the server and permit Pro operations only on status 200. Access dates in migrations/0002_access.sql are Unix milliseconds. No public route may write entitlements. Use local D1 only and follow the README setup. The placeholder binding is unsuitable for release.

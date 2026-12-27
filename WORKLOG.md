@@ -4,6 +4,50 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-27 — Phase 3 Bulk PDF Generator
+
+Status: TESTED locally. Owner approved CSV and fflate, with XLSX deferred.
+Branch: `feature/pro-bulk-pdf-generator` from Phase 2 `feature/pro-paddle-billing` at `b2b5dc5`. Target Phase 2 for the draft PR.
+
+Goal:
+- Turn a CSV and one existing PDF template into a named PDF per record, a ZIP of individual PDFs and an optional combined PDF. Keep rows, filenames, templates, previews and outputs on the device. Preserve every anonymous workflow. Real Paddle and Google testing remain deferred.
+
+Proposed scope and approvals:
+- Start with UTF-8 CSV and standard PDF text fields. Support manual text placement for flat PDFs. Defer XLSX to a separately approved dependency decision. Approved dependency fflate loads on demand for ZIP export. No new external scripts or services.
+- Use synthetic local sessions and D1 entitlement fixtures. No production credentials, billing changes, public bypass or test-only access route.
+
+Implementation sequence:
+1. Register the Pro tool in lib/data/tools.ts and lib/types.ts. Audit registry consumers, metadata and JSON-LD helpers for free-only pricing claims. Keep /bulk-pdf-generator a static Server Component with canonical metadata, accurate Pro labeling, limits, instructions and a native link to /account/bulk-pdf-generator. Keep the private workspace out of the sitemap, prerendered assets and search indexing. Add an account link and leave app/layout.tsx session-free.
+2. On the dynamic workspace use lib/auth/server.ts getProAccess(). Redirect anonymous visitors to sign-in, show account options for Free or expired users and fail closed when storage is unavailable. Recheck before each generation request using a private, no-store access endpoint that accepts no document content. Only status 200 enables generation. Explain that the server gates access to the app and cannot control code already downloaded to a browser.
+3. Build components/BulkPdfGeneratorTool.tsx using components/tool/ where applicable. Add typed helpers in lib/utils/ for CSV parsing, mapping, safe names and PDF generation. Handle BOM, CRLF, quoted commas, escaped quotes, embedded newlines and leading zeros. Treat data as text. Report missing or duplicate headers, uneven rows, empty required values and filename collisions after sanitization with row numbers. Block generation until errors are fixed.
+4. Dynamically import existing pdf-lib for template inspection and output. Detect standard editable text fields, suggest exact header matches and allow overrides. For flat pages support page selection, click or tap placement, numeric position and font size controls. Account for page rotation, crop boxes and preview scaling. Reject corrupt, encrypted or unsupported templates clearly. Flag unsupported glyphs and text overflow before export. No OCR, signature preservation or automatic font substitution promises.
+5. Reuse the local pdf.js worker and lib/utils/pdfToJpg.ts preview pattern. Render generated output for several selectable records and pages using the same mapping as export. Invalidate stale results on edits. Keep values out of URLs, server logs, analytics payloads and browser storage.
+6. Generate sequentially from a clean template per row. Flatten populated fields before combining to avoid shared form values. Support filename patterns such as invoice-{ID}-{row}.pdf, individual downloads, ZIP and optional merged output in input order. Show progress, cancellation and row-level failures. Avoid silently incomplete exports. Set and document file, row, page and output limits based on synthetic memory checks. Release object URLs, PDF workers and buffers on replacement, cancellation, reset and unmount.
+
+Risks and checks:
+- Vitest for CSV syntax, row validation, path traversal and duplicate names, coordinates, access states and cancellation. Reopen synthetic output PDFs and ZIP entries to verify page counts, ordering, filenames and per-row isolation. Check glyph and layout limits visually.
+- Run npm run typecheck after code edits, npm run test, npm run build, npm run dev and npm run preview sequentially in Ubuntu-22.04. Check all 22 existing public pages, new overview, workspace, account, access endpoint, auth, health, sitemap, redirects, headers and PDF worker MIME. Verify anonymous, Free, active, expired, revoked and unavailable D1 states. Confirm static packaging excludes private routes.
+- At 375 and 1280 px check both mapping modes, preview, exports, reset, cancellation, invalid inputs, light-only appearance, no ads, no console errors and no data uploads using synthetic files only. Check 320 px fit and touch targets. Scan public bundles and logs for secret and synthetic data markers.
+- Update README.md, CLAUDE.md, IMPROVE.md and WORKLOG.md with actual limits, results and gaps. Check staged and branch diffs. Keep generated .open-next/.wrangler output, existing stashes and zaibi-redesign-release.bundle out of the PR.
+
+What changed:
+- Added a static Pro guide, registry entry, sitemap and metadata, account link, protected workspace and status-only access endpoint. Updated free/Pro labeling and kept existing tools anonymous.
+- Added CSV parsing, form mapping, manual placement, PDF preview, filename and layout checks, cancellation, individual downloads, ZIP via fflate 0.8.2 and optional combined output. No new storage or document processing on the server.
+- README, CLAUDE and IMPROVE document limits, setup, access boundaries and follow-ups. No XLSX, Phase 4, production changes, merge or deployment.
+
+Tests run:
+- npm run dev on 3179 — PASS in Ubuntu-22.04. 23 public HTML documents returned 200, healthy API, sitemap 200, both legacy redirects 301, PDF worker application/javascript. Sign-in/out 200, anonymous account and workspace 307 to sign-in, anonymous access API 401 private no-store.
+- Local synthetic Better Auth sessions and D1 — PASS. Access API 403 and no editor for Free, expired and revoked users. Active grant returned 200 with editor. Simulated 403 on generation prevented download. No public test route.
+- Automated Edge on dev with dark OS preference and external requests stubbed — 26 routes at 375 and 1280 px, two-file free compression, no observed uploads, ads or browser errors. Pro workspace fit 320, 375 and 1280 px. Reviewed mobile and desktop screenshots. Tested bad headers, duplicate filenames, automatic form matching, switching records and pages, manual placement on a rotated second page, cancellation, reset and invalidation after edits.
+- Synthetic exports — downloaded individual, ZIP and combined PDFs plus a 100-record flat-template ZIP. Reopened with fflate and pdf.js. Confirmed individual bytes matched the ZIP, four combined pages contained the correct text in CSV order with isolated names and IDs, and first, middle and last files in the 100-record ZIP contained their expected text.
+- npm ci --dry-run --offline --ignore-scripts --no-audit --no-fund, npm run typecheck, npm run test -- --maxWorkers=2 (122/122 in 18 files), npm run build — PASS. Added 10 tests covering CSV, mapping, filenames, positioning, export, validation, cancellation and Pro metadata.
+- npm run preview on 8819 — PASS after a mobile fix. Initial Edge run timed out clicking Cancel during smooth scrolling. Moved Cancel to the mobile action bar. Repeated dev and preview checks successfully, including cancel and restart at 375 px, downloads, invalid PDF and CSV, Free/expired/revoked/active access, blocked generation on denied recheck, all 26 browser routes at 375 and 1280 and editor fit at 320. Rejected 101 records and a synthetic batch over 30 MB without publishing partial files.
+- OpenNext published 23 static documents including the guide. The workspace and access endpoint were dynamic. Three preview checks passed for canonical, Pro schema, sitemap inclusion and exclusions, SAMEORIGIN, redirect and private no-store responses. Health, public routes and redirects passed as on dev. PDF worker 200 text/javascript. No tested credential or fixture markers in public JavaScript or final dev, build and preview logs. Removed temporary local Worker vars and test users.
+- Whole-tree git diff --check — FAIL only in generated .open-next/server-functions/default/handler.mjs. Kept generated output outside the PR. Preserved both stashes and the untracked release bundle.
+
+Not tested:
+- Full manual regression checklist for all free tools, physical devices and print — NOT RUN. Browser checks used desktop Edge with emulated widths and third-party requests stubbed. D1 outage handling was covered by guard unit tests, not an induced Worker storage outage. Real Google and Paddle transactions remain deferred by owner. No production verification.
+
 ## 2026-12-26 — Phase 2 Paddle sandbox
 
 Status: TESTED locally with synthetic sessions and signed events. Real Paddle sandbox and Google checks pending credentials.

@@ -189,6 +189,7 @@ export interface ToolFaqItem {
 }
 
 export interface ToolEntry {
+  pro?: boolean;
   id: string;
   slug: string;
   name: string;
@@ -212,6 +213,39 @@ export interface ToolEntry {
 }
 
 export type ImageFormat = 'webp' | 'jpeg' | 'png' | 'avif';
+
+export interface BulkTable {
+  headers: string[];
+  rows: string[][];
+}
+
+export interface BulkTemplate {
+  bytes: ArrayBuffer;
+  fields: { name: string; required: boolean }[];
+  pages: number;
+}
+
+export interface TextPlacement {
+  column: number;
+  page: number;
+  x: number;
+  y: number;
+  size: number;
+}
+
+export interface BulkJob {
+  template: BulkTemplate;
+  table: BulkTable;
+  columns: number[];
+  positions: TextPlacement[];
+  pattern: string;
+}
+
+export interface BulkResult {
+  files: { name: string; blob: Blob }[];
+  zip: Blob;
+  combined?: Blob;
+}
 
 export type SocialPreset =
   | 'original'
