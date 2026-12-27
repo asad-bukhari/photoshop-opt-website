@@ -4,6 +4,35 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ---
 
+## 2026-12-27 - Accept Paddle sandbox hosted checkout root path
+
+Status: TESTED locally (production build/preview not run, no merge or deploy)
+Branch: `fix/paddle-hosted-checkout-url`
+
+Goal:
+- Accept the sandbox hosted checkout link returned by Paddle without requiring the older /checkout/ path.
+
+Plan:
+- Extend the existing sandbox URL validator narrowly; retain sandbox host, HTTPS, hosted checkout ID, and no query/fragment restrictions.
+- Add regression tests for both supported URL forms and rejection of other hosts, live keys, and query/fragment variations.
+- Update README, run typecheck, tests, dev route and production build/preview checks as applicable; document any skipped checks.
+- Test the real sandbox webhook through a temporary route-only relay after approval. Do not expose the development server or change production configuration. No merge or deploy.
+
+Risks:
+- Avoid widening host or query acceptance and never record private credentials or callback/transaction URLs. Preserve existing unrelated work.
+
+Changes and checks:
+- Accepted Paddle's actual sandbox root hosted checkout path as well as the existing /checkout/ path. Added regression coverage and updated README; sandbox-only host, HTTPS, ID, and no query/fragment checks remain.
+- `npm run typecheck` PASS; `npm run test` PASS (137 tests, 21 files).
+- Local dev restarted with the documented local D1 environment; unsigned webhook returned 401. A temporary route-only, time-limited relay rejected unrelated paths and unsigned POSTs. A signed synthetic event returned 200 through the tunnel.
+- Owner confirmed real local Google sign-in and a real monthly Paddle sandbox checkout. The exact temporary destination recorded transaction.completed, subscription.created and subscription.activated delivered on their first attempt. Aggregate D1 checks confirmed one recent checkout, one completed payment, two active subscription events and one valid Pro entitlement. No real money, live settings, or production resources were changed.
+- Owner confirmed the sandbox billing portal opens. Initially reported both Pro workspaces opened, then reported that tools still show unavailable; this is unverified at the exact private workspace paths. Public guides deliberately remain unavailable and the header has no account link. Navigation/profile feedback is a separate follow-up. Functional editor export remains NOT RUN for the real user.
+- Owner elected to finish the payment tests; annual checkout and real cancellation lifecycle NOT RUN. Production build/preview for this fix and full physical-device/manual regression NOT RUN; keep the branch out of production until reviewed.
+- Temporary Paddle sandbox destination was verified inactive and tunnel/relay processes stopped; sandbox membership was preserved. The local dev server was later restarted for the owner's separate Pro navigation report only. No live payment or account setting changes.
+- Original release verification worklog preserved in a named stash; no generated files staged.
+
+---
+
 ## 2026-12-27 — Public release with accounts and payments disabled
 
 Status: TESTED locally. Owner approved factual disclosures and deployment of the public update only. Phase 7 skipped.

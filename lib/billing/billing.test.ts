@@ -200,6 +200,15 @@ it('rejects unlinked transactions, customers and mismatched prices', async () =>
   expect(allowed(5)).toBe(false);
 });
 
+it('accepts current and legacy bare sandbox checkout links only', () => {
+  for (const url of ['https://sandbox-pay.paddle.io/hsc_test-1','https://sandbox-pay.paddle.io/checkout/hsc_test-1','https://demo.sandbox.paddle.io/checkout/hsc_test-1']) {
+    expect(sandbox({ ...env, PADDLE_SANDBOX_CHECKOUT_URL: url })?.url).toBe(url);
+  }
+  for (const url of ['http://sandbox-pay.paddle.io/hsc_1','https://pay.paddle.io/hsc_1','https://sandbox-pay.paddle.io.evil.test/hsc_1','https://sandbox-pay.paddle.io/hsc_1?transaction_id=txn_1','https://sandbox-pay.paddle.io/hsc_1#test','https://sandbox-pay.paddle.io/other/hsc_1']) {
+    expect(sandbox({ ...env, PADDLE_SANDBOX_CHECKOUT_URL: url })).toBeNull();
+  }
+});
+
 it('rejects live checkout hosts, live keys, and missing configuration', () => {
   expect(sandbox({})).toBeNull();
   expect(sandbox({ ...env, PADDLE_SANDBOX_CHECKOUT_URL: 'https://pay.paddle.io/checkout/hsc_1' })).toBeNull();

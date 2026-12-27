@@ -20,7 +20,7 @@ export function sandbox(env: BillingEnv) {
     PADDLE_SANDBOX_WEBHOOK_SECRET: secret } = env;
   const { monthly, annual } = plans(env);
   if (!key?.startsWith('pdl_sdbx_') || !secret || !url ||
-    !/^https:\/\/(?:sandbox-pay|pay-sandbox|[a-z0-9-]+\.sandbox)\.paddle\.io\/checkout\/hsc_[\w-]+$/.test(url) ||
+    !/^https:\/\/(?:sandbox-pay|pay-sandbox|[a-z0-9-]+\.sandbox)\.paddle\.io\/(?:checkout\/)?hsc_[\w-]+$/.test(url) ||
     !monthly.id || !annual.id || monthly.id === annual.id ||
     ![monthly, annual].every(p => /^pri_[a-z0-9]+$/.test(p.id ?? '') && Number.isSafeInteger(p.cents) && p.cents > 0)) return null;
   return { key, url, secret, prices: [monthly.id, annual.id] };
