@@ -3,6 +3,7 @@ import { getProAccess } from '@/lib/auth/server';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { plans, sandbox } from '@/lib/billing/config';
 import { customerFor } from '@/lib/billing/paddle';
+import { configuredAuthOrigin, productionOrigin } from '@/lib/auth/origin';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Account' };
@@ -11,6 +12,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const access = await getProAccess();
   if (access.status === 401) redirect('/sign-in');
   const { env } = getCloudflareContext();
+  const production = configuredAuthOrigin(env) === productionOrigin;
   const configured = Boolean(sandbox(env));
   const customer = configured && access.status !== 503 && await customerFor(env.DB, access.userId).catch(() => null);
   const { billing } = await searchParams;
@@ -39,10 +41,10 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       )}
       {access.status !== 503 && (
         <section className="space-y-3 border-t border-line pt-5">
-          <h2 className="font-display text-xl font-bold">Pro · Paddle sandbox</h2>
-          <p className="text-sm text-ink-soft">Test payments only. All free tools remain available without a subscription.</p>
+          <h2 className="font-display text-xl font-bold">{production ? 'Pro membership' : 'Pro · Paddle sandbox'}</h2>
+          <p className="text-sm text-ink-soft">{production ? 'Subscriptions are not available yet.' : 'Test payments only.'} All free tools remain available without a subscription.</p>
           {billing === 'unavailable' && <p role="alert" className="text-stamp">Billing couldn’t open. Retry the same plan or check your subscription in the portal.</p>}
-          {!configured ? <p className="text-sm text-ink-soft">Sandbox billing is unavailable.</p> : (
+          {!configured ? <p className="text-sm text-ink-soft">{production ? 'Real payments are disabled.' : 'Sandbox billing is unavailable.'}</p> : (
             <>
               {access.status === 403 && Object.entries(plans(env)).map(([action, plan]) => (
                 <form key={action} method="post" action={'/api/billing/' + action}>

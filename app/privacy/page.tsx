@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { LegalPage } from '@/components/LegalPage';
+import { SUPPORT_EMAIL, SUPPORT_LINK } from '@/lib/data/support';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="December 27, 2026">
+    <LegalPage title="Privacy Policy" updated="December 28, 2026">
       <p>
         Zaibi Tools (&quot;we&quot;, &quot;us&quot;) operates zaibitools.com. This policy explains what information is
         processed when you use our browser-based image, PDF and document tools.
@@ -47,6 +48,8 @@ export default function PrivacyPage() {
         children.
       </p>
 
+      <h2>Privacy questions</h2>
+      <p>For questions about this policy, email <a href={SUPPORT_LINK}>{SUPPORT_EMAIL}</a>. If you contact support, we receive your email address and the message you send. Please do not include sensitive documents or payment details.</p>
       <h2>Changes to this policy</h2>
       <p>
         We may update this policy from time to time. Material changes will be reflected by the &quot;last updated&quot;
