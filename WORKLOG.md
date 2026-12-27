@@ -6,7 +6,7 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 
 ## 2026-12-27 - Paddle domain review preparation
 
-Status: TESTED locally (no merge or deployment; support contact and owner review pending)
+Status: DEPLOYED and verified (public pricing/refund only; support contact, Paddle verification and real accounts/payments pending)
 Branch: feature/paddle-approval-pages from public main.
 
 Goal:
@@ -29,6 +29,10 @@ Changes and checks:
 - Added two static pages, canonical metadata and sitemap, footer links, pricing entry on homepage, Terms cross-links, README and CLAUDE launch boundaries. Prices come from default billing values without environment configuration. No change to any payment/auth endpoint, provider config, data storage or existing tool engine.
 - Initial typecheck hit stale generated route types from the previous feature branch; regenerated via next typegen and typecheck PASS. Vitest PASS (136 tests in 21 files). Default dev: all 26 public pages plus health and sitemap (28 requests) returned 200; /account 307. HTML verified both prices, planned notice, official refund/support URLs and no account/checkout links on pricing. Browser availability probe timed out; full visual/manual checks not run. Owner received local preview links. npm run preview invoked npm run build and PASS: both routes prerendered static; packaged 26 static pages plus sitemap. Worker preview returned 200 on pricing, refund, home, Terms, Privacy, About, compressor, both Pro guides, sitemap, health. Account redirected 307, Pro access 401, all five auth/billing POSTs 503. Verified rendered planned prices, unavailable notice, nav links, official policy, sitemap, new HTML files, empty environment exports and no credential-like Google/Paddle API values in generated package. Preview left running locally for owner review.
 - Additional go-live checklist finding: a reachable public contact email or contact form is required. Existing About links are not sufficient evidence of customer support; owner asked to confirm a real support address before domain submission. Do not publish a personal email or invent an address. Paddle live account remains unverified, domain not submitted here.
+- Owner explicitly approved publishing these two public-information pages. PR #53 merged to main at 876ce5d (feature dd0a67c). Public pricing and refund routes remained 404 after the merge and active Worker was still the old version. Workers Builds history read returned 403; automatic build outcome could not be confirmed.
+- Owner explicitly granted a one-time manual fallback override on 2026-12-27 at 23:41 PKT. Verified branch tree exactly matched merged main, source state clean aside from generated files, default Wrangler config ASSETS only, and the tested package contained the two HTML pages and empty environment exports. Dry-run upload 10069.73 KiB / gzip 2166.74 KiB; scanned 99 package files against five configured private values with zero matches and zero Google/Paddle credential-pattern matches.
+- Manual Wrangler deploy of previously tested package PASS: 30 assets uploaded, Worker version f00488b4-c1f0-485b-bedd-90dbe02ca823. Cloudflare API confirmed 100% active traffic on that version and ASSETS as the only binding. All 26 live public pages plus health and sitemap returned 200; account and both private workspaces returned 307; access 401; five auth/billing POSTs 503. Live homepage links, both prices and unavailable notice, no private checkout CTA, Paddle refund link and both sitemap entries verified. No live signup, webhook, D1 or payment enabled. Support email MX records not found during preflight; do not publish unverified support address. Domain verification remains pending.
+- Documentation-only verification branch is separate from the tested release; no additional deployment initiated.
 
 ---
 
