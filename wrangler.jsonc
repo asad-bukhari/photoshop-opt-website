@@ -6,7 +6,7 @@
   "vars": {
     "ZAIBI_AUTH_MODE": "production",
     "BETTER_AUTH_URL": "https://zaibitools.com",
-    "PRODUCTION_AUTH_ENABLED": "false"
+    "PRODUCTION_AUTH_ENABLED": "true"
   },
   "d1_databases": [
     {

@@ -73,11 +73,11 @@ The server checks access at workspace entry and again before generating via a bo
 
 ## Production launch preparation
 
-See [account-only operations](docs/account-only-operations.md) and the [production launch runbook](docs/production-launch.md) for the inactive production-auth candidate, separate D1 and Google configuration, privacy/analytics gates, and Paddle approval. Production remains public-only without the explicit runtime flag and bindings. Live payment integration and activation are separate work. Keep sandbox billing local.
+See [account-only operations](docs/account-only-operations.md) and the [production launch runbook](docs/production-launch.md) for the owner-approved account-only activation, separate D1 and Google configuration, privacy/analytics safeguards, and Paddle approval. Production Google login requires the explicit tracked runtime flag and all auth bindings; missing configuration fails closed. Live payment integration and activation are separate work. Keep sandbox billing local.
 
 ## Optional accounts (local development)
 
-Public documents remain static. The Worker handles health, Google authentication and optional Paddle sandbox billing. Account records, sessions and billing state use local Cloudflare D1. No tool sends files to D1. No live payment integration is enabled.
+Public documents remain static. The Worker handles health, Google authentication and optional Paddle sandbox billing. Account records and sessions use the dedicated production D1 when configured; local test billing and login use a separate local D1. No tool sends files to D1. No live payment integration is enabled.
 
 1. Use Node 22.23 or later in the same Linux environment as the dependencies. Run `npm ci` and `npx wrangler d1 migrations apply DB --env local --local` from the repository root. A repeat run should find no pending migrations. Keep the all-zero database ID local.
 2. Configure a Google OAuth Web application, consent screen and test users. Register `http://localhost:3000/api/auth/callback/google` for development and `http://localhost:8787/api/auth/callback/google` for preview. Match the exact port, host and scheme in the browser, Google configuration and BETTER_AUTH_URL.
@@ -306,7 +306,7 @@ Check Workers Builds after merge. Verify that public pages are served as assets.
 
 ## Analytics
 
-- **Google Analytics 4** (`G-3QKCPR8SR3`) is embedded in `app/layout.tsx` as a literal `<script>` (async loader + inline config) so it is present in the initial server HTML on every route and does not depend on the Next.js client runtime.
+- **Google Analytics 4** (`G-3QKCPR8SR3`) is included via PublicAnalytics in the root layout on public document routes (async loader + inline config). Private account, sign-in, sign-out and API paths exclude analytics.
 - **Ahrefs Analytics** (`nYIfq1Sq01WsE2PF+Z6tzw`) is a literal async `<script>` inside the `<head>` in `app/layout.tsx`. It is server-rendered on every route so the Ahrefs installation check can find it in raw HTML. Keep it in `<head>`; do not move it behind `next/script` or a client-only injection.
 - The site displays no advertising; all ad scripts and banner components were removed on 2026-12-15.
 

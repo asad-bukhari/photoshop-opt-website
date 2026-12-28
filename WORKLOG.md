@@ -3,6 +3,24 @@
 Newest entries go at the top. Keep the project snapshot and deployment log current.
 
 ---
+## 2026-12-28 - Activate production Google accounts only (owner approved)
+
+Status: TESTED; activation package ready for version staging. No real payment activation.
+Branch: feature/production-google-login, draft PR #55 from main 5e3a8d3.
+
+Owner confirmed fresh production OAuth client values saved in ignored local env. Checked format and distinctness from local test credentials; confirmed existing deployment token differs from D1 token and public Worker version a811f566 is still 100% active, ASSETS only. Owner explicitly approved storing the three auth secrets, public account-only activation, merge and manual fallback if automatic deployment does not complete.
+
+Plan:
+1. Set tracked production PRODUCTION_AUTH_ENABLED=true; keep local mode and isolated local DB, no Paddle settings. Run full tests, typecheck, build and Worker preview with no production credentials in bundle. Verify fail-closed without proper secret bindings; check public routes, private headers and no payment checkout.
+2. Stage the exact audited Worker version with only GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and fresh random BETTER_AUTH_SECRET via encrypted Worker secrets. Do not bundle or upload the existing dotenv file; no changes to active traffic during version staging. Verify the staged version metadata and active prior traffic.
+3. Commit intended changes, push, mark PR #55 ready and merge only the verified head. Check automatic build/deployment; if not completed and working, deploy the exact staged version with owner-approved fallback. Verify active traffic and bindings by name; keep rollback to known public-only version. No real payments.
+4. Verify public routes, signed-out Google sign-in availability and correct Google redirect without following it, cookie attributes without exposing values, no checkout, anonymous tools and private pages. Owner performs actual sign-in and sign-out at exact live domain; verify Free status, navigation and Pro denial. Record exact outcomes and any unverified checks.
+Checks:
+- 149 Vitest tests in 25 files and TypeScript passed with production flag true. OpenNext/Next production build and static packaging completed.
+- Auth-on configuration preview without the proper production secrets: all 40 expected responses passed; public routes/health/sitemap healthy, analytics tags preserved on public pages, no private analytics and CSP/no-referrer/no-store, auth and payment gates failed closed. Dry run 10102.39 KiB / gzip 2174.18 KiB, dedicated DB and ASSETS, production mode, exact origin, true flag. Scanned 99 files: zero configured values or credential patterns, zero Gmail addresses in public HTML, all 26 support links, empty generated env module.
+- Real production OAuth, browser desktop/mobile and owner Free/sign-out checks pending; no credentials embedded in the compiled package. Local visual tooling timed out during the prior candidate. Prior dev route checks apply to the same source code; activation config retested in packaged Worker preview.
+
+---
 ## 2026-12-28 - Account-only production login preparation (owner approved)
 
 Status: TESTED; account-only candidate prepared, production login and real payments remain disabled until verified and approved release.
