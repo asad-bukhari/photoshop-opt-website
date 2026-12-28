@@ -16,12 +16,14 @@ export function isClientNavigationOrigin(origin: string, productionNavigationEna
 export interface AuthOriginEnv {
   BETTER_AUTH_URL?: string;
   PRODUCTION_AUTH_ENABLED?: string;
+  ZAIBI_AUTH_MODE?: string;
 }
 
 export function configuredAuthOrigin(env: AuthOriginEnv) {
-  if (env.PRODUCTION_AUTH_ENABLED === 'true') {
-    return env.BETTER_AUTH_URL === productionOrigin ? productionOrigin : null;
+  if (env.ZAIBI_AUTH_MODE === 'production' || env.PRODUCTION_AUTH_ENABLED === 'true') {
+    return env.ZAIBI_AUTH_MODE === 'production' && env.PRODUCTION_AUTH_ENABLED === 'true' && env.BETTER_AUTH_URL === productionOrigin ? productionOrigin : null;
   }
+  if (env.ZAIBI_AUTH_MODE !== undefined && env.ZAIBI_AUTH_MODE !== 'local') return null;
   if (env.PRODUCTION_AUTH_ENABLED !== undefined && env.PRODUCTION_AUTH_ENABLED !== 'false') return null;
   return isLocalAuthOrigin(env.BETTER_AUTH_URL) ? env.BETTER_AUTH_URL! : null;
 }

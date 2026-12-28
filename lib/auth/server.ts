@@ -4,13 +4,14 @@ import { betterAuth, type D1Database } from 'better-auth';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { headers } from 'next/headers';
 import { checkAccess, proQuery } from './access';
-import { configuredAuthOrigin } from './origin';
+import { configuredAuthOrigin, productionOrigin } from './origin';
 
 declare global {
   interface CloudflareEnv {
     DB: D1Database;
     BETTER_AUTH_URL?: string;
     PRODUCTION_AUTH_ENABLED?: string;
+    ZAIBI_AUTH_MODE?: string;
     BETTER_AUTH_SECRET?: string;
     GOOGLE_CLIENT_ID?: string;
     GOOGLE_CLIENT_SECRET?: string;
@@ -56,6 +57,7 @@ export async function getProAccess(options: { disableRefresh?: boolean } = {}) {
   if (!requestHeaders.has('cookie')) return { status: 401 } as const;
   const context = createAuth();
   if (!context) return { status: 401 } as const;
+  if (context.origin === productionOrigin && requestHeaders.get('host') !== new URL(context.origin).host) return { status: 401 } as const;
   const { auth, DB } = context;
   return checkAccess(async () => {
     const session = await auth.api.getSession({ headers: requestHeaders, query: { disableRefresh: options.disableRefresh } });

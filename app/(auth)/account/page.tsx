@@ -4,6 +4,7 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { plans, sandbox } from '@/lib/billing/config';
 import { customerFor } from '@/lib/billing/paddle';
 import { configuredAuthOrigin, productionOrigin } from '@/lib/auth/origin';
+import { SUPPORT_EMAIL, SUPPORT_LINK } from '@/lib/data/support';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Account' };
@@ -60,6 +61,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           )}
         </section>
       )}
+      <p className="text-sm text-ink-soft">For account access or deletion requests, contact <a href={SUPPORT_LINK} className="font-semibold text-doc hover:underline">{SUPPORT_EMAIL}</a>. We verify account ownership before changing records.</p>
       <a href="/sign-out" className="flex min-h-12 items-center justify-center rounded-xl border border-rule font-semibold">Sign out</a>
     </>
   );

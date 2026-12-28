@@ -16,7 +16,7 @@ export function AccountNavigationProvider({ children }: { children: ReactNode })
   const [navigation, setNavigation] = useState<AccountNavigation>('unavailable');
 
   useEffect(() => {
-    if (!isClientNavigationOrigin(window.location.origin, process.env.NEXT_PUBLIC_PRODUCTION_AUTH_NAVIGATION === 'true')) return;
+    if (!isClientNavigationOrigin(window.location.origin, process.env.NEXT_PUBLIC_PRODUCTION_AUTH_NAVIGATION !== 'false')) return;
     let latest: AbortController | undefined;
     const refresh = async () => {
       latest?.abort();
@@ -60,7 +60,7 @@ export function ProGuideStatus() {
 export function ProGuideAction({ slug }: { slug: 'bulk-image-processor' | 'bulk-pdf-generator' }) {
   const navigation = useAccountNavigation();
   if (navigation === 'unavailable') {
-    return <p className="text-sm text-ink-soft">This is a feature preview. Sign-in and checkout are disabled.</p>;
+    return <p className="text-sm text-ink-soft">This is a feature preview. Pro checkout is disabled.</p>;
   }
   const href = navigation === 'pro' ? '/account/' + slug : navigation === 'free' ? '/account' : '/sign-in';
   const label = navigation === 'pro' ? 'Open workspace' : navigation === 'free' ? 'View your account' : 'Sign in to your account';

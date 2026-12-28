@@ -73,7 +73,7 @@ The server checks access at workspace entry and again before generating via a bo
 
 ## Production launch preparation
 
-See [production launch runbook](docs/production-launch.md) for the inactive production-auth candidate, separate D1 and Google configuration, privacy/analytics gates, and Paddle approval. Production remains public-only without the explicit runtime flag and bindings. Live payment integration and activation are separate work. Keep sandbox billing local.
+See [account-only operations](docs/account-only-operations.md) and the [production launch runbook](docs/production-launch.md) for the inactive production-auth candidate, separate D1 and Google configuration, privacy/analytics gates, and Paddle approval. Production remains public-only without the explicit runtime flag and bindings. Live payment integration and activation are separate work. Keep sandbox billing local.
 
 ## Optional accounts (local development)
 

@@ -5,6 +5,12 @@ if (process.env.NODE_ENV === "development") {
   void initOpenNextCloudflareForDev();
 }
 
+const privateHeaders = [
+  { key: "Cache-Control", value: "private, no-store" },
+  { key: "Referrer-Policy", value: "no-referrer" },
+  { key: "Content-Security-Policy", value: "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "") + "; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" },
+];
+
 const nextConfig: NextConfig = {
   output: "standalone",
   compress: true,
@@ -28,6 +34,7 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      ...["/account/:path*", "/sign-in", "/sign-out"].map(source => ({ source, headers: privateHeaders })),
     ];
   },
 };
