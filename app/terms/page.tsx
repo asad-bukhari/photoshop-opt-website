@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Use" updated="December 27, 2026">
+    <LegalPage title="Terms of Use" updated="December 28, 2026">
       <p>
         By accessing or using zaibitools.com (the &quot;Service&quot;), you agree to these terms. If you do not agree,
         do not use the Service.
@@ -24,6 +24,8 @@ export default function TermsPage() {
         have the right to use them.
       </p>
 
+      <h2>Optional accounts</h2>
+      <p>You can use the 15 free tools without signing in. When Google sign-in is available, you may create a free account and manage your session. Keep your Google account secure. A free account is not a paid membership and does not unlock Pro tools. See the <a href="/privacy">Privacy Policy</a> for account data and support contact details.</p>
       <h2>Planned subscriptions and refunds</h2>
       <p>Pro is not yet available for purchase. The <a href="/pricing">pricing page</a> describes the planned membership and its features. See the <a href="/refund-policy">Refund Policy</a> for current availability and the intended process for future Paddle payments.</p>
 

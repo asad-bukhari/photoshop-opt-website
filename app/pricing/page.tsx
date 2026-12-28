@@ -35,7 +35,7 @@ export default function PricingPage() {
         <h1 className="mt-2 font-display text-3xl font-black tracking-tight text-ink sm:text-5xl">Start free. Go Pro for repeat work.</h1>
         <p className="mt-3 max-w-2xl text-ink-soft">Zaibi Tools is a browser-based workspace for images and documents. The 15 free tools are available now. One planned Pro membership will include both advanced batch workspaces.</p>
         <div className="mt-4 rounded-xl border border-gold bg-gold-soft p-4 text-sm leading-relaxed text-ink">
-          <strong className="block text-gold">Pro is not available yet.</strong> Pricing below describes the planned launch. New accounts, subscriptions and checkout are disabled on the public site; no payment can be made today.
+          <strong className="block text-gold">Pro is not available yet.</strong> Pricing below describes the planned launch. An optional free Google account does not unlock Pro. Subscriptions and checkout are disabled; no payment can be made today.
         </div>
       </header>
       <section aria-label="Compare plans" className="grid gap-4 md:grid-cols-3">
@@ -44,7 +44,7 @@ export default function PricingPage() {
             <p className="text-xs font-bold uppercase tracking-wider text-doc">Available now</p>
             <h2 className="mt-2 font-display text-xl font-bold text-ink">Free</h2>
             <p className="mt-4 font-display text-4xl font-black text-ink">$0</p>
-            <p className="mt-1 text-sm text-ink-soft">No account or payment</p>
+            <p className="mt-1 text-sm text-ink-soft">No account required; no payment</p>
           </div>
           <ul className="space-y-3 text-sm text-ink-soft">
             {['15 free browser tools', 'Image compression, conversion and resizing', 'PDF tools, scans and print sheets', 'Files processed on your device'].map(item => (

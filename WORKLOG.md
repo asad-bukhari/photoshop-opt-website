@@ -3,6 +3,54 @@
 Newest entries go at the top. Keep the project snapshot and deployment log current.
 
 ---
+## 2026-12-28 - Activate production Google accounts only (owner approved)
+
+Status: TESTED; activation package ready for version staging. No real payment activation.
+Branch: feature/production-google-login, draft PR #55 from main 5e3a8d3.
+
+Owner confirmed fresh production OAuth client values saved in ignored local env. Checked format and distinctness from local test credentials; confirmed existing deployment token differs from D1 token and public Worker version a811f566 is still 100% active, ASSETS only. Owner explicitly approved storing the three auth secrets, public account-only activation, merge and manual fallback if automatic deployment does not complete.
+
+Plan:
+1. Set tracked production PRODUCTION_AUTH_ENABLED=true; keep local mode and isolated local DB, no Paddle settings. Run full tests, typecheck, build and Worker preview with no production credentials in bundle. Verify fail-closed without proper secret bindings; check public routes, private headers and no payment checkout.
+2. Stage the exact audited Worker version with only GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and fresh random BETTER_AUTH_SECRET via encrypted Worker secrets. Do not bundle or upload the existing dotenv file; no changes to active traffic during version staging. Verify the staged version metadata and active prior traffic.
+3. Commit intended changes, push, mark PR #55 ready and merge only the verified head. Check automatic build/deployment; if not completed and working, deploy the exact staged version with owner-approved fallback. Verify active traffic and bindings by name; keep rollback to known public-only version. No real payments.
+4. Verify public routes, signed-out Google sign-in availability and correct Google redirect without following it, cookie attributes without exposing values, no checkout, anonymous tools and private pages. Owner performs actual sign-in and sign-out at exact live domain; verify Free status, navigation and Pro denial. Record exact outcomes and any unverified checks.
+Checks:
+- 149 Vitest tests in 25 files and TypeScript passed with production flag true. OpenNext/Next production build and static packaging completed.
+- Auth-on configuration preview without the proper production secrets: all 40 expected responses passed; public routes/health/sitemap healthy, analytics tags preserved on public pages, no private analytics and CSP/no-referrer/no-store, auth and payment gates failed closed. Dry run 10102.39 KiB / gzip 2174.18 KiB, dedicated DB and ASSETS, production mode, exact origin, true flag. Scanned 99 files: zero configured values or credential patterns, zero Gmail addresses in public HTML, all 26 support links, empty generated env module.
+- Real production OAuth, browser desktop/mobile and owner Free/sign-out checks pending; no credentials embedded in the compiled package. Local visual tooling timed out during the prior candidate. Prior dev route checks apply to the same source code; activation config retested in packaged Worker preview.
+
+---
+## 2026-12-28 - Account-only production login preparation (owner approved)
+
+Status: TESTED; account-only candidate prepared, production login and real payments remain disabled until verified and approved release.
+Branch: feature/production-google-login from deployed main 5e3a8d3.
+
+Previous release result:
+- PR #54 merged at 5e3a8d3; owner authorized this specific manual fallback after CF automatic rollout was not observed. Audited exact tree matched main, CF CLI rate-limited and retried, uploaded 33 assets and deployed version a811f566-168a-45a6-bd29-a313cd52d485. API confirmed 100% active traffic and ASSETS only. Windows live smoke: 38/38 expected responses, all 26 public HTML pages include verified support mailto, 28 public routes 200; private gateways fail closed as tested. No real auth/billing enabled. Redundant WSL live test cancelled after Windows verification.
+- Owner requested Google login enabled, supplied dedicated D1 UUID 1c8d6d1b-518a-4583-a0d3-4be3fc442b40, and approved account-only privacy preparation. Existing deployment token cannot access D1 (401), browser control timed out. Owner requested to securely add separate scoped D1 token to ignored .env; no secret in source or chat.
+
+Goal:
+- Optional Google sign-in and account page only, 15 free tools still free without account, all Pro purchases/checkout/webhook disabled. Dedicated production DB and new Google OAuth credentials, no copied test data.
+- Protect private route account data: omit GA and Ahrefs tags on private paths, retain public raw head tags, add restrictive private route CSP and no-referrer/no-store; turn Worker observability off until production log redaction is supported and verified. No new dependencies/scripts. Continue native document navigation. Verify public static assets and private headers.
+- Update factual Privacy, Terms, FAQ/pricing and related account status copy to distinguish free accounts from unavailable subscriptions. Owner approved retention while needed and verified deletion requests via support. Describe D1 account fields, session records, Google identity, browser-file processing and support; no unsupported legal guarantees. Draft secure manual request/deletion and expired-session review procedure. No destructive deletion of actual data.
+
+Plan:
+1. Verify exact new database name and UUID with scoped D1 token; inspect/migrate via Wrangler versioned migrations in order, verify zero existing user/billing rows and no pending migrations. If token unavailable, leave pending.
+2. Add production D1 binding and exact origin to default config with activation flag false until schema, fresh Google client, secret storage, disclosure and analytics/log controls verified. Keep local sandbox separate, no provider keys in compiled env.
+3. Implement path-based public-only analytics and private response CSP; default account navigation enabled for this auth-release candidate only, real server login still gated. Preserve prior public behavior and account checks. Update privacy/terms/contact text with approved data practices.
+4. Typecheck/test, dev and default Worker preview (all public HTML and prices; private raw HTML no external analytics; no-referrer/CSP; provider disabled; local auth checks preserved). Check actual browser where available, generated package secrets and D1 binding. Use signed-out and synthetic local data only until production OAuth configured.
+5. Owner configures new Google Web client and Worker secret bindings directly (never paste secret). Only toggle production login after verified database and disclosure release plus owner approval. Test real login with owner before broader use; checkout/webhooks 503 and both Pro workspaces deny Free. No real payment activation.
+Checks completed:
+- Full Vitest: 149 tests passed in 25 files; final focused 4 tests and typecheck passed after no-referrer update.
+- Default dev route smoke initially 39/40 because the disabled sign-out was expected to return 200; separately verified its intended 307 to /sign-in with private headers and no analytics. Corrected expectation. All 26 public raw HTML pages retained Ahrefs in head, GA and support; private routes did not contain analytics.
+- OpenNext build and Worker preview succeeded. 40/40 expected responses: all 28 public/health/sitemap 200; sign-in 200 disabled; account/workspaces/sign-out 307; pro access 401; navigation and auth/billing POSTs 503. Five private route responses excluded analytics and included CSP, no-referrer and no-store. 26 public pages retained support and raw head Ahrefs/GA.
+- Wrangler dry-run: 10102.39 KiB / gzip 2174.17 KiB; DB bound to dedicated production UUID, ASSETS, tracked production mode and exact HTTPS URL, activation flag false. 99 package/asset files scanned: zero configured-value or credential-pattern matches, zero Gmail addresses in public HTML, support mailto in 26 pages, generated environment module empty. No production changes during tests.
+- On Dec 28 desktop reconnect, preview and audit logs confirmed completion. Installed Better Auth Google provider defaults to email, profile and openid; normal sign-in UI requests no additional scopes. Wrangler 4.155.0 supports versions secret put. Tracked nonsecret runtime vars are the source of truth; do not rely on dashboard-only activation or Google Testing as a private allowlist.
+- Visual desktop/mobile checks NOT RUN (local browser control timed out); production Google callback, D1 migrations, credentials, real Free account and sign-out still pending. No provider or live payment changes. Scoped migration token and new production OAuth values were not present in ignored local env at reconnect.
+- Dec 28 20:19 PKT: owner saved the scoped migration token in ignored local env; Cloudflare API verified the exact dedicated DB name/UUID and zero pre-existing application tables (only Cloudflare internal metadata). Wrangler remote list showed four pending migrations; all four applied successfully against the exact UUID. Second remote list returned no migrations to apply. Ten application tables (user, session, account, verification, subscription, entitlement, paddle_customer, paddle_checkout, paddle_event, checkout_lock) all verified zero rows. No copied test records, no live Worker deployment, no payment activation. Fresh production Google client/credentials still pending.
+
+---
 
 ## 2026-12-28 - Production launch preparation (owner approved)
 

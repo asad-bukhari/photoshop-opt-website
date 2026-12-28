@@ -3,7 +3,7 @@ import { createAuth } from '@/lib/auth/server';
 export const dynamic = 'force-dynamic';
 
 function failure(status: number) {
-  return new Response(null, { status, headers: { 'Cache-Control': 'private, no-store' } });
+  return new Response(null, { status, headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } });
 }
 
 async function handle(request: Request) {
@@ -33,6 +33,7 @@ async function handle(request: Request) {
       response.headers.set('location', origin + '/sign-in?error=1');
     }
     response.headers.set('Cache-Control', 'private, no-store');
+    response.headers.set('Referrer-Policy', 'no-referrer');
     return response;
   } catch {
     return failure(503);

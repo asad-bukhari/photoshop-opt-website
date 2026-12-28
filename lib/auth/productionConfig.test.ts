@@ -18,6 +18,7 @@ vi.mock('better-auth', () => ({ betterAuth: factory }));
 const origin = 'https://zaibitools.com';
 const config = {
   DB: {},
+  ZAIBI_AUTH_MODE: 'production',
   BETTER_AUTH_URL: origin,
   BETTER_AUTH_SECRET: 'x'.repeat(32),
   GOOGLE_CLIENT_ID: 'fixture-client',
@@ -55,7 +56,9 @@ it('rejects mismatched request and POST origins before calling the provider', as
   ]) expect((await auth(request)).status).toBe(403);
   expect(handler).not.toHaveBeenCalled();
   const valid = new Request(origin + '/api/auth/sign-in/social', { method: 'POST', headers: { origin } });
-  expect((await auth(valid)).status).toBe(200);
+  const response = await auth(valid);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('referrer-policy')).toBe('no-referrer');
   expect(handler).toHaveBeenCalledTimes(1);
 });
 

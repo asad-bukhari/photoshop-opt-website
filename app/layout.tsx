@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Space_Grotesk, Archivo, IBM_Plex_Mono } from 'next/font/google';
 import { SiteShell } from '@/components/SiteShell';
+import { PublicAnalyticsHead, PublicAnalyticsBody } from '@/components/PublicAnalytics';
 import './globals.css';
 
 const display = Space_Grotesk({
@@ -51,24 +52,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <script
-          async
-          src="https://analytics.ahrefs.com/analytics.js"
-          data-key="nYIfq1Sq01WsE2PF+Z6tzw"
-        />
-      </head>
+      <head><PublicAnalyticsHead /></head>
       <body className={`${display.variable} ${body.variable} ${mono.variable}`}>
-        <script
-          async
-          src="https://www.googletagmanager.com/gtag/js?id=G-3QKCPR8SR3"
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-3QKCPR8SR3');"
-          }}
-        />
+        <PublicAnalyticsBody />
         <SiteShell>{children}</SiteShell>
       </body>
     </html>

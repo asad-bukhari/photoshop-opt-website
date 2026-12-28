@@ -26,7 +26,7 @@ export default function PrivacyPage() {
       </p>
 
       <h2>Information we process</h2>
-      <p>All 15 free tools work without an account. Sign-in and checkout are disabled on this site. The Pro pages describe features only. We do not create account or billing records through these pages. We may process:</p>
+      <p>All 15 free tools work without an account. Google sign-in, when available, is optional. Pro pages describe planned features and checkout remains unavailable. We may process:</p>
       <ul>
         <li>
           Aggregated usage analytics (pages viewed, approximate region, device type) through Google Analytics 4 and
@@ -35,9 +35,14 @@ export default function PrivacyPage() {
         <li>Standard server logs from our hosting provider, which may include IP address and user agent.</li>
       </ul>
 
+      <h2>Optional Google accounts</h2>
+      <p>If you sign in with Google, we receive your name, email address, Google account identifier and verification status, and may receive a profile image link. Cloudflare D1 stores the account and linked identity, authentication and session records, including tokens used for sign-in, expiry times, and session details such as IP address or browser information. We use these records to identify you, maintain your session, and check access to your account. A session cookie keeps you signed in. Signing out ends your current session; it does not delete your account.</p>
+      <p>We do not offer paid subscriptions or collect payment card details at this stage. Creating an account does not upload files selected in the tools or activate a paid membership.</p>
+      <h2>Retention and account deletion</h2>
+      <p>We keep account information while needed to operate your account, maintain security, respond to requests, or meet applicable obligations. Contact <a href={SUPPORT_LINK}>{SUPPORT_EMAIL}</a> to request access or deletion. We verify account ownership before making changes. Copies in hosting logs or backups may persist for their applicable retention period.</p>
       <h2>Third-party services</h2>
       <p>
-        We use Google Analytics and Ahrefs Analytics for measurement and may load third-party libraries, such as jsPDF,
+        We use Google for optional sign-in and Cloudflare for hosting and account storage. Google Analytics and Ahrefs Analytics measure usage on public pages, not the sign-in, account or private tool workspace pages. We may load third-party libraries, such as jsPDF,
         from content delivery networks to power specific export features. These providers have their own privacy
         policies.
       </p>
