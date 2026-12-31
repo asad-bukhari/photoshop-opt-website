@@ -3,6 +3,70 @@
 Newest entries go at the top. Keep the project snapshot and deployment log current.
 
 ---
+## 2027-01-01 - Reconcile outstanding GitHub branches
+
+Status: TESTED on chore/clean-branch-integration. Owner approved conflict resolution and merge.
+Goal and plan: reconcile release evidence in WORKLOG.md and IMPROVE.md, preserve the current guides, production login and sandbox safeguards, and ignore generated state in .gitignore. Exclude the artifact commit and its ancestry from the integration. Check changed paths, history, whitespace and sensitive patterns before merging. Avoid stale account behavior and duplicate backlog items.
+
+---
+Changes: consolidated outstanding release notes and follow-ups by content. Current main already contains the guide entry, Paddle approval verification, hosted checkout tests and production-aware navigation. Kept those versions. Excluded 8450550, including local state, logs and the repository bundle. Untracked 91 older generated files while retaining local copies. No history rewrite.
+Checks: git diff HEAD --check PASS. Ignore checks PASS for generated Worker, SQLite cache and bundle. Verified all 91 paths still exist locally. Credential-pattern check on updated docs PASS. Typecheck, test, build, dev, preview and manual checks NOT RUN because only docs, Git exclusions and previously generated outputs changed. No app source, assets under public, or build configuration changed.
+Follow-up: verify remote integration and deployment separately. The original draft branch still contains generated files.
+
+## 2026-12-28 - Paddle production billing handoff (pending)
+
+Status: PLANNED / HANDOFF TO CODEX. Production Google accounts are LIVE and owner-tested. REAL PAYMENTS ARE OFF. Do not activate them until separate owner approval and verified Paddle live prerequisites. This is the next implementation plan, not evidence of completed billing work.
+
+Project: D:\code\own\own-optimization-photoshop; GitHub https://github.com/asad-bukhari/photoshop-opt-website; live https://zaibitools.com. Continue the existing Next.js 16 + OpenNext + Cloudflare Workers + D1 + Better Auth project; do not start another project.
+
+### Current verified baseline
+
+- PR #55 merged into main at 7a70c91b578c38bacfe8967fa74d3ee439d2cd5f; released Worker version b5ff88df-8647-4081-9c3c-08b0ced989ad at 100% traffic. Confirm current main and active version before changes. Draft documentation PR #56 contains the account launch verification and this handoff; if beginning a fresh branch from main, explicitly read the handoff from PR #56 or the docs/account-release-verification branch first.
+- Owner tested production Google sign-in, Free account display and sign-out navigation. D1 had one linked user/account and no paid subscription, entitlement or billing event. 149 unit tests, typecheck, packaged preview (40/40), live 39/39 routes, Google redirect/state-cookie and foreign-origin checks passed. Actual session-cookie attributes, replay, separate signed-in workspace denial and visual mobile/desktop were not independently verified.
+- Dedicated production D1 zaibi-auth-production (UUID 1c8d6d1b-518a-4583-a0d3-4be3fc442b40) already has all four migrations. Preserve existing accounts and sessions. No reset, recreation, sandbox import or unnecessary migration. Migration-only token is not a runtime credential; owner should revoke it when no longer needed.
+- All 15 free tools are anonymous; one planned Pro membership unlocks Bulk PDF Generator and Bulk Image Processor. Proposed public/catalog prices: USD 7.99 monthly, USD 59 yearly. Existing free and public pages, privacy controls, support@zaibitools.com, Pricing, Terms and Refund Policy must remain healthy.
+- Local Paddle sandbox checkout, verified webhook, Pro entitlement and account/navigation were tested; hosted checkout format and flicker fixes are included in main. No production Paddle credentials, live checkout, paid subscriptions or live webhook processing are enabled. Live account was created but verification/domain approval status is NOT confirmed; check actual live dashboard instead of assuming.
+
+### Phase 1 - Verify provider and audit existing code
+
+1. Read AGENTS.md, CLAUDE.md, README.md, WORKLOG.md, docs/production-launch.md and docs/account-only-operations.md; inspect package.json, wrangler.jsonc, lib/auth, lib/billing, app/api/billing, account UI and migrations. Check Git status/stashes and origin/main; preserve user changes and generated .open-next/.wrangler files and release bundle. Create feature/paddle-live-billing from current main, never edit or commit directly to main. Update WORKLOG with the implementation plan, exact files, risks and tests before coding.
+2. Confirm Paddle live onboarding and website/domain review status, required business/identity verification, payout setup, approved default payment link, catalog product/recurring prices, live API key and notification destination. Review existing live resources to avoid duplicates; owner handles identity documents, approvals and required consent. Public login is now available but is not a general requirement just to submit domain review.
+   - Live dashboard: https://vendors.paddle.com/
+   - Website approval: https://vendors.paddle.com/settings/website-approval
+   - Go-live checklist: https://developer.paddle.com/build/go-live-checklist/
+   - Domain review: https://www.paddle.com/help/start/account-verification/what-is-domain-verification
+3. Verify approved catalog pricing and feature limits, provider's current requirements for checkout, merchant-of-record language, refunds, cancellation and support; obtain owner approval for new third-party scripts, policy changes and external provider actions. Do not create live resources or contact Paddle without authorized scope.
+
+### Phase 2 - Implement separated production billing (disabled by default)
+
+1. Reuse tested billing and entitlement logic, D1 schema, current account navigation and tool boundaries. Add a dedicated explicit production billing flag (false by default), exact production origin, live API base URL, live-only credentials and price IDs. Keep local sandbox and production runtime strictly separate. Production auth remains enabled and unchanged. No sandbox keys, local price IDs or test database in production.
+2. Prefer standard Paddle overlay checkout on a dedicated checkout route after approval for Paddle.js (https://developer.paddle.com/build/checkout/build-overlay-checkout/). Hosted checkout requires separate approval; do not reuse sandbox hosted links in production. Server creates the authenticated user's transaction; validate configured catalog price/interval/currency and provider customer/transaction IDs. Pass transaction ID to Paddle checkout, do not trust caller-supplied account roles, browser redirects or client-side state for access. Use actual approved default payment link.
+3. Verify signed live webhook requests using raw body and the correct live secret, exact endpoint/origin and idempotent event IDs. Preserve stale/out-of-order protection, explicit revocation precedence and checkout locks. Verify completion, recurring renewal, cancellation at period end, immediate cancellation, expiry, payment failures and refunds/adjustments as relevant. Only verified provider events plus approved server reconciliation can modify paid entitlement. Keep catalog validation strong even for legitimate provider-verified discounts; do not grant access from a client redirect.
+4. Show account plan and status, monthly/annual checkout, cancellation/management via authenticated customer's Paddle portal, and both Pro editor links only when entitled. Maintain signed-in Free denial and anonymous free-tool use. Keep all tool files processed locally; do not store card data, files or unnecessary personal information.
+5. Worker secrets only: live API key and webhook signing secret; live public client-side token only on checkout route. Use names agreed in code and documentation. Never print credentials, paste them into chat, commit dotenv, expose them in logs or bundle them. Preserve current Google runtime secrets. No blanket env upload. Use ignored staging entries if owner chooses; separate deployment and D1 credentials. Rotate the earlier exposed sandbox/test credentials after testing, with owner approval.
+
+### Phase 3 - Tests and release gates
+
+- Run npm run typecheck, npm run test, npm run dev and changed route checks; npm run build, npm run preview. Follow existing OpenNext packaging instructions: scripts/static-pages.mjs after OpenNext build; keep DNS/IPv6 flags. Test mobile and desktop; record NOT RUN for unverified checks. Scan generated env/bundle for secrets without printing values, verify public raw-head analytics remain on public routes and private pages exclude analytics with no-store/referrer controls.
+- Exercise sandbox/local or verified fixtures first: monthly/annual, wrong prices and mismatched accounts, duplicate/stale events, invalid signature, revoked access, renewal, abandonment, lock, failed payment, cancellation/expiry, isolated billing portal, Free/Pro gates, both workspaces, Google sign-in/out, all public free tools, no file uploads, no real charges. Test prod billing gate off and mixed/sandbox configuration fails closed. No destructive database operation.
+- Review live configuration only after actual account/domain approval and explicit owner approval; publish and verify correct policies and support. Do not enable checkout while Paddle is unverified.
+- Prefer the official go-live checklist's private, short-lived 100% discount for separately approved live verification: owner personally completes real zero-total checkout; check real transaction, signed notification, authentic Free-to-Pro entitlement, lifecycle transitions, then immediately cancel the test subscription and archive the discount. Prevent repeat use/renewal; do not expose discount publicly. This does not verify nonzero charge/settlement/payout. No real charge or refund without separate owner approval.
+- Create feature PR with exact verified results; approval before merge. Prefer main-triggered Cloudflare Workers Builds, with manual deploy only when owner approves that release. Verify actual active version/traffic, bindings by name, public and authenticated behavior. Keep a rollback that disables new checkout while preserving D1, account auth, subscription history and required verified event processing; never delete production records as a rollback.
+
+Next action for Codex: audit existing billing implementation and check live Paddle dashboard verification/domain status with the owner. Then implement reversible local preparation only. Do not change production Google login, turn paid checkout on or claim live billing works until verified and approved.
+
+---
+## 2026-12-28 - Production Google accounts deployed
+
+Status: DEPLOYED and owner confirmed production Google sign-in, Free display and navigation change on sign-out. Payments remain disabled.
+Branch: docs/account-release-verification, from merged main 7a70c91.
+Plan: record exact deployed version and test outcomes only; no application or runtime changes.
+
+- Owner supplied production OAuth credential entries in ignored local env, format and separate local credentials verified. Three auth secrets saved as encrypted Worker secret bindings in staged version b5ff88df-8647-4081-9c3c-08b0ced989ad using a protected temporary JSON containing only those three (deleted by helper on exit); no existing dotenv uploaded and no D1 migration token bound. Staged version metadata verified exact DB, production mode/origin/true flag, three secret_text bindings, ASSETS and no Paddle bindings. Previous version remained 100% active during upload.
+- Source 3dd19e079a1fbaf5c6aaf41b04f969622ec4debb, staged tag 3dd19e079a1f. PR #55 merged as 7a70c91b578c38bacfe8967fa74d3ee439d2cd5f; merged tree da7c05f51cdfa9271d2b5f5b0727ed511091cbe4 matched audited source. No automatic check run observed; owner explicitly requested manual deployment. wrangler versions deploy b5ff88df-8647-4081-9c3c-08b0ced989ad@100% succeeded; Cloudflare active traffic and binding names verified. Script settings: no observability object returned, Logpush false, zero tail consumers. Config explicitly disables Worker observability; no claim of zero provider retention.
+- Windows live smoke 39/39 public/private/billing checks, including 26 static public pages with support mailto, raw head Ahrefs and GA; 28 public routes/health/sitemap 200; sign-in and sign-out 200 with private CSP/no-referrer/no-store and no external analytics scripts; account/workspaces 307, pro/access and signed-out account/navigation 401, monthly/annual/portal/webhook 503. Google POST initiation 200; exact HTTPS Google redirect and callback with only default identity scopes and Secure/HttpOnly/SameSite=Lax state-cookie attributes confirmed without following redirect or logging value. Foreign Origin POST denied 403. WSL and Python live checks stopped when network stalled; Windows checks succeeded.
+- Post-activation aggregate production check: one user, one linked account and one session, zero subscriptions/entitlements/billing events. Owner confirmed the live Free account UI and sign-out navigation change. In a later aggregate check D1 contained one user/account, one unexpired session created after the final test request, and zero subscriptions/entitlements/billing events; the previously observed session no longer remained. A renewed session is present, so do not claim all sessions are zero or replay was tested. Migration-only token verified active with no expiry returned; retire it with owner approval after final authorized checks. Actual session-cookie attributes, separate signed-in workspace denial, session replay and mobile/desktop visual checks were not independently verified. Existing D1 kept intact. User informed that login was deployed and asked to test. No live Paddle configuration or payment activation.
+
 ## 2026-12-28 - Activate production Google accounts only (owner approved)
 
 Status: TESTED; activation package ready for version staging. No real payment activation.
@@ -142,6 +206,60 @@ Changes and checks:
 - Final preview on 8819 — PASS. 24 public pages matched the packaged HTML and sitemap. All 32 static references loaded. PDF worker 200 text/javascript. Same private redirects and disabled POSTs as dev. Repeated both Edge widths and compressor downloads, AVIF, preset, compare, reset, oversized recovery and KB landing pages. No unexpected preview server errors.
 - Full working-tree git diff --check failed only on generated handler.mjs whitespace. Excluded remaining generated changes and preserved both stashes and the release bundle.
 - NOT RUN by scope: real Google, Paddle, D1 provisioning, live payments, physical devices, print and comprehensive manual checks. Deployment verification follows separately.
+
+## 2026-12-27 - Local account and Pro navigation
+
+Status: TESTED locally (no merge or deployment; full manual regression still pending)
+Branch: `feature/pro-account-navigation` stacked on public-main checkout fix `de67242`.
+
+Goal:
+- Make account management and the correct Pro editor links discoverable after local sign-in, while preserving the public-only production release.
+
+Plan:
+- Use a local-only, status-only no-store navigation check based on existing server entitlement logic. Never send profile fields or use browser state as authorization. Non-local origins do not fetch account status; production stays unavailable.
+- Share a client navigation state across the existing SiteShell, header, directory and footer. Show Sign in / My Account as appropriate; paid tool cards/menu/footer reach private editors only for verified Pro, free accounts reach account upgrade, public preview links stay unchanged.
+- Add local context to the two guide notices/links; keep public static notices, metadata and existing free tools unchanged. Existing account page remains the profile/membership/billing/sign-out destination.
+- Test localhost/production state mapping, link decisions and status-only response, existing authorization and public disabled behavior, typecheck/unit/build/local preview and browser where available. No keys, actual billing, new dependency, merge or deploy.
+
+Risks:
+- Avoid public dynamic rendering, personal data leakage, stale membership navigation, and use of UI state for access. Keep all server checks unchanged.
+
+Changes and checks:
+- Added local-origin-only navigation provider and status-only dynamic API route, server configured-auth guard, conditional account entry, correct private workspace links in tool directory/header/footer, and local guide actions. No profile information or token returned. Existing workspace and per-batch authorization unchanged. Updated README.
+- Typecheck PASS; Vitest PASS: 141 tests across 22 files including local/foreign origins, Free/Pro/anonymous mappings, no-store status-only route and default disabled behavior.
+- Restarted Next dev with local environment after HMR did not recognize new endpoint. Local anonymous navigation returned 401. Owner confirmed My Account is visible but reported fast flickering; dev logs showed repeated successful navigation requests interleaved with recompiles. Follow-up plan: limit Tailwind source detection to app/components/lib to avoid runtime database/output files, make the navigation-only session check non-refreshing, and only refresh on persisted pageshow (back/forward cache). Verify typecheck, unit tests, local status and owner visual stability before release checks.
+- Flicker follow-up: restricted Tailwind detection to actual app/components/lib source, requested non-refreshing session lookup for the navigation endpoint, and limited pageshow rechecks to restored pages. Typecheck and all 141 tests/22 files passed again. Restarted local dev; homepage returned 200. Owner confirmed the blinking stopped. In the restarted dev log, successful authenticated status checks appeared without the previous recompilation loop. All 24 required public/health routes returned 200 and anonymous navigation returned 401. Stopped dev for build verification.
+- npm run build PASS; all public tools and guides remain static; private account and navigation endpoints remain dynamic. npm run preview PASS: OpenNext bundle built and local Wrangler started. Homepage, compressor, both guides, About, Privacy, Terms and health returned 200; account and both private workspaces returned 307; Pro access 401; account navigation 503 with private, no-store. Public homepage has no account CTA and retains unavailable Pro preview; PDF guide retains public notice and has no workspace CTA. Stopped preview. No live resource changed. Full mobile and all-tool manual functionality checks remain NOT RUN.
+
+---
+## 2026-12-27 - Accept Paddle sandbox hosted checkout root path
+
+Status: TESTED locally (production build/preview not run, no merge or deploy)
+Branch: `fix/paddle-hosted-checkout-url`
+
+Goal:
+- Accept the sandbox hosted checkout link returned by Paddle without requiring the older /checkout/ path.
+
+Plan:
+- Extend the existing sandbox URL validator narrowly; retain sandbox host, HTTPS, hosted checkout ID, and no query/fragment restrictions.
+- Add regression tests for both supported URL forms and rejection of other hosts, live keys, and query/fragment variations.
+- Update README, run typecheck, tests, dev route and production build/preview checks as applicable; document any skipped checks.
+- Test the real sandbox webhook through a temporary route-only relay after approval. Do not expose the development server or change production configuration. No merge or deploy.
+
+Risks:
+- Avoid widening host or query acceptance and never record private credentials or callback/transaction URLs. Preserve existing unrelated work.
+
+Changes and checks:
+- Accepted Paddle's actual sandbox root hosted checkout path as well as the existing /checkout/ path. Added regression coverage and updated README; sandbox-only host, HTTPS, ID, and no query/fragment checks remain.
+- `npm run typecheck` PASS; `npm run test` PASS (137 tests, 21 files).
+- Local dev restarted with the documented local D1 environment; unsigned webhook returned 401. A temporary route-only, time-limited relay rejected unrelated paths and unsigned POSTs. A signed synthetic event returned 200 through the tunnel.
+- Owner confirmed real local Google sign-in and a real monthly Paddle sandbox checkout. The exact temporary destination recorded transaction.completed, subscription.created and subscription.activated delivered on their first attempt. Aggregate D1 checks confirmed one recent checkout, one completed payment, two active subscription events and one valid Pro entitlement. No real money, live settings, or production resources were changed.
+- Owner confirmed the sandbox billing portal opens. Initially reported both Pro workspaces opened, then reported that tools still show unavailable; this is unverified at the exact private workspace paths. Public guides deliberately remain unavailable and the header has no account link. Navigation/profile feedback is a separate follow-up. Functional editor export remains NOT RUN for the real user.
+- Owner elected to finish the payment tests; annual checkout and real cancellation lifecycle NOT RUN. Production build/preview for this fix and full physical-device/manual regression NOT RUN; keep the branch out of production until reviewed.
+- Temporary Paddle sandbox destination was verified inactive and tunnel/relay processes stopped; sandbox membership was preserved. The local dev server was later restarted for the owner's separate Pro navigation report only. No live payment or account setting changes.
+- Original release verification worklog preserved in a named stash; no generated files staged.
+
+---
 
 ## 2026-12-27 — Phase 6 account and billing privacy review
 
@@ -457,6 +575,18 @@ Commit/PR and follow-ups:
 - `31ae95e` Add optional Google authentication and server-side Pro access with local D1. [Draft PR #45](https://github.com/asad-bukhari/photoshop-opt-website/pull/45).
 - No merge or deployment. Production unverified. Before release resolve the privacy disclosure, configure real OAuth and test Google sign-in. No billing or bulk tools started.
 
+## 2026-12-26 — Verify static page release
+
+Status: DEPLOYED. Documentation branch docs/verify-static-43.
+
+Plan: verify the merged source, asset delivery, routes and downloads in production, and document any remaining risk.
+
+- [PR #43](https://github.com/asad-bukhari/photoshop-opt-website/pull/43) merged at bd11773 with the same tree as a56e097. The previous Worker remained active after merge, so the authorized npm run deploy fallback published version 5e0687d4-bef0-459f-8745-5a94dd84e54a to optipack-portal. Wrangler showed 100% traffic. Automatic publishing remains unverified.
+- The original local preview restarted during the deployment build and hit a local SQLite lock after passing its tests. An isolated Wrangler preview on 8811 passed all 26 requests. No production storage changes.
+- The first production probe required ETags even though Cloudflare omitted them on all 22 HTML pages. Verified asset cache headers and absence of X-Powered-By instead. Seven 26-request rounds on zaibitools.com and one on workers.dev passed, including policies, analytics markup, canonical tags, redirects, health and sitemap. PDF worker MIME and portrait hash passed separately. No CPU or cross-request errors appeared during the sampled Worker tail.
+- Parallel Edge attempts had navigation resets, QUIC protocol errors and timeouts. Sequential Edge with QUIC disabled in the test browser passed 54 real downloads. Default Edge navigated from home to the compressor at 320, 375 and 1280 px with zero RSC requests. Sequential default Edge reruns passed 54 downloads with signature checks across all 18 pages at the three widths. The 20 KB demo saved 19,767 bytes on one tap and reset correctly.
+- Physical devices, full manual checklist and other networks NOT RUN because unavailable. Long-term reliability is unverified. Track transport errors separately. Typecheck, unit tests, dev and build NOT RUN again on this docs-only branch. See previous entry for application checks.
+
 ## 2026-12-26 — Static delivery for public pages
 
 Status: TESTED on fix/static-tool-pages. Owner approved implementation and deployment.
@@ -466,6 +596,18 @@ Plan: package static documents, sitemap, headers and redirects from Next manifes
 
 Result: scripts/static-pages.mjs publishes 22 prerendered HTML documents, sitemap and manifest-derived policies. Ordinary page links bypass the Worker rendering path. No new dependencies or Worker configuration changes.
 Tests: npm run typecheck, test (101/101), build, dev on 3165 and preview on 8810 passed. Checked home, About, all tools, KB pages, legal pages, sitemap, health, redirects, PDF worker and portrait. Six preview rounds passed all 156 requests including headers and analytics. Edge downloaded 36 files at 375 and 1280 px. Home to compressor navigation passed at 320, 375 and 1280 with no RSC fetches. Physical devices and full manual checklist NOT RUN. No devices available. Production pending merge.
+
+## 2026-12-26 — Mobile release #41 production verification
+
+Status: DEPLOYED. Verification branch `docs/mobile-release-41`.
+
+Plan: merge the approved and tested head, check Workers Builds, verify production downloads and document the result.
+
+- [PR #41](https://github.com/asad-bukhari/photoshop-opt-website/pull/41) merged 8c0ec4e into main at c6d9883ea400caad9ffbc5dc8af6f322cccf9353. GitHub reported no checks. The merge tree matched the tested branch.
+- No automatic publish was observed before fallback. With owner authorization to deploy, ran npm run deploy from the tested WSL source. Wrangler confirmed optipack-portal version 88f71f67-5ce1-4395-9fc5-2e98a4b92b83 at 100% traffic. Workers Builds configuration remains unverified (I-08).
+- Production HTTP checks passed on home, About, 15 tools, three KB pages, privacy, terms, health, sitemap, PDF worker and two redirects. Verified analytics markup, portrait hash and both rendered portraits. Live 375 px demo downloaded 19,767 bytes after one tap. CNIC PDF and PNG worked.
+- Live Edge download checks passed for all 54 combinations of 18 pages and 320, 375 and 1280 px after retries. PDF to JPG timed out waiting for the action at 375 px, then passed on a fresh file at all widths. CNIC and Merge PDF returned HTTP 503 once each at 1280 px. Fresh navigation and actual downloads passed on retry. Repeated HTTP sweeps then returned intermittent 500 and 503 responses on multiple pages including home and the workers.dev fallback. Health stayed green. Worker tail confirmed CPU time limit errors and attempts to settle promises from ended requests. Production verification FAILED for reliability. No change made to hosting settings.
+- Physical devices, exhaustive manual checklist and participant study NOT RUN. No devices or participants available. Local dev, typecheck, tests and preview NOT RUN again for this documentation-only branch. See prior entry for tested source. Production build passed.
 
 ## 2026-12-26 — Simple mobile workflows
 
@@ -482,6 +624,18 @@ Checks
 - npm run dev on 3165 and local OpenNext preview on 8802 passed HTTP checks for home, About, all tools, three KB pages, privacy, terms, health, sitemap and PDF worker MIME. Checked legacy redirects, analytics markup and portrait hash.
 - Edge at 320, 375 and 1280 px on preview completed 54 downloads with file signature checks and no horizontal overflow. CNIC used PNG. At 375 px the 20 KB demo produced 19,767 bytes after one download tap. No automatic save. Checked bad files, reset, oversized PNG recovery, batch comparison, rapid changes, keyboard focus, help links, PDF reorder and scan invalidation. Fixed a disclosure hydration warning on fragment navigation. Dev browser run at 375 px showed no file upload. Preview automation blocked external requests.
 - Manual review limited to selected screenshots. Full manual checklist, physical Android and iPhone tests, five novice sessions, analytics comparison and production verification NOT RUN. Devices, participants and analytics data were unavailable. Check keyboard clearance and file discovery before rollout. Await owner approval for merge and deployment.
+
+## 2026-12-26 — GPS Photo Stamp production release
+
+Plan: merge approved PR #39 at 2251970, verify the merged tree, check automatic deployment and use the authorized manual fallback if needed. Check Worker version, production routes, logo position and JPG downloads. Preserve existing settings.
+
+Status: DEPLOYED. Evidence branch docs/gps-deploy-verification.
+
+- [PR #39](https://github.com/asad-bukhari/photoshop-opt-website/pull/39) merged at bd53ce77f42ecdd5c8263587296cc39f74122c72. Identical tree to approved 2251970. No GitHub build check appeared and previous Worker remained active. Automatic deployment unverified.
+- Clean merge archive in WSL passed offline npm ci, typecheck and 96 tests. npm run deploy built and deployed optipack-portal manually. Wrangler confirmed 100% on 7170ea1f-760d-4e3c-a691-5d7dda15eed2 at 11:13:43 UTC.
+- Production PASS for home, About, all 15 tools, KB pages, privacy, terms, healthy API, sitemap, JS worker and portrait. Legacy redirects 301. Homepage links to the tool. Conota blob matches 9dba3fe5c00bbda4b0f4bcdbe134f453d708143d.
+- Direct Edge checks PASS at 320/375/1280 px. Verified 15 px top/right margins and decoded custom logo placement in downloaded JPGs. Chrome direct navigation failed with ERR_QUIC_PROTOCOL_ERROR and ERR_CONNECTION_RESET here. Playwright request forwarding passed at 320/375 but timed out at 1280. Cause unknown.
+- Dev and preview NOT RUN again on identical tested tree. Physical device checklist NOT RUN. No settings edits.
 
 ## 2026-12-26 — GPS stamp logo positioning
 
@@ -637,6 +791,30 @@ Commit/PR: local feature branch only. GitHub integration rejected write access e
 
 ---
 
+## 2026-12-26 — Owner-authorized manual deploy
+
+Plan: deploy an isolated archive of merged f61523d to the existing optipack-portal Worker via npm run deploy. Preserve settings and working files. Check version, traffic, routes, portrait and downloads for stale output or runtime errors.
+
+Status: DEPLOYED manually from f61523d0f9861dcc45b99a9624417ac1094cf1fb (PR #37). Evidence on docs/zaibi-release-verification (PR #38).
+
+- WSL npm ci and npm run deploy PASS. Wrangler confirmed optipack-portal version 3b470370-31c7-476a-bb77-1602aef5c28d at 100% on 2026-12-26 10:14:35 UTC. Automatic builds remain unverified.
+- Production PASS. Home, About, all 14 tools, three compression landing pages, privacy, terms, health, sitemap, PDF worker and portrait returned 200. Health healthy. Legacy redirects 301. GA4 and Ahrefs present. Portrait blob a0426e89f718a4dcb2897a20cc260767eb27e7e4 matched.
+- Chrome PASS at 375 and 1280 px for Home, About and 14 tools. New blue design and unmarked portrait visible. Mobile downloads verified by signature and bytes for FPSC JPEG 6568, enlarged JPEG 20000, signature PNG 3337, CNIC PNG 118472 and resized JPEG 6144. Full human checklist NOT RUN. Dev, typecheck, test and preview NOT RUN again because the release tree was unchanged and already verified below.
+
+## 2026-12-26 — Production release verification
+
+Status: MERGED as f61523d0f9861dcc45b99a9624417ac1094cf1fb. Production verification failed. Evidence branch docs/zaibi-release-verification.
+
+Plan: verify the supplied branch against origin/main, review client processing, SEO and portrait, run clean install, audit, TypeScript, tests, dev, build and OpenNext preview. Check all tools at 375 and 1280 px and downloads. Preserve unrelated artifacts in the original checkout. Gate PR merge on checks, then verify Workers Builds and production. Track the strict 20 KB edge separately. Record release evidence in WORKLOG.md and the separate backlog in IMPROVE.md.
+
+- Verified bundle prerequisite and fetched main 784abf10cc9c46b06039db6e411f1d2063452f92. Imported and pushed 75f627114896c578e913edc8d50e09a017a77c27 unchanged for [PR #37](https://github.com/asad-bukhari/photoshop-opt-website/pull/37). No package, redirect or hosting changes. No new upload, HEIC or ad code found.
+- Ubuntu-22.04 npm ci PASS (391 installed), npm run typecheck PASS, npm run test PASS (89 in 14 files), npm run build PASS, git diff --check PASS. npm audit flagged 2 critical (cross-spawn, vite), 7 high (@node-minify/core, @opennextjs/aws, @opennextjs/cloudflare, glob, miniflare, wrangler, ws), 5 moderate (@node-minify/terser, minimatch, next, semver, terser). No dependency edits.
+- npm run dev PASS on port 3142. Home, About, all 14 tools, 20/50/100 KB pages, privacy, terms, health, sitemap and JS PDF worker returned 200. Health healthy. Legacy image-opt and cnic-opt returned 301 to their original targets. No dev server errors. GA4 and Ahrefs present. Google collection traffic included stats.g.doubleclick.net/g/collect. No ad unit observed.
+- Automated Chrome with dark OS preference at 375 and 1280 px showed light pages and no horizontal overflow on Home, About and 14 tools. Reviewed screenshots. Both creator images decoded, no visible Gemini mark, served blob a0426e89f718a4dcb2897a20cc260767eb27e7e4. Synthetic mobile downloads verified by file signatures and length for FPSC JPEG (6568), increase JPEG (20000) and signature PNG (3337). Full human manual checklist NOT RUN, automated coverage only.
+- npm run preview PASS on 8791. OpenNext and local Wrangler returned the same route statuses, JS worker MIME and portrait hash. Chrome repeated both widths and all three downloads, plus resizer JPEG and CNIC PNG.
+- Deployment check FAIL on Dec 26. Merge tree identical to 75f6271. GitHub showed no check runs or commit statuses. Initially unauthenticated. After WSL login, Wrangler whoami and deployments list succeeded. The latest optipack-portal deployment was 2026-12-15 05:59 UTC, version 40090d5d-8870-4bd8-a1a9-c36f0273ef98 at 100%. No deployment for the Dec 26 merge. Workers Builds dashboard NOT RUN, CLI deployment history does not establish the build failure cause. Subsequent recheck returned 503 on home, 500 on About and all three new tools, 404 on the portrait and 200 healthy on the health endpoint. No manual deployment or settings changes.
+- Production health healthy. Chrome at both widths showed the previous homepage. Live resizer JPEG (6144 bytes) and CNIC PNG (118304 bytes) downloaded. About, all three new tools and portrait returned 404 on zaibitools.com and the optipack-portal workers.dev fallback, including cache-busting checks. Live new downloads NOT RUN because routes were absent. Follow up on I-08 and repeat after deployment. At 10:05 UTC a repeat production sweep also returned intermittent 500/503 responses across existing and new routes. Health still returned 200. CNIC recovered to 200 on retry, About and JPG to PDF returned 500. Cause unknown.
+
 ## 2026-12-26 — Mobile-first frontend redesign
 
 Status: TESTED — awaiting review, not deployed
@@ -688,8 +866,8 @@ Follow-ups:
 
 ## 2026-12-15 — Remove all ads
 
-Status: TESTED
-Branch: `chore/remove-ads`
+Status: DEPLOYED
+Branch: `chore/remove-ads` / `docs/record-remove-ads-deploy`
 
 Goal:
 - Remove every ad format from the site: Adsterra banner units, Popunder, and Social Bar.
@@ -728,19 +906,25 @@ Tests run:
 - Browser visual checks at 375 px and 1280 px — NOT RUN. No browser.
 - Browser DevTools network/console and no-upload checks — NOT RUN. No browser.
 - `npm run preview` — NOT RUN. No config, routing, header, asset, or dependency changes.
+- Production deploy — PASS after merge. `npm run deploy` uploaded Worker version `40090d5d-8870-4bd8-a1a9-c36f0273ef98` at 2026-12-15T05:59:16Z after explicit owner authorization.
+- Live check — PASS. `https://zaibitools.com` and `https://optipack-portal.asadbukhari65813.workers.dev` returned 200 for all 18 checked routes, with healthy `/api/health` JSON, no ad patterns or ad iframes, both analytics scripts present, no dark class, and updated analytics-only copy including the December 15, 2026 privacy/terms dates.
 
 Not tested:
-- Real browser rendering, mobile/desktop layout after removing ad slots, DevTools network/console checks, and live Adsterra absence after deployment.
+- Real browser rendering, mobile/desktop layout after removing ad slots, and DevTools network/console checks. No browser is installed.
 
 Docs updated:
 - `WORKLOG.md`, `IMPROVE.md`, `README.md`, `CLAUDE.md`, `AGENTS.md`.
 
 Commit/PR:
 - Commit `74c4f9e` — `chore: remove all ads`.
+- Docs commit `2b117a1` — `docs: record ad removal commit and PR`.
+- Merge commit `784abf1` — merge of PR #35.
+- Deployed version: `40090d5d-8870-4bd8-a1a9-c36f0273ef98`.
 - PR: https://github.com/asad-bukhari/photoshop-opt-website/pull/35.
 
 Follow-ups:
-- Owner to deploy and verify the live site has no ad scripts or ad network requests.
+- Workers Builds did not publish the merge automatically; this deploy used the manual `npm run deploy` fallback (I-08 remains open).
+- Real browser checks at 375 px and 1280 px remain manual because no browser is installed.
 
 ---
 
