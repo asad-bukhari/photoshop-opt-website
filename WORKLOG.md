@@ -3,6 +3,12 @@
 Newest entries go at the top. Keep the project snapshot and deployment log current.
 
 ---
+## 2027-01-01 - Finish remote branch integration
+
+Status: PLANNED on chore/finish-branch-integration. Owner approved integration and remote cleanup.
+Goal: account for ten remaining branch tips, including the cleaned PR 56.
+Plan: inspect unique commits, merge release records, resolve guide and navigation conflicts against current production code, recover missing README and IMPROVE guidance. Check ancestry, excluded state, whitespace and final paths before PR merge. Delete only exact remote tips confirmed in main.
+
 ## 2027-01-01 - Reconcile outstanding GitHub branches
 
 Status: TESTED on chore/clean-branch-integration. Owner approved conflict resolution and merge.
