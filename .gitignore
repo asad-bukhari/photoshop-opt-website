@@ -20,8 +20,9 @@ yarn-error.log*
 # env files
 .dev.vars
 .dev.vars.*
-.wrangler/state/v3/d1/
-.open-next/cloudflare/next-env.mjs
+/.wrangler/
+/.open-next/
+*.bundle
 .env
 .env.local
 .env*.local

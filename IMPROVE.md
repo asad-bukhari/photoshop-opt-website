@@ -1,5 +1,10 @@
 # IMPROVE.md
 
+## Release follow-ups (2026-12-26)
+
+- [ ] **P1 — Strict 20 KB compression.** Test the existing compressor against portals requiring strictly less than 20,000 bytes. The current 20 × 1024 budget allows 20,480 bytes. Address separately from the new increase-size tool.
+- [ ] **P1 — Dependency review.** Triage the 14 npm audit findings recorded in WORKLOG.md, especially cross-spawn and Vite. Keep development servers on loopback.
+
 ## Public page delivery
 
 ### Bulk image follow-ups
@@ -11,7 +16,7 @@
 - [ ] Verify larger image-heavy templates on physical Android and iOS devices before increasing batch limits. Test regional scripts separately before promising support beyond the standard PDF font.
 - [ ] XLSX import is deferred. Keep CSV as the supported source until the owner approves an XLSX dependency and import requirements.
 
-Preview and deploy package prerendered pages using scripts/static-pages.mjs. Keep document navigation on native anchors. Monitor HTTP status and static asset delivery across public pages after each release. Health alone missed intermittent Worker CPU failures on PR #41.
+Preview and deploy package prerendered pages using scripts/static-pages.mjs. Keep document navigation on native anchors. Monitor HTTP status and static asset delivery across public pages after each release. Health alone missed intermittent Worker CPU failures on PR #41. After #43 the repeated route checks passed. Recheck occasional browser connection resets and QUIC errors from another network before considering any transport changes.
 
 Prioritized backlog for Zaibi Tools. Based on `main` at `da3222a` (2026-10-29). Uncommitted work is out of scope.
 
