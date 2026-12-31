@@ -3,6 +3,16 @@
 Newest entries go at the top. Keep the project snapshot and deployment log current.
 
 ---
+## 2027-01-01 - Remote branch cleanup and draft PR 56
+
+Status: TESTED on chore/remote-branch-cleanup.
+Goal: retire remote branches whose tips are ancestors of main and remove generated files from draft PR 56.
+Plan: verify branch tips against dce12ac, check open PR dependencies, preserve unmerged work and local copies, then check remote refs and the draft diff. Stacked PRs 46 through 51 already have their commits in main. Removing their branches may close those PRs.
+
+Changes: removed 17 remote branches after checking each exact tip against main. PRs 46 through 51 no longer appear in the open list. Prepared draft PR 56 from dce12ac with only this log update. PR 57 already incorporated the release notes. Local files and unmerged branches retained.
+Checks: 11 remote heads remaining, only main in the merged list. No generated output, SQLite or bundle paths in the clean base. git diff --check PASS. Runtime tests, build, preview, dev and manual UI checks NOT RUN because only Git refs and documentation changed. Deployment not requested.
+Follow-up: historical GitHub caches or other clones may retain the old commit. Avoid pushing the old local branch.
+
 ## 2027-01-01 - Reconcile outstanding GitHub branches
 
 Status: TESTED on chore/clean-branch-integration. Owner approved conflict resolution and merge.
