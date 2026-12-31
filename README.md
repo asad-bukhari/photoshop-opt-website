@@ -2,7 +2,7 @@
 
 ## Public availability
 
-The 15 free tools are available without accounts. Both Pro guides describe unavailable features. The public Worker has no D1 binding. Authentication accepts only a localhost origin, checkout requires a verified session and the webhook requires D1. Real sign-in and payments are disabled. The Pro instructions below describe local development only. The public static /pricing and /refund-policy pages explain planned monthly and annual subscriptions and the intended Paddle refund process; they do not enable offers or payment. Review and approve the account and billing disclosures before activating any real service.
+The 15 free tools are available without accounts. Both Pro guides describe unavailable features. Production Google sign-in requires the production D1 binding, the approved origin, the activation flag and the configured credentials. Live payments remain disabled. The sandbox instructions below apply to local development. The public static /pricing and /refund-policy pages explain planned monthly and annual subscriptions and the intended Paddle refund process; they do not enable offers or payment. Review and approve the account and billing disclosures before activating any real service.
 
 ## Mobile workflows
 
@@ -74,6 +74,10 @@ The server checks access at workspace entry and again before generating via a bo
 ## Production launch preparation
 
 See [account-only operations](docs/account-only-operations.md) and the [production launch runbook](docs/production-launch.md) for the owner-approved account-only activation, separate D1 and Google configuration, privacy/analytics safeguards, and Paddle approval. Production Google login requires the explicit tracked runtime flag and all auth bindings; missing configuration fails closed. Live payment integration and activation are separate work. Keep sandbox billing local.
+
+## Account navigation
+
+On configured localhost and production origins, the header uses a private, uncached status request to show Sign in or My Account. Signed-in Free users follow Pro tool links to their account. Verified Pro members get workspace links. The server checks workspace and batch permissions independently.
 
 ## Optional accounts (local development)
 
