@@ -5,9 +5,12 @@ Newest entries go at the top. Keep the project snapshot and deployment log curre
 ---
 ## 2027-01-01 - Finish remote branch integration
 
-Status: PLANNED on chore/finish-branch-integration. Owner approved integration and remote cleanup.
+Status: TESTED on chore/finish-branch-integration. Owner approved integration and remote cleanup.
 Goal: account for ten remaining branch tips, including the cleaned PR 56.
 Plan: inspect unique commits, merge release records, resolve guide and navigation conflicts against current production code, recover missing README and IMPROVE guidance. Check ancestry, excluded state, whitespace and final paths before PR merge. Delete only exact remote tips confirmed in main.
+
+Changes: integrated all ten tips, including the sandbox fix through the navigation branch. Retained production origin checks and tests, updated README navigation guidance, kept all 30 original backlog items with their current status and integrated mobile reliability checks. Preserved the cleanup record without duplicate deployment notes.
+Checks: no unmerged remote tips against integration HEAD. git diff origin/main HEAD --check PASS. Only README.md, IMPROVE.md and WORKLOG.md differ. Unique commit credential-pattern scan returned zero matches. Old artifact commit 8450550 is outside ancestry. Dev, typecheck, unit tests, build, preview and manual UI checks NOT RUN because the final diff is documentation only. Remote deletion and deployment verification follow merge.
 
 ## 2027-01-01 - Remote branch cleanup and draft PR 56
 
